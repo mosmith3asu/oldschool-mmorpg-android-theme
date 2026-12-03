@@ -1,6 +1,11 @@
 # Design Spec
 
-Status: draft v1 · Owner: Mason · Last updated: 2026-12-03
+Status: draft v2 (Phase 1 design pass) · Owner: Mason · Last updated: 2026-12-03
+
+Phase 1 outputs: tokens in [`design/tokens/`](../design/tokens/), icons in
+[`art/icons/`](../art/icons/), clickable prototype in
+[`design/wireframes/prototype/`](../design/wireframes/prototype/). See
+[`design/README.md`](../design/README.md).
 
 How the product looks, feels and behaves. Engineering plan: [PLAN.md](PLAN.md).
 How we check it: [VALIDATION.md](VALIDATION.md).
@@ -37,7 +42,7 @@ and weaken none?*
 
 ## 2. Visual language
 
-### 2.1 Palette (starting tokens, tuned in Phase 1)
+### 2.1 Palette (Phase 1 tokens)
 
 | Token | Hex | Use |
 | --- | --- | --- |
@@ -55,13 +60,27 @@ and weaken none?*
 All text/background pairs must meet WCAG AA contrast (VALIDATION.md §3). Tokens live in
 `design/tokens/*.json` and generate `core/designsystem/.../DesignTokens.kt`.
 
+Phase 1 turned these into a full token set ([ADR 0008](adr/0008-design-tokens-and-icon-sources.md)):
+
+- `base.json` holds the **art palette** as 17 ramps (ink, stone, granite, sand, leather,
+  wood, hide, parchment, bone, gold, iron, red, ember, green, blue, violet, teal), plus
+  art sizes, spacing, type and motion. Every sprite pixel must be one of these colours.
+- `theme.granite.json` (default), `theme.sandstone.json` and `theme.slate.json` map the
+  semantic tokens above (`color.frame.*`, `color.text.*`, `color.menu.*`, ...) onto
+  the ramps. These are the three **Frame style** options in Settings.
+- Destructive **text** uses `text.danger` (`red.3`, `#E8604A`) because `#C8352C` is only
+  3.0:1 on the dark menu. `accent.danger` stays for filled buttons.
+- `design/tools/check_assets.py` checks 11 text pairs in all three frame styles (all pass AA).
+
 ### 2.2 Pixel grid
 
 - Base unit: **1 art pixel = N device pixels**, N an integer chosen per screen
   (`floor(screenWidthPx / artWidth)`), so pixels never blur.
 - Item icons: **32 x 32 art pixels**, transparent background, 1-art-pixel dark outline,
   light source top-left.
-- Tab icons: **26 x 26 art pixels** on a 33 x 36 tab plate.
+- Tab icons: **26 x 26 art pixels** on a **36 x 36** tab plate (was 33 x 36; square so a
+  32 x 32 item icon fits on an App tab at 1:1). 7 plates = 252 art px, the width of the
+  inventory frame.
 - Frames: 9-slice stone borders (corner tiles 8 x 8 art px), so they stretch to any
   screen without distortion.
 
@@ -130,8 +149,9 @@ picker, Lock-screen calibration, Toggle labels.
 
 ### 3.3 Long-press context menu ("right-click menu")
 
-A small parchment menu at the touch point, styled like an old MMO right-click menu,
-first item in gold:
+A small dark menu with a parchment edge at the touch point, styled like an old MMO
+right-click menu, first item in gold (dark so gold and parchment text pass AA; a
+parchment background would fail with gold text):
 
 `Open` · `Move` · `Change icon` · `Examine` (app info) · `Shortcuts ▸` (app shortcuts) ·
 `Remove` · `Uninstall` (red) · `Cancel`
@@ -141,8 +161,9 @@ Drag starts after a long-press + move, so the menu and drag don't fight.
 ### 3.4 Icon picker
 
 - Opened from `Change icon` or Settings → Item icons.
-- Shows **Suggested** (icons tagged for this app's category), then all icons grouped
-  (Tools, Scrolls, Potions, Food, Weapons, Treasures, Creatures).
+- Shows **Suggested** (icons tagged for this app's category), then all icons grouped.
+  Starter groups: Tools, Scrolls, Potions, Treasures, Gear. (Food, Weapons and
+  Creatures come with later icon batches.)
 - Options: `Use item icon` · `Use app's own icon` · `Retro-ize app icon` (pixel filter).
 - Live preview in a slot before applying.
 
@@ -220,7 +241,8 @@ Grouped as users would look for them. ★ = v1, ☆ = later.
 - ☆ Hide top or bottom bar
 
 **Icons**
-- ★ Icon style: Item icons where available / System icons / Retro-ize all
+- ★ Icon style: Item icons where available / Item icons, pixel-filter the rest / App icons
+  (a per-app choice in the icon picker always wins)
 - ★ Per-app icon (icon picker)
 - ★ Auto-apply suggested icons to newly installed apps (on/off)
 - ☆ Import third-party icon pack
@@ -276,16 +298,23 @@ Target: **WCAG 2.2 AA** where it applies to mobile, plus Android accessibility g
 ### 7.1 Each icon is an independent file
 
 ```
-art/                                   # sources (not shipped)
-  icons/sealed_letter.aseprite
-  icons/hourglass.aseprite
+art/
   provenance.csv                       # who drew it, date, tool, "original" attestation
-core/icons/src/main/assets/icons/      # shipped
-  catalog.json                         # metadata for all icons
-  sealed_letter.png                    # 32x32, one file per icon
-  hourglass.png
-  ...
+  icons/
+    items.py, tabs.py                  # sources: each icon drawn by a small function
+    catalog.json                       # metadata for all icons (shipped)
+    items/sealed_letter.png            # 32x32, one file per icon (shipped)
+    items/hourglass.png
+    tabs/tab_inventory.png             # 26x26 tab icons (shipped)
+    ...
+design/tools/build.py                  # sources -> PNGs, catalog.json, contact sheet
+design/tools/check_assets.py           # the assetCheck rules, design-time version
 ```
+
+Phase 3 points `core/icons` at `art/icons` as an assets source folder, so the PNGs are
+never copied ([ADR 0008](adr/0008-design-tokens-and-icon-sources.md)). A hand-drawn PNG (Aseprite,
+LibreSprite) can replace any generated one: save it over the file, list its id in
+`HAND_DRAWN` in `build.py`, bump its `version`.
 
 `catalog.json` entry:
 
@@ -329,7 +358,7 @@ core/icons/src/main/assets/icons/      # shipped
 | Settings | Hammer and wrench |
 | Browser | Crystal orb |
 | Music | Lute |
-| Store | Merchant's coin pouch |
+| Store | Merchant's scales (changed from coin pouch so it doesn't look like Wallet's coin purse) |
 | Calculator | Abacus |
 | Weather | Weather vane |
 | Notes | Quill and parchment |
@@ -338,6 +367,19 @@ core/icons/src/main/assets/icons/      # shipped
 | Fitness | Leather boots |
 | Games | Bone dice |
 | Potions x4 | Generic coloured potion flasks for "favourites" |
+| Flashlight | Lantern (added in Phase 1) |
+| Books | Open book (added) |
+| Video call | Hand mirror (added) |
+| Passwords | Iron key (added) |
+| Reminders | Brass bell (added) |
+| Bank | Gold ingots (added) |
+| News | Notice board (added) |
+
+All 31 are drawn and exported (see `design/icon-sheet.png`), plus 14 tab icons:
+satchel (Inventory), tome (Spellbook), shield with bars (Stats), two hooded figures
+(Companions), scroll (Quests), drum (Music), cog (Options), bell (Notifications), lever
+(Quick settings), spyglass (Search), easel (Wallpaper), target (Align Play Now), tag
+(Toggle labels), padlock (Lock layout).
 
 ### 7.3 Flames
 

@@ -1,0 +1,625 @@
+{
+  "version": 1,
+  "artSize": {
+    "item": 32,
+    "tab": 26
+  },
+  "icons": [
+    {
+      "id": "companions_banner",
+      "file": "items/companions_banner.png",
+      "label": "Companions banner",
+      "kind": "item",
+      "group": "gear",
+      "suggestFor": {
+        "intentCategories": [
+          "android.intent.category.APP_CONTACTS"
+        ],
+        "packages": [
+          "com.google.android.contacts",
+          "com.samsung.android.app.contacts"
+        ]
+      },
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "brass_horn",
+      "file": "items/brass_horn.png",
+      "label": "Brass horn",
+      "kind": "item",
+      "group": "gear",
+      "suggestFor": {
+        "intentCategories": [],
+        "packages": [
+          "com.google.android.dialer",
+          "com.samsung.android.dialer"
+        ]
+      },
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "sealed_letter",
+      "file": "items/sealed_letter.png",
+      "label": "Sealed letter",
+      "kind": "item",
+      "group": "scrolls",
+      "suggestFor": {
+        "intentCategories": [
+          "android.intent.category.APP_MESSAGING"
+        ],
+        "packages": [
+          "com.google.android.apps.messaging",
+          "com.samsung.android.messaging"
+        ]
+      },
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "wax_scroll",
+      "file": "items/wax_scroll.png",
+      "label": "Wax-sealed scroll",
+      "kind": "item",
+      "group": "scrolls",
+      "suggestFor": {
+        "intentCategories": [
+          "android.intent.category.APP_EMAIL"
+        ],
+        "packages": [
+          "com.google.android.gm",
+          "com.samsung.android.email.provider"
+        ]
+      },
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "scrying_lens",
+      "file": "items/scrying_lens.png",
+      "label": "Scrying lens",
+      "kind": "item",
+      "group": "tools",
+      "suggestFor": {
+        "intentCategories": [],
+        "packages": [
+          "com.google.android.GoogleCamera",
+          "com.sec.android.app.camera"
+        ]
+      },
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "framed_painting",
+      "file": "items/framed_painting.png",
+      "label": "Framed painting",
+      "kind": "item",
+      "group": "treasures",
+      "suggestFor": {
+        "intentCategories": [
+          "android.intent.category.APP_GALLERY"
+        ],
+        "packages": [
+          "com.google.android.apps.photos",
+          "com.sec.android.gallery3d"
+        ]
+      },
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "treasure_map",
+      "file": "items/treasure_map.png",
+      "label": "Treasure map",
+      "kind": "item",
+      "group": "scrolls",
+      "suggestFor": {
+        "intentCategories": [
+          "android.intent.category.APP_MAPS"
+        ],
+        "packages": [
+          "com.google.android.apps.maps"
+        ]
+      },
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "hourglass",
+      "file": "items/hourglass.png",
+      "label": "Hourglass",
+      "kind": "item",
+      "group": "tools",
+      "suggestFor": {
+        "intentCategories": [],
+        "packages": [
+          "com.google.android.deskclock",
+          "com.sec.android.app.clockpackage"
+        ]
+      },
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "almanac",
+      "file": "items/almanac.png",
+      "label": "Almanac",
+      "kind": "item",
+      "group": "scrolls",
+      "suggestFor": {
+        "intentCategories": [
+          "android.intent.category.APP_CALENDAR"
+        ],
+        "packages": [
+          "com.google.android.calendar",
+          "com.samsung.android.calendar"
+        ]
+      },
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "hammer_wrench",
+      "file": "items/hammer_wrench.png",
+      "label": "Hammer and wrench",
+      "kind": "item",
+      "group": "tools",
+      "suggestFor": {
+        "intentCategories": [],
+        "packages": [
+          "com.android.settings"
+        ]
+      },
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "crystal_orb",
+      "file": "items/crystal_orb.png",
+      "label": "Crystal orb",
+      "kind": "item",
+      "group": "treasures",
+      "suggestFor": {
+        "intentCategories": [
+          "android.intent.category.APP_BROWSER"
+        ],
+        "packages": [
+          "com.android.chrome",
+          "org.mozilla.firefox",
+          "com.sec.android.app.sbrowser"
+        ]
+      },
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "lute",
+      "file": "items/lute.png",
+      "label": "Lute",
+      "kind": "item",
+      "group": "gear",
+      "suggestFor": {
+        "intentCategories": [
+          "android.intent.category.APP_MUSIC"
+        ],
+        "packages": [
+          "com.google.android.apps.youtube.music"
+        ]
+      },
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "merchant_scales",
+      "file": "items/merchant_scales.png",
+      "label": "Merchant's scales",
+      "kind": "item",
+      "group": "tools",
+      "suggestFor": {
+        "intentCategories": [
+          "android.intent.category.APP_MARKET"
+        ],
+        "packages": [
+          "com.android.vending",
+          "com.sec.android.app.samsungapps"
+        ]
+      },
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "abacus",
+      "file": "items/abacus.png",
+      "label": "Abacus",
+      "kind": "item",
+      "group": "tools",
+      "suggestFor": {
+        "intentCategories": [
+          "android.intent.category.APP_CALCULATOR"
+        ],
+        "packages": [
+          "com.google.android.calculator",
+          "com.sec.android.app.popupcalculator"
+        ]
+      },
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "weather_vane",
+      "file": "items/weather_vane.png",
+      "label": "Weather vane",
+      "kind": "item",
+      "group": "tools",
+      "suggestFor": {
+        "intentCategories": [
+          "android.intent.category.APP_WEATHER"
+        ],
+        "packages": [
+          "com.google.android.apps.weather",
+          "com.sec.android.daemonapp"
+        ]
+      },
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "quill_parchment",
+      "file": "items/quill_parchment.png",
+      "label": "Quill and parchment",
+      "kind": "item",
+      "group": "scrolls",
+      "suggestFor": {
+        "intentCategories": [],
+        "packages": [
+          "com.google.android.keep",
+          "com.samsung.android.app.notes"
+        ]
+      },
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "iron_chest",
+      "file": "items/iron_chest.png",
+      "label": "Iron-bound chest",
+      "kind": "item",
+      "group": "treasures",
+      "suggestFor": {
+        "intentCategories": [
+          "android.intent.category.APP_FILES"
+        ],
+        "packages": [
+          "com.google.android.apps.nbu.files",
+          "com.sec.android.app.myfiles"
+        ]
+      },
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "coin_purse",
+      "file": "items/coin_purse.png",
+      "label": "Coin purse",
+      "kind": "item",
+      "group": "treasures",
+      "suggestFor": {
+        "intentCategories": [],
+        "packages": [
+          "com.google.android.apps.walletnfcrel",
+          "com.samsung.android.spay"
+        ]
+      },
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "leather_boots",
+      "file": "items/leather_boots.png",
+      "label": "Leather boots",
+      "kind": "item",
+      "group": "gear",
+      "suggestFor": {
+        "intentCategories": [
+          "android.intent.category.APP_FITNESS"
+        ],
+        "packages": [
+          "com.google.android.apps.fitness",
+          "com.sec.android.app.shealth"
+        ]
+      },
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "bone_dice",
+      "file": "items/bone_dice.png",
+      "label": "Bone dice",
+      "kind": "item",
+      "group": "gear",
+      "suggestFor": {
+        "intentCategories": [],
+        "packages": [
+          "com.google.android.play.games"
+        ]
+      },
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "lantern",
+      "file": "items/lantern.png",
+      "label": "Lantern",
+      "kind": "item",
+      "group": "tools",
+      "suggestFor": {
+        "intentCategories": [],
+        "packages": []
+      },
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "open_book",
+      "file": "items/open_book.png",
+      "label": "Open book",
+      "kind": "item",
+      "group": "scrolls",
+      "suggestFor": {
+        "intentCategories": [],
+        "packages": [
+          "com.google.android.apps.books"
+        ]
+      },
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "hand_mirror",
+      "file": "items/hand_mirror.png",
+      "label": "Hand mirror",
+      "kind": "item",
+      "group": "treasures",
+      "suggestFor": {
+        "intentCategories": [],
+        "packages": []
+      },
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "iron_key",
+      "file": "items/iron_key.png",
+      "label": "Iron key",
+      "kind": "item",
+      "group": "tools",
+      "suggestFor": {
+        "intentCategories": [],
+        "packages": []
+      },
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "brass_bell",
+      "file": "items/brass_bell.png",
+      "label": "Brass bell",
+      "kind": "item",
+      "group": "tools",
+      "suggestFor": {
+        "intentCategories": [],
+        "packages": []
+      },
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "gold_ingots",
+      "file": "items/gold_ingots.png",
+      "label": "Gold ingots",
+      "kind": "item",
+      "group": "treasures",
+      "suggestFor": {
+        "intentCategories": [],
+        "packages": []
+      },
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "notice_board",
+      "file": "items/notice_board.png",
+      "label": "Notice board",
+      "kind": "item",
+      "group": "scrolls",
+      "suggestFor": {
+        "intentCategories": [],
+        "packages": [
+          "com.google.android.apps.magazines"
+        ]
+      },
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "potion_red",
+      "file": "items/potion_red.png",
+      "label": "Red potion",
+      "kind": "item",
+      "group": "potions",
+      "suggestFor": {
+        "intentCategories": [],
+        "packages": []
+      },
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "potion_blue",
+      "file": "items/potion_blue.png",
+      "label": "Blue potion",
+      "kind": "item",
+      "group": "potions",
+      "suggestFor": {
+        "intentCategories": [],
+        "packages": []
+      },
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "potion_green",
+      "file": "items/potion_green.png",
+      "label": "Green potion",
+      "kind": "item",
+      "group": "potions",
+      "suggestFor": {
+        "intentCategories": [],
+        "packages": []
+      },
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "potion_violet",
+      "file": "items/potion_violet.png",
+      "label": "Violet potion",
+      "kind": "item",
+      "group": "potions",
+      "suggestFor": {
+        "intentCategories": [],
+        "packages": []
+      },
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "tab_inventory",
+      "file": "tabs/tab_inventory.png",
+      "label": "Inventory",
+      "kind": "tab",
+      "group": "tabs",
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "tab_spellbook",
+      "file": "tabs/tab_spellbook.png",
+      "label": "Spellbook",
+      "kind": "tab",
+      "group": "tabs",
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "tab_stats",
+      "file": "tabs/tab_stats.png",
+      "label": "Stats",
+      "kind": "tab",
+      "group": "tabs",
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "tab_companions",
+      "file": "tabs/tab_companions.png",
+      "label": "Companions",
+      "kind": "tab",
+      "group": "tabs",
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "tab_quests",
+      "file": "tabs/tab_quests.png",
+      "label": "Quests",
+      "kind": "tab",
+      "group": "tabs",
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "tab_music",
+      "file": "tabs/tab_music.png",
+      "label": "Music",
+      "kind": "tab",
+      "group": "tabs",
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "tab_options",
+      "file": "tabs/tab_options.png",
+      "label": "Options",
+      "kind": "tab",
+      "group": "tabs",
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "tab_notifications",
+      "file": "tabs/tab_notifications.png",
+      "label": "Notifications",
+      "kind": "tab",
+      "group": "tabs",
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "tab_quick_settings",
+      "file": "tabs/tab_quick_settings.png",
+      "label": "Quick settings",
+      "kind": "tab",
+      "group": "tabs",
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "tab_search",
+      "file": "tabs/tab_search.png",
+      "label": "Search",
+      "kind": "tab",
+      "group": "tabs",
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "tab_wallpaper",
+      "file": "tabs/tab_wallpaper.png",
+      "label": "Wallpaper",
+      "kind": "tab",
+      "group": "tabs",
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "tab_align_plaque",
+      "file": "tabs/tab_align_plaque.png",
+      "label": "Align Play Now",
+      "kind": "tab",
+      "group": "tabs",
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "tab_labels",
+      "file": "tabs/tab_labels.png",
+      "label": "Toggle labels",
+      "kind": "tab",
+      "group": "tabs",
+      "source": "pixelkit",
+      "version": 1
+    },
+    {
+      "id": "tab_lock_layout",
+      "file": "tabs/tab_lock_layout.png",
+      "label": "Lock layout",
+      "kind": "tab",
+      "group": "tabs",
+      "source": "pixelkit",
+      "version": 1
+    }
+  ]
+}

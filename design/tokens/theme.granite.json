@@ -1,0 +1,103 @@
+{
+  "$description": "Semantic colour tokens for the 'Granite' frame style. Default. Warm grey-brown stone with leather inventory. Values alias base.json ramps.",
+  "$extensions": {
+    "satchel.theme": {
+      "id": "granite",
+      "label": "Granite"
+    }
+  },
+  "color": {
+    "$type": "color",
+    "frame": {
+      "shadow": {
+        "$value": "{ramp.stone.0}"
+      },
+      "body": {
+        "$value": "{ramp.stone.1}"
+      },
+      "highlight": {
+        "$value": "{ramp.stone.2}"
+      },
+      "edge": {
+        "$value": "{ramp.stone.3}",
+        "$description": "1 px top-left bevel catch-light."
+      },
+      "outline": {
+        "$value": "{ramp.ink.0}"
+      }
+    },
+    "inventory": {
+      "bg": {
+        "$value": "{ramp.leather.1}"
+      },
+      "slot": {
+        "$value": "{ramp.leather.0}",
+        "$description": "Recessed widget/slot well."
+      }
+    },
+    "slot": {
+      "hover": {
+        "$value": "{ramp.leather.2}",
+        "$description": "Pressed / drag-target slot."
+      }
+    },
+    "tab": {
+      "plate": {
+        "$value": "{ramp.stone.1}"
+      },
+      "selected": {
+        "$value": "{ramp.ember.2}",
+        "$description": "Selected tab glow. Always paired with the pressed inset so colour is never the only cue."
+      }
+    },
+    "text": {
+      "gold": {
+        "$value": "{ramp.gold.3}",
+        "$description": "Primary labels, first menu item."
+      },
+      "parchment": {
+        "$value": "{ramp.parchment.4}",
+        "$description": "Body text on dark surfaces."
+      },
+      "muted": {
+        "$value": "{ramp.parchment.2}",
+        "$description": "Secondary text on dark surfaces."
+      },
+      "danger": {
+        "$value": "{ramp.red.3}",
+        "$description": "Destructive menu items (Uninstall). red.2 fails 4.5:1 on dark menus, so text uses red.3."
+      }
+    },
+    "accent": {
+      "ember": {
+        "$value": "{ramp.ember.2}"
+      },
+      "danger": {
+        "$value": "{ramp.red.2}",
+        "$description": "Destructive fills (buttons), with parchment text."
+      }
+    },
+    "menu": {
+      "bg": {
+        "$value": "{ramp.leather.0}",
+        "$description": "Long-press menu body. Dark so gold and parchment text pass AA."
+      },
+      "border": {
+        "$value": "{ramp.parchment.1}"
+      },
+      "title": {
+        "$value": "{ramp.parchment.1}"
+      }
+    },
+    "focus": {
+      "ring": {
+        "$value": "{ramp.gold.3}"
+      }
+    },
+    "badge": {
+      "count": {
+        "$value": "{ui.badge}"
+      }
+    }
+  }
+}

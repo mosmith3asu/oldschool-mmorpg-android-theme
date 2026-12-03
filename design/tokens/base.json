@@ -1,0 +1,83 @@
+{
+  "$description": "Primitive design tokens (W3C Design Tokens / Tokens Studio format). Single source of truth for the art palette, UI sizes, type and motion. Semantic colours live in theme.*.json. Edit here, then run design/tools/build.py.",
+  "ramp": {
+    "$type": "color",
+    "$description": "Art palette. Each ramp runs dark (0) to light (n). Every opaque pixel of every shipped sprite must use one of these values (checked by design/tools/check_assets.py).",
+    "ink":       { "0": { "$value": "#120D09" } },
+    "stone":     { "0": { "$value": "#2B2620" }, "1": { "$value": "#4A4237" }, "2": { "$value": "#6B6153" }, "3": { "$value": "#8E8473" }, "4": { "$value": "#B5AC9A" } },
+    "granite":   { "0": { "$value": "#22252A" }, "1": { "$value": "#373C44" }, "2": { "$value": "#545A63" }, "3": { "$value": "#79808A" }, "4": { "$value": "#A3AAB3" } },
+    "sand":      { "0": { "$value": "#4A3A24" }, "1": { "$value": "#6E5838" }, "2": { "$value": "#93784F" }, "3": { "$value": "#B89D6E" }, "4": { "$value": "#DCC79A" } },
+    "leather":   { "0": { "$value": "#2A2018" }, "1": { "$value": "#3E3529" }, "2": { "$value": "#5A4E3C" }, "3": { "$value": "#7A6A50" }, "4": { "$value": "#9C8A6A" } },
+    "wood":      { "0": { "$value": "#2E1C0E" }, "1": { "$value": "#4E3018" }, "2": { "$value": "#74491F" }, "3": { "$value": "#9C6A35" }, "4": { "$value": "#C4925A" } },
+    "hide":      { "0": { "$value": "#4A2A14" }, "1": { "$value": "#70421E" }, "2": { "$value": "#98602E" }, "3": { "$value": "#C08446" }, "4": { "$value": "#E0AA6A" } },
+    "parchment": { "0": { "$value": "#8E7548" }, "1": { "$value": "#B09462" }, "2": { "$value": "#C9B27D" }, "3": { "$value": "#E3D2A2" }, "4": { "$value": "#F2E6C9" } },
+    "bone":      { "0": { "$value": "#5E5444" }, "1": { "$value": "#8C8068" }, "2": { "$value": "#BDB096" }, "3": { "$value": "#E6DCC4" }, "4": { "$value": "#FAF4E6" } },
+    "gold":      { "0": { "$value": "#6E4A0C" }, "1": { "$value": "#A87A12" }, "2": { "$value": "#D9A520" }, "3": { "$value": "#FFD34D" }, "4": { "$value": "#FFF0A0" } },
+    "iron":      { "0": { "$value": "#2C3137" }, "1": { "$value": "#4A5159" }, "2": { "$value": "#727B85" }, "3": { "$value": "#A3ACB5" }, "4": { "$value": "#DCE2E7" } },
+    "red":       { "0": { "$value": "#4A100C" }, "1": { "$value": "#7E1E17" }, "2": { "$value": "#C8352C" }, "3": { "$value": "#E8604A" }, "4": { "$value": "#F5A08A" } },
+    "ember":     { "0": { "$value": "#8A2A06" }, "1": { "$value": "#D2520E" }, "2": { "$value": "#FF7A1A" }, "3": { "$value": "#FFB347" }, "4": { "$value": "#FFE08A" } },
+    "green":     { "0": { "$value": "#16361A" }, "1": { "$value": "#24602A" }, "2": { "$value": "#3E9440" }, "3": { "$value": "#78C860" }, "4": { "$value": "#C0EE9A" } },
+    "blue":      { "0": { "$value": "#142A50" }, "1": { "$value": "#22508E" }, "2": { "$value": "#3A7CD0" }, "3": { "$value": "#7EB4EE" }, "4": { "$value": "#C8E4FF" } },
+    "violet":    { "0": { "$value": "#2E1648" }, "1": { "$value": "#52288A" }, "2": { "$value": "#8048C8" }, "3": { "$value": "#B888EE" }, "4": { "$value": "#E4CCFF" } },
+    "teal":      { "0": { "$value": "#0F3E3A" }, "1": { "$value": "#1B6E64" }, "2": { "$value": "#2EA894" }, "3": { "$value": "#6CDCC4" }, "4": { "$value": "#C2F6EA" } }
+  },
+  "ui": {
+    "$type": "color",
+    "$description": "UI-only colours that are not part of the sprite palette.",
+    "badge":  { "$value": "#FFFF00", "$description": "Stack-count badge digits. UI text only, never in sprites." },
+    "scrim":  { "$value": "#0B0806CC", "$description": "Dim behind menus and sheets." }
+  },
+  "art": {
+    "$type": "dimension",
+    "$description": "Sizes in art pixels. 1 art px = an integer number of device px, chosen per screen.",
+    "item-icon":    { "$value": "32" },
+    "tab-icon":     { "$value": "26" },
+    "tab-plate":    { "$value": "36", "$description": "Square tab plate. Changed from 33x36 so a 32 px item icon fits on an App tab at 1:1." },
+    "frame-border": { "$value": "6" },
+    "frame-corner": { "$value": "8" },
+    "bar-tabs":     { "$value": "7" },
+    "grid-cols":    { "$value": "4" },
+    "grid-rows":    { "$value": "7" }
+  },
+  "space": {
+    "$type": "dimension",
+    "1": { "$value": "4dp" }, "2": { "$value": "8dp" }, "3": { "$value": "12dp" },
+    "4": { "$value": "16dp" }, "6": { "$value": "24dp" }, "8": { "$value": "32dp" }
+  },
+  "touch": {
+    "$type": "dimension",
+    "min": { "$value": "48dp", "$description": "Minimum touch target (DESIGN.md §6)." }
+  },
+  "font": {
+    "pixel": {
+      "$type": "fontFamily",
+      "$value": ["Pixelify Sans", "monospace"],
+      "$description": "Candidate OFL pixel face for labels and titles. Final pick in Phase 0. Must be used at whole-pixel sizes."
+    },
+    "body": {
+      "$type": "fontFamily",
+      "$value": ["Roboto", "system-ui", "sans-serif"],
+      "$description": "System font for settings and long text. All text switches to this when Readable text is on or font scale >= 1.3."
+    },
+    "size": {
+      "$type": "dimension",
+      "label":   { "$value": "12sp" },
+      "body":    { "$value": "14sp" },
+      "title":   { "$value": "18sp" },
+      "display": { "$value": "24sp" }
+    }
+  },
+  "motion": {
+    "$type": "duration",
+    "fast":   { "$value": "90ms",  "$description": "Slot snap, press feedback." },
+    "base":   { "$value": "150ms", "$description": "Menus, panel switch." },
+    "slow":   { "$value": "200ms", "$description": "Ceiling for any UI transition (brand rule)." },
+    "unlock": { "$value": "450ms", "$description": "Gate-open transition. Skippable, off when animations are removed." },
+    "easing": { "$type": "cubicBezier", "$value": [0.2, 0.8, 0.2, 1] },
+    "flames": {
+      "$type": "number",
+      "fps-normal":    { "$value": 12 },
+      "fps-low-power": { "$value": 8 }
+    }
+  }
+}

@@ -1,0 +1,85 @@
+GIMP Palette
+Name: Satchel art palette
+Columns: 5
+#
+ 18  13   9	ink.0
+ 43  38  32	stone.0
+ 74  66  55	stone.1
+107  97  83	stone.2
+142 132 115	stone.3
+181 172 154	stone.4
+ 34  37  42	granite.0
+ 55  60  68	granite.1
+ 84  90  99	granite.2
+121 128 138	granite.3
+163 170 179	granite.4
+ 74  58  36	sand.0
+110  88  56	sand.1
+147 120  79	sand.2
+184 157 110	sand.3
+220 199 154	sand.4
+ 42  32  24	leather.0
+ 62  53  41	leather.1
+ 90  78  60	leather.2
+122 106  80	leather.3
+156 138 106	leather.4
+ 46  28  14	wood.0
+ 78  48  24	wood.1
+116  73  31	wood.2
+156 106  53	wood.3
+196 146  90	wood.4
+ 74  42  20	hide.0
+112  66  30	hide.1
+152  96  46	hide.2
+192 132  70	hide.3
+224 170 106	hide.4
+142 117  72	parchment.0
+176 148  98	parchment.1
+201 178 125	parchment.2
+227 210 162	parchment.3
+242 230 201	parchment.4
+ 94  84  68	bone.0
+140 128 104	bone.1
+189 176 150	bone.2
+230 220 196	bone.3
+250 244 230	bone.4
+110  74  12	gold.0
+168 122  18	gold.1
+217 165  32	gold.2
+255 211  77	gold.3
+255 240 160	gold.4
+ 44  49  55	iron.0
+ 74  81  89	iron.1
+114 123 133	iron.2
+163 172 181	iron.3
+220 226 231	iron.4
+ 74  16  12	red.0
+126  30  23	red.1
+200  53  44	red.2
+232  96  74	red.3
+245 160 138	red.4
+138  42   6	ember.0
+210  82  14	ember.1
+255 122  26	ember.2
+255 179  71	ember.3
+255 224 138	ember.4
+ 22  54  26	green.0
+ 36  96  42	green.1
+ 62 148  64	green.2
+120 200  96	green.3
+192 238 154	green.4
+ 20  42  80	blue.0
+ 34  80 142	blue.1
+ 58 124 208	blue.2
+126 180 238	blue.3
+200 228 255	blue.4
+ 46  22  72	violet.0
+ 82  40 138	violet.1
+128  72 200	violet.2
+184 136 238	violet.3
+228 204 255	violet.4
+ 15  62  58	teal.0
+ 27 110 100	teal.1
+ 46 168 148	teal.2
+108 220 196	teal.3
+194 246 234	teal.4

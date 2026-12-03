@@ -27,11 +27,15 @@ testing).
 | [docs/VALIDATION.md](docs/VALIDATION.md) | How we check we're on vision: brand checklist, automated gates, usability tests, release QA |
 | [docs/RELEASE.md](docs/RELEASE.md) | Google Play release steps for a $0.99 paid app |
 | [docs/adr/](docs/adr/) | Architecture Decision Records: the "why" behind key choices |
+| [design/](design/README.md) | Design tokens, icon pipeline and the clickable wireframe |
+| [docs/research/](docs/research/research-plan.md) | Research plan, interview and usability test scripts, personas, heuristic review |
 
 ## Status
 
-Phase 0 (foundations). The project builds, CI is green, and the debug APK contains a
-lock-screen wallpaper spike. The launcher itself arrives in Phase 2. See
+Phase 0 (foundations) is done: the project builds, CI is green, and the debug APK contains
+a lock-screen wallpaper spike. Phase 1 (UX discovery and design) has design tokens, 45
+original pixel icons and a clickable wireframe of the home and lock screens in
+[design/](design/README.md). The launcher itself arrives in Phase 2. See
 [docs/PLAN.md](docs/PLAN.md), section "Phases".
 
 ## Build
