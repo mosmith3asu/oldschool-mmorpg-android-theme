@@ -4,6 +4,4 @@
     <string name="wallpaper_description">A torch-lit stone gate with a Play Now panel under your fingerprint sensor.</string>
     <string name="plaque_label">Play Now</string>
     <string name="gate_default_title">Welcome, adventurer</string>
-    <string name="gate_greeting">Touch the sensor to play</string>
-    <string name="gate_greeting_no_sensor">Unlock to play</string>
 </resources>

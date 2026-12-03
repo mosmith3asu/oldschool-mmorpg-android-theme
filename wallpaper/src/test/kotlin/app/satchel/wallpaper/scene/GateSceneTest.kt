@@ -8,7 +8,7 @@ class GateSceneTest {
 
     @Test
     fun everyPixelIsOpaque() {
-        listOf(120 to 267, 120 to 214, 120 to 240).forEach { (w, h) ->
+        listOf(120 to 267, 120 to 214, 120 to 240, 100 to 100).forEach { (w, h) ->
             val scene = GateScene(w, h, palette)
             scene.step()
             scene.render()
@@ -18,8 +18,14 @@ class GateSceneTest {
 
     @Test
     fun sameSeedDrawsTheSameFrame() {
-        val a = GateScene(120, 267, palette, seed = 3).apply { repeat(5) { step() }; render() }
-        val b = GateScene(120, 267, palette, seed = 3).apply { repeat(5) { step() }; render() }
+        val a = GateScene(120, 267, palette, seed = 3).apply {
+            repeat(5) { step() }
+            render()
+        }
+        val b = GateScene(120, 267, palette, seed = 3).apply {
+            repeat(5) { step() }
+            render()
+        }
         assertThat(a.pixels).isEqualTo(b.pixels)
     }
 
@@ -33,14 +39,15 @@ class GateSceneTest {
     }
 
     @Test
-    fun playNowBoxIsCentredOnTheSensor() {
+    fun socketRingSitsOnTheSensor() {
         val layout = GateLayout(120, 267, sensorX = 0.5f, sensorY = 0.875f)
-        assertThat(layout.boxCenterY).isEqualTo(234)
-        assertThat(layout.boxCenterX).isEqualTo(60)
-        assertThat(layout.boxTop).isLessThan(layout.boxCenterY)
-        assertThat(layout.boxBottom).isGreaterThan(layout.boxCenterY)
-        assertThat(layout.panelTop).isLessThan(layout.greetingY)
-        assertThat(layout.greetingY).isLessThan(layout.boxTop)
+        assertThat(layout.sensorArtX).isEqualTo(60)
+        assertThat(layout.sensorArtY).isEqualTo(234)
+        assertThat(layout.panelLeft).isEqualTo(60 - GateLayout.PANEL_ANCHOR_X)
+        assertThat(layout.panelTop).isEqualTo(234 - GateLayout.PANEL_ANCHOR_Y)
+        assertThat(layout.sensorArtY).isIn(layout.boxTop until layout.boxBottom)
+        assertThat(layout.greetingTop).isLessThan(layout.boxTop.toFloat())
+        assertThat(layout.playNowTop).isGreaterThan(layout.boxTop.toFloat())
     }
 
     @Test
@@ -63,40 +70,31 @@ class GateSceneTest {
     }
 
     @Test
-    fun clockSafeZoneHasNoPanelOrTitle() {
-        val layout = GateLayout(120, 267, 0.5f, GateLayout.MIN_Y)
-        assertThat(layout.titleTop).isAtLeast(layout.safeZoneBottom)
-        assertThat(layout.panelTop).isAtLeast(layout.safeZoneBottom)
-    }
-
-    @Test
-    fun textFitsItsPlaces() {
+    fun textFitsThePanel() {
         val layout = GateLayout(120, 267, 0.5f, 0.875f)
         val scale = 9
-        val words = GateWords("Welcome, adventurer of the realm", "Touch the sensor to play", "Play Now")
+        val words = GateWords("Welcome, adventurer of the realm", "Play Now")
         val runs = GateText.runs(layout, scale, words, palette)
-        assertThat(runs).hasSize(3)
+        assertThat(runs).hasSize(2)
         runs.forEach { run ->
             val w = PixelFont.measure(run.text) * run.pixel
-            assertThat(run.left).isAtLeast(0)
-            assertThat(run.left + w).isAtMost(120 * scale)
+            assertThat(run.left).isAtLeast(layout.panelLeft * scale)
+            assertThat(run.left + w).isAtMost(layout.panelRight * scale)
         }
-        val title = runs[0]
-        assertThat(title.left).isAtLeast(layout.titleLeft * scale)
-        assertThat(title.left + PixelFont.measure(title.text) * title.pixel).isAtMost(layout.titleRight * scale)
     }
 
     @Test
-    fun blankTextIsSkipped() {
+    fun blankGreetingIsSkipped() {
         val layout = GateLayout(120, 267, 0.5f, 0.875f)
-        val runs = GateText.runs(layout, 9, GateWords(" ", "Hi", "Play Now"), palette)
-        assertThat(runs.map { it.text }).containsExactly("Hi", "Play Now")
+        val runs = GateText.runs(layout, 9, GateWords(" ", "Play Now"), palette)
+        assertThat(runs.map { it.text }).containsExactly("Play Now")
     }
 
     @Test
     fun litPaletteIsWarmer() {
         val lit = palette.lit()
         assertThat(lit.wall[2]).isEqualTo(palette.warm[3])
+        assertThat(lit.slate).isEqualTo(palette.slate)
         assertThat(lit.ember).isEqualTo(palette.ember)
     }
 

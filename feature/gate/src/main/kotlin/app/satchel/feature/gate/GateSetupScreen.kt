@@ -1,9 +1,6 @@
 package app.satchel.feature.gate
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,24 +13,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -48,21 +33,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.satchel.core.designsystem.BodyText
 import app.satchel.core.designsystem.LabelText
 import app.satchel.core.designsystem.SatchelDimens
-import app.satchel.core.designsystem.SatchelMotion
 import app.satchel.core.designsystem.SatchelTheme
 import app.satchel.core.designsystem.SearchField
 import app.satchel.core.designsystem.StoneButton
 import app.satchel.core.designsystem.StoneFrame
 import app.satchel.core.designsystem.TitleText
 import app.satchel.core.designsystem.pixelScaleFor
-import app.satchel.wallpaper.GateRenderer
-import app.satchel.wallpaper.gateWords
 import app.satchel.wallpaper.scene.FlameMode
 import app.satchel.wallpaper.scene.GateSettings
 import app.satchel.wallpaper.scene.SensorPreset
-import app.satchel.wallpaper.tokenGatePalette
 import kotlin.math.roundToInt
-import kotlinx.coroutines.delay
 
 /** Settings → Lock screen: align the Play Now box, pick flames and title, apply the gate. */
 @Composable
@@ -98,6 +78,7 @@ fun GateSetupScreen(
 }
 
 /** Everything the setup screen can ask for. Fractions are of the full screen. */
+@Suppress("LongParameterList") // The screen's UDF events, bundled so the composables stay small.
 class GateSetupActions(
     val onMoveBy: (Float, Float) -> Unit,
     val onPreset: (SensorPreset) -> Unit,
@@ -138,7 +119,10 @@ fun GateSetupContent(
             ) {
                 if (controlsShown) {
                     StoneFrame(Modifier.fillMaxWidth().heightIn(max = maxHeight * CONTROLS_MAX_HEIGHT)) {
-                        Controls(state, liveActive, animate, actions, widthPx, heightPx, onHide = { controlsShown = false })
+                        Controls(state, liveActive, animate, actions, widthPx, heightPx, onHide = {
+                            controlsShown =
+                                false
+                        })
                     }
                 } else {
                     StoneButton(stringResource(R.string.show_controls), onClick = { controlsShown = true })
@@ -174,16 +158,30 @@ private fun Controls(
 
         LabelText(stringResource(R.string.your_phone).uppercase())
         SensorPreset.entries.forEach { preset ->
-            Choice(stringResource(preset.label()), selected = settings.presetId == preset.id) { actions.onPreset(preset) }
+            Choice(stringResource(preset.label()), selected = settings.presetId == preset.id) {
+                actions.onPreset(preset)
+            }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(SatchelDimens.Space2)) {
-            Nudge("▲", stringResource(R.string.nudge_up), Modifier.weight(1f)) { actions.onMoveBy(0f, -onePx / heightPx) }
-            Nudge("▼", stringResource(R.string.nudge_down), Modifier.weight(1f)) { actions.onMoveBy(0f, onePx / heightPx) }
-            Nudge("◀", stringResource(R.string.nudge_left), Modifier.weight(1f)) { actions.onMoveBy(-onePx / widthPx, 0f) }
-            Nudge("▶", stringResource(R.string.nudge_right), Modifier.weight(1f)) { actions.onMoveBy(onePx / widthPx, 0f) }
+            Nudge("▲", stringResource(R.string.nudge_up), Modifier.weight(1f)) {
+                actions.onMoveBy(0f, -onePx / heightPx)
+            }
+            Nudge("▼", stringResource(R.string.nudge_down), Modifier.weight(1f)) {
+                actions.onMoveBy(0f, onePx / heightPx)
+            }
+            Nudge("◀", stringResource(R.string.nudge_left), Modifier.weight(1f)) {
+                actions.onMoveBy(-onePx / widthPx, 0f)
+            }
+            Nudge("▶", stringResource(R.string.nudge_right), Modifier.weight(1f)) {
+                actions.onMoveBy(onePx / widthPx, 0f)
+            }
         }
         LabelText(
-            stringResource(R.string.readout, (settings.sensorY * PERCENT).roundToInt(), (settings.sensorX * PERCENT).roundToInt()),
+            stringResource(
+                R.string.readout,
+                (settings.sensorY * PERCENT).roundToInt(),
+                (settings.sensorX * PERCENT).roundToInt()
+            ),
             color = SatchelTheme.colors.textParchment,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
         )
@@ -208,9 +206,12 @@ private fun LookSection(settings: GateSettings, animate: Boolean, actions: GateS
         LabelText(stringResource(R.string.flames).uppercase())
         Row(horizontalArrangement = Arrangement.spacedBy(SatchelDimens.Space2)) {
             FLAME_CHOICES.forEach { (mode, label) ->
-                Choice(stringResource(label), selected = settings.flames == mode, modifier = Modifier.weight(1f)) {
-                    actions.onFlames(mode)
-                }
+                Choice(
+                    stringResource(label),
+                    selected = settings.flames == mode,
+                    onSelect = { actions.onFlames(mode) },
+                    modifier = Modifier.weight(1f)
+                )
             }
         }
         if (!animate) LabelText(stringResource(R.string.flames_reduced_motion), color = SatchelTheme.colors.textMuted)
@@ -230,9 +231,17 @@ private fun ApplySection(liveActive: Boolean, actions: GateSetupActions) {
     Column(verticalArrangement = Arrangement.spacedBy(SatchelDimens.Space2)) {
         LabelText(stringResource(R.string.apply_title).uppercase())
         if (liveActive) BodyText(stringResource(R.string.live_active), color = SatchelTheme.colors.textGold)
-        StoneButton(stringResource(R.string.apply_live), onClick = actions.onApplyLive, modifier = Modifier.fillMaxWidth())
+        StoneButton(
+            stringResource(R.string.apply_live),
+            onClick = actions.onApplyLive,
+            modifier = Modifier.fillMaxWidth()
+        )
         LabelText(stringResource(R.string.apply_live_help), color = SatchelTheme.colors.textMuted)
-        StoneButton(stringResource(R.string.apply_still), onClick = actions.onApplyStill, modifier = Modifier.fillMaxWidth())
+        StoneButton(
+            stringResource(R.string.apply_still),
+            onClick = actions.onApplyStill,
+            modifier = Modifier.fillMaxWidth()
+        )
         LabelText(stringResource(R.string.apply_still_help), color = SatchelTheme.colors.textMuted)
     }
 }
@@ -253,12 +262,12 @@ private fun Message(message: GateMessage) {
 }
 
 @Composable
-private fun Nudge(symbol: String, description: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun Nudge(symbol: String, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     StoneButton(symbol, onClick = onClick, modifier = modifier.semantics { contentDescription = description })
 }
 
 @Composable
-private fun Choice(label: String, selected: Boolean, modifier: Modifier = Modifier, onSelect: () -> Unit) {
+private fun Choice(label: String, selected: Boolean, onSelect: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -268,59 +277,6 @@ private fun Choice(label: String, selected: Boolean, modifier: Modifier = Modifi
     ) {
         BodyText(if (selected) "◆" else "◇", color = SatchelTheme.colors.textGold)
         BodyText(label, modifier = Modifier.padding(start = SatchelDimens.Space2))
-    }
-}
-
-/**
- * The gate exactly as the wallpaper draws it (same [GateRenderer]), filling the screen.
- * Dragging anywhere moves the Play Now panel. The dashed ring marks the preset's typical
- * sensor spot as a guide.
- */
-@Composable
-fun GatePreview(settings: GateSettings, animate: Boolean, onDrag: (Float, Float) -> Unit, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val renderer = remember { GateRenderer(tokenGatePalette()) }
-    DisposableEffect(renderer) { onDispose { renderer.release() } }
-    val words = remember(settings, context) { gateWords(context, settings) }
-    val drag by rememberUpdatedState(onDrag)
-    var frame by remember { mutableIntStateOf(0) }
-    if (animate && settings.flames != FlameMode.OFF) {
-        val fps = if (settings.flames == FlameMode.LOW_POWER) SatchelMotion.FLAMES_FPS_LOW_POWER else SatchelMotion.FLAMES_FPS_NORMAL
-        LaunchedEffect(fps) {
-            while (true) {
-                delay(MILLIS_PER_SECOND / fps)
-                renderer.step()
-                frame++
-            }
-        }
-    }
-    val guide = SensorPreset.byId(settings.presetId).sensorY
-    val gold = SatchelTheme.colors.textGold
-    val description = stringResource(R.string.preview_description)
-    Box(modifier.semantics { contentDescription = description }) {
-        Canvas(
-            Modifier
-                .fillMaxSize()
-                .pointerInput(Unit) {
-                    detectDragGestures { change, amount ->
-                        change.consume()
-                        drag(amount.x, amount.y)
-                    }
-                }
-        ) {
-            frame.let { } // redraw on every animation frame
-            renderer.resize(size.width.toInt(), size.height.toInt())
-            renderer.update(settings, words)
-            drawIntoCanvas { renderer.draw(it.nativeCanvas) }
-            if (guide != null) {
-                drawCircle(
-                    color = gold,
-                    radius = GUIDE_RADIUS.dp.toPx(),
-                    center = Offset(size.width / 2, size.height * guide),
-                    style = Stroke(width = 2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(DASH, DASH)))
-                )
-            }
-        }
     }
 }
 
@@ -338,9 +294,6 @@ private val FLAME_CHOICES = listOf(
 
 private const val CONTROLS_MAX_HEIGHT = 0.55f
 private const val PERCENT = 100
-private const val MILLIS_PER_SECOND = 1000L
-private const val GUIDE_RADIUS = 30
-private const val DASH = 12f
 
 @Preview
 @Composable

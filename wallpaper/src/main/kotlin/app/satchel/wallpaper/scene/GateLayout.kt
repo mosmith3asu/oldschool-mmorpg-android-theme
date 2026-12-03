@@ -3,67 +3,66 @@ package app.satchel.wallpaper.scene
 import kotlin.math.roundToInt
 
 /**
- * Where everything in the portrait gate sits, in art pixels, for a scene of [width] x [height].
- * Fractions come from the design (x = fraction of width, y = fraction of height); the login
- * panel follows the fingerprint sensor at ([sensorX], [sensorY]) so the framed Play Now box
- * is centred on it.
+ * Where everything in the portrait gate sits, in art pixels, for a scene [width] x [height].
+ * The geometry is the design's (DESIGN.md §3.5, `GATE` in design/wireframes/prototype/gate.js):
+ * x in art px on a canvas [GateScene.ART_WIDTH] wide, y as a fraction of screen height. The
+ * login panel is fixed-size art that follows the fingerprint sensor at ([sensorX], [sensorY])
+ * (fractions of the screen), so the sensor lands on the panel's socket ring.
  */
 class GateLayout(val width: Int, val height: Int, sensorX: Float, sensorY: Float) {
-    private fun x(f: Float) = (width * f).roundToInt()
+    private fun x(artX: Int) = (artX * width / GateScene.ART_WIDTH.toFloat()).roundToInt()
 
     private fun y(f: Float) = (height * f).roundToInt()
 
     /** Nothing important above this: the system clock and notifications draw here. */
     val safeZoneBottom = y(0.28f)
-
-    val titleTop = y(0.29f)
-    val titleBottom = y(0.35f)
-    val titleLeft = x(0.10f)
-    val titleRight = x(0.90f)
-
-    val leftColumn = x(0.10f) until x(0.30f)
-    val rightColumn = x(0.70f) until x(0.90f)
-    val capitalTop = y(0.36f)
-    val capitalBottom = y(0.40f)
-    val baseTop = y(0.82f)
     val floor = y(0.86f)
 
-    val archLeft = x(0.30f)
-    val archRight = x(0.70f)
-    val archApex = y(0.37f)
+    val leftColumn = x(20) until x(40)
+    val rightColumn = x(80) until x(100)
+    val plinthTop = y(0.80f)
+
+    val archLeft = x(44)
+    val archRight = x(76)
     val archSpring = y(0.47f)
 
-    val leftBowlX = x(0.12f)
-    val rightBowlX = x(0.88f)
+    val leftBowlX = x(10)
+    val rightBowlX = x(110)
     val bowlTop = y(0.60f)
-    val flameTop = y(0.47f)
 
-    val panelWidth = x(0.84f)
-    val panelHeight = y(0.20f)
-    val boxWidth = x(0.56f)
-    val boxHeight = y(0.075f)
+    /** The sensor in art px, kept where the whole panel stays on screen and below the clock. */
+    val sensorArtX: Int = (width * sensorX.coerceIn(MIN_X, MAX_X)).roundToInt()
+        .coerceIn(PANEL_ANCHOR_X, width - (PANEL_W - PANEL_ANCHOR_X))
+    val sensorArtY: Int = (height * sensorY.coerceIn(MIN_Y, MAX_Y)).roundToInt()
+        .coerceIn(safeZoneBottom + PANEL_ANCHOR_Y, height - (PANEL_H - PANEL_ANCHOR_Y))
 
-    /** Centre of the Play Now box: the sensor, kept so the whole panel stays on screen. */
-    val boxCenterX: Int = x(sensorX.coerceIn(MIN_X, MAX_X))
-        .coerceIn(panelWidth / 2, width - (panelWidth + 1) / 2)
-    val boxCenterY: Int = y(sensorY.coerceIn(MIN_Y, MAX_Y))
-        .coerceIn((panelHeight * BOX_AT).roundToInt(), height - (panelHeight * (1 - BOX_AT)).roundToInt())
+    val panelLeft = sensorArtX - PANEL_ANCHOR_X
+    val panelTop = sensorArtY - PANEL_ANCHOR_Y
+    val panelRight = panelLeft + PANEL_W
+    val panelBottom = panelTop + PANEL_H
 
-    val panelTop = boxCenterY - (panelHeight * BOX_AT).roundToInt()
-    val panelLeft = boxCenterX - panelWidth / 2
-    val panelRight = panelLeft + panelWidth
-    val panelBottom = panelTop + panelHeight
-    val greetingY = panelTop + (panelHeight * GREETING_AT).roundToInt()
+    val boxLeft = panelLeft + BOX_X
+    val boxTop = panelTop + BOX_Y
+    val boxRight = boxLeft + BOX_W
+    val boxBottom = boxTop + BOX_H
 
-    val boxLeft = boxCenterX - boxWidth / 2
-    val boxTop = boxCenterY - boxHeight / 2
-    val boxRight = boxLeft + boxWidth
-    val boxBottom = boxTop + boxHeight
+    /** Tops of the two text lines, in art px (may be fractional). */
+    val greetingTop = panelTop + GREETING_TOP
+    val playNowTop = panelTop + PLAY_NOW_TOP
 
     companion object {
-        /** Vertical position of the Play Now box and greeting inside the panel. */
-        const val BOX_AT = 0.66f
-        const val GREETING_AT = 0.24f
+        /** The login panel in art px; (anchor x, anchor y) is the socket ring the sensor sits on. */
+        const val PANEL_W = 88
+        const val PANEL_H = 60
+        const val PANEL_ANCHOR_X = 44
+        const val PANEL_ANCHOR_Y = 38
+        const val BOX_X = 11
+        const val BOX_Y = 16
+        const val BOX_W = 66
+        const val BOX_H = 34
+        const val GREETING_TOP = 6f
+        const val PLAY_NOW_TOP = 19.5f
+        const val TEXT_INSET = 4
 
         /** Calibration limits (fractions of the screen) so the panel never leaves the art. */
         const val MIN_X = 0.2f

@@ -103,21 +103,29 @@ object PixelFont {
 
     fun advance(c: Char): Int = if (c == ' ') SPACE_ADVANCE else glyph(c)[0].length + GAP
 
+    /** Inked pixels of each glyph, packed as (x shl 8) or y, computed once. */
+    private val pixelCache = java.util.concurrent.ConcurrentHashMap<Char, IntArray>()
+
+    @PublishedApi
+    internal fun pixelsOf(c: Char): IntArray = pixelCache.getOrPut(c) {
+        val rows = glyph(c)
+        val out = ArrayList<Int>()
+        rows.forEachIndexed { y, row -> row.forEachIndexed { x, ch -> if (ch == '#') out += (x shl BYTE) or y } }
+        out.toIntArray()
+    }
+
     /** Calls [plot] with every inked pixel of [text], top-left of the first glyph at (0, 0). */
     inline fun forEachPixel(text: String, plot: (Int, Int) -> Unit) {
         var penX = 0
         for (c in text) {
-            if (c != ' ') {
-                val rows = rowsOf(c)
-                for (y in rows.indices) {
-                    val row = rows[y]
-                    for (x in row.indices) if (row[x] == '#') plot(penX + x, y)
-                }
-            }
+            if (c != ' ') for (packed in pixelsOf(c)) plot(penX + (packed shr BYTE), packed and LOW_BYTE)
             penX += advance(c)
         }
     }
 
     @PublishedApi
-    internal fun rowsOf(c: Char): List<String> = glyph(c)
+    internal const val BYTE = 8
+
+    @PublishedApi
+    internal const val LOW_BYTE = 0xFF
 }

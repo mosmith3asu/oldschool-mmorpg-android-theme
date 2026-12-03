@@ -25,7 +25,7 @@ class GateRenderer(private val palette: GatePalette, private val seed: Int = Gat
     private var bitmap: Bitmap? = null
     private var runs: List<TextRun> = emptyList()
     private var settings = GateSettings()
-    private var words = GateWords("", "", "")
+    private var words = GateWords("", "")
 
     /** Device pixels per art pixel for the current size. */
     var scale = 1
@@ -40,7 +40,8 @@ class GateRenderer(private val palette: GatePalette, private val seed: Int = Gat
         val w = (widthPx + newScale - 1) / newScale
         val h = maxOf((heightPx + newScale - 1) / newScale, w)
         val current = scene
-        if (current != null && current.width == w && current.height == h && newScale == scale) return
+        val sameSize = current?.width == w && current.height == h
+        if (sameSize && newScale == scale) return
         scale = newScale
         scene = GateScene(w, h, palette, seed, settings.sensorX, settings.sensorY)
         bitmap?.recycle()
@@ -91,10 +92,8 @@ class GateRenderer(private val palette: GatePalette, private val seed: Int = Gat
     }
 
     private fun drawText(canvas: Canvas, run: TextRun) {
-        val p = run.pixel
-        val shadow = (p / 2).coerceAtLeast(1)
         textPaint.color = run.shadow
-        PixelFont.forEachPixel(run.text) { x, y -> plot(canvas, run, x, y, shadow) }
+        PixelFont.forEachPixel(run.text) { x, y -> plot(canvas, run, x, y, run.shadowOffset) }
         textPaint.color = run.color
         PixelFont.forEachPixel(run.text) { x, y -> plot(canvas, run, x, y, 0) }
     }

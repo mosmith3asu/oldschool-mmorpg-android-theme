@@ -32,7 +32,9 @@ class GateSettingsStoreTest {
     @Test
     fun savesAndClamps() = runTest {
         val store = store()
-        store.save(GateSettings(sensorX = 0.4f, sensorY = 1.5f, presetId = "side", flames = FlameMode.LOW_POWER, title = "Hi"))
+        store.save(
+            GateSettings(sensorX = 0.4f, sensorY = 1.5f, presetId = "side", flames = FlameMode.LOW_POWER, title = "Hi")
+        )
         val read = store.settings.first()
         assertThat(read.sensorX).isEqualTo(0.4f)
         assertThat(read.sensorY).isEqualTo(0.97f)

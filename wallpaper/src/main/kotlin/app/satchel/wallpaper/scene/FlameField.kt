@@ -45,7 +45,7 @@ class FlameField(val width: Int, val height: Int, private val random: Random = R
         private const val EDGE_COOLING = 5
         private const val BASE_JITTER = 6
         private const val DRIFT = 3
-        private const val EXTRA = 3
+        private const val EXTRA = 6
         private const val GUST = 9
         private const val GUST_COOLING = 2
     }

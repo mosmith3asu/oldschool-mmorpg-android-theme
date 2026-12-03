@@ -12,6 +12,7 @@
 | [0008](0008-design-tokens-and-icon-sources.md) | Design tokens as DTCG JSON; icon sources as code, exported to art/icons | Proposed |
 | [0009](0009-launcher-mvp-architecture.md) | Launcher MVP architecture: pure layout rules, Room by slot, one gesture detector, generated tokens | Proposed |
 | [0010](0010-closer-to-reference-look.md) | Match the reference screens in layout and feel, with our own art | Proposed |
+| [0011](0011-login-gate-wallpaper-implementation.md) | Login gate: one pure scene renderer for the live wallpaper, the still image and calibration | Proposed |
 
 New ADR: copy the newest file, bump the number, keep it short (Context, Options,
 Decision, Consequences).

@@ -11,11 +11,11 @@ internal fun testPalette(): GatePalette {
         ink = 0xFF000001.toInt(),
         wall = ramp(),
         warm = ramp(),
+        slate = ramp(),
         iron = ramp(),
         ember = ramp(),
         red = ramp(),
         gold = ramp(),
-        bone = ramp(),
-        mist = ramp()
+        bone = ramp()
     )
 }

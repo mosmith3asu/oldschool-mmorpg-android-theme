@@ -1,8 +1,10 @@
 package app.satchel.wallpaper.scene
 
+import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.math.hypot
-import kotlin.math.sqrt
+import kotlin.math.roundToInt
 import kotlin.random.Random
 
 /**
@@ -10,11 +12,12 @@ import kotlin.random.Random
  * callers upscale with nearest-neighbour filtering. Pure Kotlin so it can be unit tested and so
  * the live wallpaper, the still lock-screen image and the calibration preview draw the same art.
  *
- * Layers, back to front: brick wall, arched passage with light at the far end, stone columns,
- * flagstone floor, title tablet, braziers on iron stands, login panel with the Play Now box.
- * The static layers are painted twice, in the normal and the fire-lit palette; each frame
- * dithers between the two near the braziers (flickering torchlight), then adds flames and sparks.
- * Text is not drawn here; [layout] says where it goes.
+ * A port of the design prototype's scene (design/wireframes/prototype/gate.js and the plaque in
+ * sprites.js): a grey brick hall, two fluted columns framing an arched passage that opens onto
+ * misty light, two iron braziers on twisted stands, and the slate login panel with its framed
+ * Play Now box and socket ring. The static layers are painted twice, in the normal and the
+ * fire-lit palette; each frame dithers between them near the braziers (flickering torchlight),
+ * then adds the flames, bowls and sparks. Text is not drawn here; [layout] says where it goes.
  */
 @Suppress("TooManyFunctions") // One small painter per layer keeps the scene readable.
 class GateScene(
@@ -36,15 +39,12 @@ class GateScene(
     private val glowLeft = FloatArray(width * height)
     private val glowRight = FloatArray(width * height)
     private val litPalette = palette.lit()
-    private val flameW = (width * FLAME_WIDTH).toInt().coerceAtLeast(MIN_FLAME_W)
-    private val flameH = (layout.bowlTop - layout.flameTop + FLAME_OVERLAP).coerceAtLeast(MIN_FLAME_H)
-    private val leftFlame = FlameField(flameW, flameH, random)
-    private val rightFlame = FlameField(flameW, flameH, random)
+    private val leftFlame = FlameField(FIRE_W, FIRE_H, random)
+    private val rightFlame = FlameField(FIRE_W, FIRE_H, random)
     private val leftEmbers = Embers(random)
     private val rightEmbers = Embers(random)
     private var flickerLeft = 1f
     private var flickerRight = 1f
-
     private val flameColors = intArrayOf(
         palette.red[0],
         palette.red[1],
@@ -57,14 +57,16 @@ class GateScene(
     )
 
     init {
-        require(width >= MIN_WIDTH && height >= width) { "Gate scene needs a portrait size of at least $MIN_WIDTH px" }
+        require(width >= MIN_WIDTH && height >= width) {
+            "Gate scene needs a portrait size at least $MIN_WIDTH px wide"
+        }
         paintBackground()
         paintGlowMasks()
         repeat(WARM_UP_STEPS) { step() }
         render()
     }
 
-    /** Moves the login panel so the Play Now box is centred on the sensor (fractions of the screen). */
+    /** Moves the login panel so its socket ring sits on the sensor (fractions of the screen). */
     fun moveSensor(sensorX: Float, sensorY: Float) {
         layout = GateLayout(width, height, sensorX, sensorY)
         paintBackground()
@@ -75,9 +77,9 @@ class GateScene(
     fun step() {
         leftFlame.step()
         rightFlame.step()
-        val top = layout.bowlTop - flameH / 2
-        leftEmbers.step(layout.leftBowlX, top, flameW / 3)
-        rightEmbers.step(layout.rightBowlX, top, flameW / 3)
+        val top = layout.bowlTop - FIRE_H / 2
+        leftEmbers.step(layout.leftBowlX, top, FIRE_W / 3)
+        rightEmbers.step(layout.rightBowlX, top, FIRE_W / 3)
         flickerLeft = flicker(leftFlame, flickerLeft)
         flickerRight = flicker(rightFlame, flickerRight)
     }
@@ -89,11 +91,13 @@ class GateScene(
             for (x in 0 until width) {
                 val i = row + x
                 val light = glowLeft[i] * flickerLeft + glowRight[i] * flickerRight
-                pixels[i] = if (light * BAYER_LEVELS > BAYER[(y and 3) * 4 + (x and 3)] + 0.5f) lit[i] else base[i]
+                pixels[i] = if (light * BAYER_LEVELS > BAYER[(y and 3) * 4 + (x and 3)] + HALF) lit[i] else base[i]
             }
         }
         drawFlame(leftFlame, layout.leftBowlX)
         drawFlame(rightFlame, layout.rightBowlX)
+        drawBowl(layout.leftBowlX)
+        drawBowl(layout.rightBowlX)
         drawEmbers(leftEmbers)
         drawEmbers(rightEmbers)
     }
@@ -113,7 +117,7 @@ class GateScene(
 
     private fun paintGlowMasks() {
         val radius = width * GLOW_RADIUS
-        val cy = layout.bowlTop - flameH / 3
+        val cy = layout.bowlTop - FIRE_H / 3
         for (y in 0 until height) {
             for (x in 0 until width) {
                 glowLeft[y * width + x] = glow(x, y, layout.leftBowlX, cy, radius)
@@ -129,16 +133,17 @@ class GateScene(
 
     private inner class Painter(val buf: IntArray, val p: GatePalette, val rng: Random) {
         private val l = layout
+        private val mid = (l.archLeft + l.archRight) / 2f
+        private val radius = (l.archRight - l.archLeft) / 2f
 
         fun paintAll() {
             paintWall()
             paintPassage()
+            paintColumn(l.leftColumn, mirror = false)
+            paintColumn(l.rightColumn, mirror = true)
             paintFloor()
-            paintColumn(l.leftColumn)
-            paintColumn(l.rightColumn)
-            paintTitleTablet()
-            paintBrazier(l.leftBowlX)
-            paintBrazier(l.rightBowlX)
+            paintStand(l.leftBowlX)
+            paintStand(l.rightBowlX)
             paintPanel()
         }
 
@@ -146,363 +151,386 @@ class GateScene(
             if (x in 0 until width && y in 0 until height) buf[y * width + x] = c
         }
 
-        fun fill(left: Int, top: Int, right: Int, bottom: Int, c: Int) {
-            for (y in top.coerceAtLeast(0) until bottom.coerceAtMost(height)) {
-                buf.fill(c, y * width + left.coerceIn(0, width), y * width + right.coerceIn(0, width))
+        fun fill(left: Int, top: Int, w: Int, h: Int, c: Int) {
+            for (y in top.coerceAtLeast(0) until (top + h).coerceAtMost(height)) {
+                buf.fill(c, y * width + left.coerceIn(0, width), y * width + (left + w).coerceIn(0, width))
             }
         }
 
         fun wall(level: Int) = p.wall[level.coerceIn(0, GatePalette.RAMP_SIZE - 1)]
 
-        /** 0 or 1 extra steps of shade, ordered-dithered from a 0..1 [amount]. */
-        fun shade(x: Int, y: Int, amount: Float): Int {
-            val scaled = amount * 2 * BAYER_LEVELS
-            val t = BAYER[(y and 3) * 4 + (x and 3)]
-            return when {
-                scaled > BAYER_LEVELS + t -> 2
-                scaled > t -> 1
-                else -> 0
-            }
+        /** Ordered-dither [t] (0..1) across [tones]. */
+        fun dither(x: Int, y: Int, t: Float, tones: IntArray): Int {
+            val n = tones.size - 1
+            val f = t.coerceIn(0f, ALMOST_ONE) * n
+            val i = f.toInt()
+            val up = if ((f - i) * BAYER_LEVELS > BAYER[(y and 3) * 4 + (x and 3)]) 1 else 0
+            return tones[(i + up).coerceAtMost(n)]
         }
 
         fun paintWall() {
-            val cx = width / 2f
-            for (row in 0..height / BRICK_H) {
-                val top = row * BRICK_H
-                val offset = if (row % 2 == 0) 0 else BRICK_W / 2
-                var x = -offset
+            fill(0, 0, width, height, wall(0))
+            val fires = listOf(l.leftBowlX, l.rightBowlX).map { it to l.bowlTop - FIRE_WARMTH_ABOVE }
+            var row = 0
+            var y = 0
+            while (y < l.floor) {
+                var x = if (row % 2 == 1) -BRICK_W / 2 else 0
                 while (x < width) {
-                    // Whole bricks get darker toward the sides and the top, so the wall reads as
-                    // lit from the passage without per-pixel noise.
-                    val edge = abs(x + BRICK_W / 2f - cx) / cx
-                    val vignette = edge * edge * VIGNETTE_SIDE + (1f - top.toFloat() / height) * VIGNETTE_TOP
-                    val tone = WALL_TONES[rng.nextInt(WALL_TONES.size)] - (vignette + rng.nextFloat() * VIGNETTE_JITTER).toInt()
-                    for (y in top until top + BRICK_H) {
-                        for (bx in x until x + BRICK_W) {
-                            val level = when {
-                                y == top || bx == x -> MORTAR
-                                y == top + 1 && bx < x + BRICK_W - 1 -> tone + 1
-                                y == top + BRICK_H - 1 || bx == x + BRICK_W - 1 -> tone - 1
-                                else -> tone
-                            }
-                            set(bx, y, if (level == MORTAR) wall(0) else wall(level.coerceAtLeast(1)))
-                        }
-                    }
-                    // chips and cracks
-                    repeat(rng.nextInt(CHIPS + 1)) {
-                        set(x + 2 + rng.nextInt(BRICK_W - 4), top + 2 + rng.nextInt(BRICK_H - 3), wall(tone - 1))
-                    }
+                    paintBrick(x, y, fires)
                     x += BRICK_W
                 }
+                y += BRICK_H
+                row++
             }
         }
 
-        private val span = l.archRight - l.archLeft
-        private val rise = (l.archSpring - l.archApex).toFloat()
-        private val radius = (rise * rise + span * span / 4f) / span
+        /** One wall brick; bricks near a brazier use the warm stone ramp. */
+        private fun paintBrick(x: Int, y: Int, fires: List<Pair<Int, Int>>) {
+            val cx = x + BRICK_W / 2f
+            val cy = y + BRICK_H / 2f
+            val heat = fires.minOf { (fx, fy) -> hypot(cx - fx, (cy - fy) * WARM_SQUASH) }
+            val warm = heat < WARM_NEAR || (heat < WARM_FAR && rng.nextFloat() < HALF)
+            val level = if (warm) {
+                (
+                    if (rng.nextFloat() <
+                        HALF
+                    ) {
+                        2
+                    } else {
+                        1
+                    }
+                    )
+            } else {
+                BRICK_LEVELS[rng.nextInt(BRICK_LEVELS.size)]
+            }
+            val ramp = if (warm) p.warm else p.wall
+            fill(x + 1, y + 1, BRICK_W - 1, BRICK_H - 1, ramp[level])
+            fill(
+                x + 1,
+                y + 1,
+                BRICK_W - 1,
+                1,
+                if (warm) {
+                    p.warm[3]
+                } else if (level == 1) {
+                    wall(2)
+                } else {
+                    wall(3)
+                }
+            )
+            fill(x + 1, y + BRICK_H - 1, BRICK_W - 1, 1, if (warm) p.warm[0] else wall(1))
+            if (rng.nextFloat() < CHIP_CHANCE) set(x + 3 + rng.nextInt(CHIP_X), y + 3 + rng.nextInt(CHIP_Y), wall(0))
+        }
 
         fun inArch(x: Int, y: Int, grow: Float): Boolean {
-            if (x < l.archLeft - grow || x >= l.archRight + grow || y >= l.floor || y < l.archApex - grow) return false
-            if (y >= l.archSpring) return true
-            val d1 = hypot(x + 0.5f - (l.archLeft + radius), y + 0.5f - l.archSpring)
-            val d2 = hypot(x + 0.5f - (l.archRight - radius), y + 0.5f - l.archSpring)
-            return d1 <= radius + grow && d2 <= radius + grow
+            val inSpan = x >= l.archLeft - grow && x <= l.archRight + grow && y <= l.floor
+            return inSpan && (y >= l.archSpring || hypot(x - mid, (y - l.archSpring).toFloat()) <= radius + grow)
         }
+
+        private val passageLeft = l.leftColumn.last + 1
+        private val passageRight = l.rightColumn.first
+        private val farTop = l.archSpring + (height * FAR_TOP).roundToInt()
+        private val farBottom = l.floor - (height * FAR_BOTTOM).roundToInt()
+        private val farLeft = mid - FAR_HALF
+        private val farRight = mid + FAR_HALF
 
         fun paintPassage() {
-            val mid = (l.archLeft + l.archRight) / 2f
-            val farTop = l.archSpring + (l.floor - l.archSpring) / 4
-            val farBottom = l.floor - (l.floor - l.archSpring) / 5
-            val farHalf = span * FAR_OPENING / 2
-            // voussoir ring around the pointed arch
-            for (y in l.archApex - RING - 1 until l.archSpring + RING) {
-                for (x in l.archLeft - RING - 1 until l.archRight + RING + 1) {
-                    if (inArch(x, y, RING.toFloat()) && !inArch(x, y, 0f)) {
-                        val outer = !inArch(x, y, RING - 1f)
-                        val angle = kotlin.math.atan2(y - l.archSpring.toFloat(), x - mid)
-                        val block = ((angle * VOUSSOIRS).toInt() + 64) % 2
-                        val litSide = x < mid
-                        val level = if (litSide) 3 + block else 2 + block
-                        set(x, y, if (outer) p.ink else wall(level))
-                    }
+            paintBackWall()
+            val tones = intArrayOf(wall(0), wall(1), wall(2), wall(3), wall(4))
+            for (y in 0 until l.floor) {
+                for (x in passageLeft until passageRight) {
+                    archPixel(x, y, tones)?.let { set(x, y, it) }
                 }
             }
-            // the passage: dark near us, pale misty light at the far end
-            val lx = mid
-            val ly = farBottom - (farBottom - farTop) * LIGHT_HEIGHT
-            val reach = hypot(span / 2f, (l.floor - l.archApex).toFloat())
-            for (y in l.archApex until l.floor) {
-                for (x in l.archLeft until l.archRight) {
-                    if (!inArch(x, y, 0f)) continue
-                    val inFar = y in farTop until farBottom && abs(x + 0.5f - mid) < farHalf &&
-                        (y - farTop) >= farArchRise(x + 0.5f - mid, farHalf, farBottom - farTop)
-                    val onFloor = y >= farBottom
-                    val near = 1f - (hypot(x - lx, (y - ly) * PASSAGE_SQUASH) / reach).coerceIn(0f, 1f)
-                    val light = when {
-                        inFar -> FAR_LIGHT_MIN + (1 - FAR_LIGHT_MIN) * (y - farTop).toFloat() / (farBottom - farTop) *
-                            (1f - abs(x + 0.5f - mid) / farHalf * FAR_EDGE_DIM)
-                        onFloor -> FLOOR_LIGHT * (1f - (y - farBottom).toFloat() / (l.floor - farBottom)) + near * FLOOR_LIFT
-                        else -> near * near * PASSAGE_LIGHT
-                    }
-                    set(x, y, passageColor(x, y, light))
+            paintPassageSeams()
+        }
+
+        /** Recessed back wall between the columns: smaller, darker courses. */
+        private fun paintBackWall() {
+            var row = 0
+            var y = 0
+            while (y < l.floor) {
+                var x = passageLeft - if (row % 2 == 1) BACK_BRICK_W / 2 else 0
+                val c = if (y.toFloat() / l.floor < HALF) wall(1) else wall(2)
+                while (x < passageRight) {
+                    val left = maxOf(passageLeft, x + 1)
+                    fill(left, y + 1, minOf(BACK_BRICK_W - 1, passageRight - left), BACK_BRICK_H - 1, c)
+                    x += BACK_BRICK_W
                 }
-            }
-            // floor seams converging on the far opening
-            for (k in -2..2) {
-                val farX = mid + k * farHalf / 2
-                val nearX = mid + k * span / 4f
-                line(farX, farBottom.toFloat(), nearX, l.floor.toFloat(), p.mist[0])
-            }
-            for (x in l.archLeft until l.archRight) {
-                if (abs(x + 0.5f - mid) < farHalf) set(x, farBottom, p.mist[1])
+                y += BACK_BRICK_H
+                row++
             }
         }
 
-        private fun farArchRise(dx: Float, half: Float, tall: Int): Float {
-            val u = abs(dx) / half
-            return (tall * FAR_ARCH * u * u)
+        /** The round arch's voussoir ring, or misty light toward the far opening; null outside. */
+        private fun archPixel(x: Int, y: Int, tones: IntArray): Int? = when {
+            inArch(x, y, 0f) -> mistPixel(x, y, tones)
+            inArch(x, y, RING) -> ringPixel(x, y)
+            else -> null
         }
 
-        private fun passageColor(x: Int, y: Int, light: Float): Int {
-            val ramp = intArrayOf(p.ink, wall(0), p.mist[0], p.mist[1], p.mist[2], p.mist[3], p.mist[4])
-            val scaled = light.coerceIn(0f, 1f) * (ramp.size - 1)
-            val low = scaled.toInt().coerceAtMost(ramp.size - 2)
-            val frac = scaled - low
-            val t = BAYER[(y and 3) * 4 + (x and 3)]
-            return if (frac * BAYER_LEVELS > t + 0.5f) ramp[low + 1] else ramp[low]
-        }
-
-        fun line(x0: Float, y0: Float, x1: Float, y1: Float, c: Int) {
-            val steps = maxOf(abs(x1 - x0), abs(y1 - y0)).toInt().coerceAtLeast(1)
-            for (s in 0..steps) {
-                val t = s.toFloat() / steps
-                set((x0 + (x1 - x0) * t).toInt(), (y0 + (y1 - y0) * t).toInt(), c)
+        private fun ringPixel(x: Int, y: Int): Int {
+            val seg = ((atan2(y - l.archSpring.toFloat(), x - mid) + PI) * SEGMENTS).toInt()
+            val litSide = x < mid
+            return when {
+                inArch(x, y, 1f) -> p.ink
+                seg % 2 == 1 -> if (litSide) wall(3) else wall(2)
+                else -> if (litSide) wall(2) else wall(1)
             }
+        }
+
+        private fun mistPixel(x: Int, y: Int, tones: IntArray): Int {
+            val dx = maxOf(farLeft - x, 0f, x - farRight)
+            val dy = maxOf(farTop - y, 0, y - farBottom).toFloat()
+            val t = 1 - hypot(dx, dy * FAR_SQUASH) / FAR_REACH - if (y > farBottom) FLOOR_DARKER else 0f
+            return dither(x, y, t, tones)
+        }
+
+        /** Receding floor seams in the passage. */
+        private fun paintPassageSeams() {
+            var y = farBottom + 2
+            while (y < l.floor) {
+                val k = (y - farBottom).toFloat() / (l.floor - farBottom)
+                val left = (farLeft - k * (farLeft - l.archLeft)).roundToInt()
+                val w = ((farRight - farLeft) + k * ((l.archRight - l.archLeft) - (farRight - farLeft))).roundToInt()
+                fill(left, y, w, 1, wall(1))
+                y += SEAM_STEP
+            }
+        }
+
+        fun paintColumn(columnX: IntRange, mirror: Boolean) {
+            val c0 = columnX.first
+            val w = columnX.last + 1 - c0
+            for (i in 0 until w) {
+                val j = if (mirror) w - 1 - i else i // j = 0 on the side the brazier lights
+                val tone = when {
+                    j == 0 || j == w - 1 -> p.ink
+                    j <= 3 -> wall(3)
+                    j >= w - 3 -> wall(2)
+                    j % 3 == 1 -> if (j > w * SHADED) wall(0) else wall(1)
+                    else -> if (j > w * SHADED) wall(1) else wall(2)
+                }
+                fill(c0 + i, 0, 1, l.plinthTop, tone)
+            }
+            var y = DRUM_FIRST
+            while (y < l.plinthTop - DRUM_MARGIN) {
+                fill(c0 + 1, y, w - 2, 1, wall(1))
+                fill(c0 + 1, y + 1, w - 2, 1, wall(3))
+                y += DRUM_STEP
+            }
+            val middle = l.plinthTop + (l.floor - l.plinthTop + 1) / 2
+            plinthStep(c0 - 2, c0 + w + 2, l.plinthTop, middle + 1)
+            plinthStep(c0 - 4, c0 + w + 4, middle, l.floor + 2)
+        }
+
+        private fun plinthStep(x0: Int, x1: Int, y0: Int, y1: Int) {
+            fill(x0, y0, x1 - x0, y1 - y0, p.ink)
+            fill(x0 + 1, y0 + 1, x1 - x0 - 2, y1 - y0 - 1, wall(2))
+            fill(x0 + 1, y0 + 1, x1 - x0 - 2, 1, wall(3))
+            fill(x0 + 1, y1 - 1, x1 - x0 - 2, 1, wall(1))
         }
 
         fun paintFloor() {
-            var y = l.floor
-            var row = 0
-            while (y < height) {
-                val rowH = FLOOR_ROW + row * 2
-                val stoneW = FLOOR_STONE + row * FLOOR_STONE_GROW
-                val offset = (row * 7) % stoneW
-                var x = -offset
-                while (x < width) {
-                    val tone = 1 + rng.nextInt(2)
-                    for (yy in y until y + rowH) {
-                        for (xx in x until x + stoneW) {
-                            val seam = yy == y || xx == x
-                            val level = when {
-                                seam -> 0
-                                yy == y + 1 -> tone + 1
-                                else -> tone - shade(xx, yy, (1f - (yy - l.floor).toFloat() / (height - l.floor)) * FLOOR_FADE)
-                            }
-                            set(xx, yy, wall(level))
-                        }
-                    }
-                    x += stoneW
+            val tones = intArrayOf(wall(1), wall(2), wall(3))
+            for (y in l.floor until height) {
+                val rowH = FLOOR_ROW + (y - l.floor) / FLOOR_GROW
+                val row = (y - l.floor) / rowH
+                for (x in 0 until width) {
+                    val w = FLOOR_STONE + row * 3
+                    val seam = (x + row * 5) % w == 0 || (y - l.floor) % rowH == 0
+                    val glow =
+                        1 - abs(x - mid) / FLOOR_GLOW_REACH - (y - l.floor).toFloat() / (height - l.floor) * FLOOR_FADE
+                    set(x, y, if (seam) wall(0) else dither(x, y, FLOOR_BASE + glow * HALF, tones))
                 }
-                y += rowH
-                row++
             }
-            fill(0, l.floor, width, l.floor + 1, p.ink)
+            fill(0, l.floor, width, 1, p.ink)
         }
 
-        fun paintColumn(columnX: IntRange) {
-            val left = columnX.first
-            val right = columnX.last + 1
-            val w = right - left
-            // shaft: a lit cylinder with fluting and drum joints
-            for (y in l.capitalBottom until l.baseTop) {
-                val joint = (y - l.capitalBottom) % (height / DRUMS) == 0
-                for (x in left until right) {
-                    val u = (x - left + 0.5f) / w
-                    var level = SHAFT_LEVELS[(u * SHAFT_LEVELS.size).toInt().coerceAtMost(SHAFT_LEVELS.size - 1)]
-                    if ((x - left) % FLUTE == FLUTE - 1 && level < 4) level--
-                    if (joint) level--
-                    set(x, y, if (x == left || x == right - 1) p.ink else wall(level))
-                }
+        fun paintStand(cx: Int) {
+            val top = l.bowlTop + STAND_BELOW_BOWL
+            for (y in top until l.floor - 4) {
+                fill(cx - 3, y, 6, 1, p.ink)
+                for (i in 0 until 4) set(cx - 2 + i, y, if ((y + i) % 4 < 2) p.iron[3] else p.iron[1])
             }
-            // capital: three stepped bands, widest on top
-            val capH = l.capitalBottom - l.capitalTop
-            for (y in l.capitalTop until l.capitalBottom) {
-                val band = (y - l.capitalTop) * 3 / capH
-                val grow = CAPITAL_GROW - band
-                val edgeY = y == l.capitalTop || (y - l.capitalTop) * 3 % capH == 0
-                for (x in left - grow until right + grow) {
-                    val edge = x == left - grow || x == right + grow - 1 || y == l.capitalBottom - 1
-                    val level = if (edgeY) 4 else 3 - band
-                    set(x, y, if (edge) p.ink else wall(level))
-                }
+            val k = (top + l.floor) / 2
+            fill(cx - 4, k - 1, 8, 4, p.ink)
+            fill(cx - 3, k, 6, 2, p.iron[2])
+            fill(cx - 3, k, 3, 1, p.iron[3])
+            for (s in intArrayOf(-1, 1)) {
+                for ((ax, ay) in ARM) set(cx + s * ax - (if (s < 0) 1 else 0), top + ay, p.iron[2])
             }
-            // base: two steps sitting on the floor
-            for (y in l.baseTop until l.floor + 2) {
-                val step = if (y < (l.baseTop + l.floor) / 2) 1 else 2
-                val grow = step * 2
-                for (x in left - grow until right + grow) {
-                    val edge = x == left - grow || x == right + grow - 1 || y == l.baseTop
-                    val top = y == l.baseTop + 1 || y == (l.baseTop + l.floor) / 2
-                    set(x, y, if (edge) p.ink else wall(if (top) 4 else 2 + (x - left) % 2 * 0))
-                }
+            for (i in 0 until FOOT_LENGTH) {
+                val dy = (i * FOOT_SLOPE).toInt()
+                set(cx - 3 - i, l.floor - 4 + dy, p.iron[2])
+                set(cx + 2 + i, l.floor - 4 + dy, p.iron[2])
+                set(cx - 3 - i, l.floor - 3 + dy, p.ink)
+                set(cx + 2 + i, l.floor - 3 + dy, p.ink)
             }
-        }
-
-        fun paintTitleTablet() {
-            val t = l.titleTop
-            val b = l.titleBottom
-            fill(l.titleLeft, t, l.titleRight, b, p.ink)
-            fill(l.titleLeft + 1, t + 1, l.titleRight - 1, b - 1, wall(2))
-            fill(l.titleLeft + 1, t + 1, l.titleRight - 1, t + 2, wall(4))
-            fill(l.titleLeft + 1, t + 1, l.titleLeft + 2, b - 1, wall(3))
-            fill(l.titleLeft + 1, b - 2, l.titleRight - 1, b - 1, wall(0))
-            fill(l.titleRight - 2, t + 1, l.titleRight - 1, b - 1, wall(1))
-            fill(l.titleLeft + 3, t + 3, l.titleRight - 3, b - 3, wall(1))
-            fill(l.titleLeft + 3, t + 3, l.titleRight - 3, t + 4, wall(0))
-            for ((x, y) in listOf(l.titleLeft + 2 to t + 2, l.titleRight - 3 to t + 2, l.titleLeft + 2 to b - 3, l.titleRight - 3 to b - 3)) {
-                set(x, y, p.iron[3])
-            }
-        }
-
-        fun paintBrazier(cx: Int) {
-            val top = l.bowlTop
-            val bowlBottom = top + BOWL_ROWS.size
-            // twisted iron stand
-            for (y in bowlBottom until l.floor + 1) {
-                for (dx in -1..1) {
-                    val twist = Math.floorMod(y + dx * 2, 4)
-                    set(cx + dx, y, if (dx == -1 && twist < 2) p.iron[3] else p.iron[1 + twist % 2])
-                }
-                set(cx - 2, y, p.ink)
-                set(cx + 2, y, p.ink)
-            }
-            // collar and curled brackets under the bowl
-            fill(cx - 3, bowlBottom + 2, cx + 4, bowlBottom + 4, p.iron[2])
-            fill(cx - 3, bowlBottom + 2, cx + 4, bowlBottom + 3, p.iron[3])
-            for (s in listOf(-1, 1)) {
-                line(cx.toFloat(), bowlBottom + BRACKET_DROP.toFloat(), cx + s * BRACKET_REACH.toFloat(), bowlBottom.toFloat(), p.iron[2])
-                set(cx + s * (BRACKET_REACH + 1), bowlBottom - 1, p.iron[3])
-            }
-            // tripod feet
-            for (s in listOf(-1, 1)) {
-                line(cx.toFloat(), l.floor - FOOT_RISE.toFloat(), cx + s * FOOT_REACH.toFloat(), l.floor + 1f, p.iron[1])
-                set(cx + s * FOOT_REACH, l.floor + 1, p.iron[3])
-            }
-            fill(cx - 2, l.floor - 1, cx + 3, l.floor + 2, p.iron[1])
-            // the bowl
-            BOWL_ROWS.forEachIndexed { row, half ->
-                val y = top + row
-                for (x in cx - half - 1..cx + half + 1) {
-                    val edge = x == cx - half - 1 || x == cx + half + 1 || row == BOWL_ROWS.lastIndex
-                    val level = when {
-                        row == 0 -> 3
-                        row == 1 -> 2
-                        x < cx - half / 2 -> 2
-                        x > cx + half / 2 -> 0
-                        else -> 1
-                    }
-                    set(x, y, if (edge) p.ink else p.iron[level])
-                }
-            }
-            // glowing coals in the rim
-            for (x in cx - BOWL_ROWS[0] + 1..cx + BOWL_ROWS[0] - 1) set(x, top - 1, if (x % 2 == 0) p.ember[1] else p.red[1])
+            fill(cx - 1, l.floor - 4, 2, 4, p.iron[2])
         }
 
         fun paintPanel() {
-            val left = l.panelLeft
-            val top = l.panelTop
-            val right = l.panelRight
-            val bottom = l.panelBottom
-            val noise = coarseNoise(right - left, bottom - top)
-            for (y in top until bottom) {
-                for (x in left until right) {
-                    val inside = cornerInside(x - left, y - top, right - left, bottom - top, PANEL_RADIUS)
-                    if (!inside) continue
-                    val outline = !cornerInside(x - left - 1, y - top - 1, right - left - 2, bottom - top - 2, PANEL_RADIUS - 1) ||
-                        x == left || y == top || x == right - 1 || y == bottom - 1
-                    val bevelLight = !outline && !cornerInside(x - left - 2, y - top - 2, right - left - 4, bottom - top - 4, PANEL_RADIUS - 2)
-                    val c = when {
-                        outline -> p.ink
-                        bevelLight && (y - top < (bottom - top) / 2 && x - left < (right - left) - (y - top)) -> wall(3)
-                        bevelLight -> wall(0)
-                        else -> {
-                            val n = noise[(y - top) * (right - left) + (x - left)]
-                            val t = BAYER[(y and 3) * 4 + (x and 3)]
-                            wall(if (n * BAYER_LEVELS > t + 0.5f) 2 else 1)
-                        }
+            val w = GateLayout.PANEL_W
+            val h = GateLayout.PANEL_H
+            val coarse = NoiseGrid(rng, NOISE_COARSE_X, NOISE_COARSE_Y)
+            val fine = NoiseGrid(rng, NOISE_FINE_X, NOISE_FINE_Y)
+            for (y in 0 until h) {
+                for (x in 0 until w) {
+                    if (roundedInside(
+                            x,
+                            y,
+                            w,
+                            h,
+                            0
+                        )
+                    ) {
+                        set(l.panelLeft + x, l.panelTop + y, panelPixel(x, y, coarse, fine))
                     }
-                    set(x, y, c)
                 }
             }
-            // the framed Play Now box
-            fill(l.boxLeft, l.boxTop, l.boxRight, l.boxBottom, p.ink)
-            fill(l.boxLeft + 1, l.boxTop + 1, l.boxRight - 1, l.boxBottom - 1, wall(2))
-            fill(l.boxLeft + 2, l.boxTop + 2, l.boxRight - 2, l.boxBottom - 2, p.ink)
-            fill(l.boxLeft + 3, l.boxTop + 3, l.boxRight - 3, l.boxBottom - 3, wall(0))
+            paintBox()
+            paintSocket()
         }
 
-        /** Soft blotches (0..1) for the panel's marbled slate. */
-        private fun coarseNoise(w: Int, h: Int): FloatArray {
-            val gw = w / NOISE_CELL + 2
-            val gh = h / NOISE_CELL + 2
-            val grid = FloatArray(gw * gh) { rng.nextFloat() }
-            return FloatArray(w * h) { i ->
-                val x = (i % w).toFloat() / NOISE_CELL
-                val y = (i / w).toFloat() / NOISE_CELL
-                val x0 = x.toInt()
-                val y0 = y.toInt()
-                val fx = x - x0
-                val fy = y - y0
-                val a = grid[y0 * gw + x0] * (1 - fx) + grid[y0 * gw + x0 + 1] * fx
-                val b = grid[(y0 + 1) * gw + x0] * (1 - fx) + grid[(y0 + 1) * gw + x0 + 1] * fx
-                (a * (1 - fy) + b * fy) * NOISE_STRENGTH
+        private fun panelPixel(x: Int, y: Int, coarse: NoiseGrid, fine: NoiseGrid): Int {
+            val w = GateLayout.PANEL_W
+            val h = GateLayout.PANEL_H
+            val s = p.slate
+            return when {
+                !roundedInside(x, y, w, h, 2) -> p.ink
+                !roundedInside(x, y, w, h, 3) -> when {
+                    x + y < (w + h) * BEVEL && (y < 4 || x < 4) -> s[4]
+                    y > h - 5 || x > w - 5 -> s[0]
+                    else -> s[3]
+                }
+                else -> {
+                    val u = x.toFloat() / w
+                    val v = y.toFloat() / h
+                    val f = fine.sample(u, v)
+                    val m = coarse.sample(u, v) * COARSE_WEIGHT + f * (1 - COARSE_WEIGHT)
+                    when {
+                        abs(f - HALF) < VEIN -> s[1]
+                        m > MARBLE_LIGHT -> s[3]
+                        m < MARBLE_DARK -> s[1]
+                        else -> s[2]
+                    }
+                }
             }
+        }
+
+        /** Play Now box: ink frame, dark inset, faint speckle. */
+        private fun paintBox() {
+            val s = p.slate
+            val bx = l.boxLeft
+            val by = l.boxTop
+            val bw = GateLayout.BOX_W
+            val bh = GateLayout.BOX_H
+            fill(bx, by, bw, bh, p.ink)
+            fill(bx + 2, by + 2, bw - 4, bh - 4, s[1])
+            fill(bx + 2, by + 2, bw - 4, 1, s[0])
+            fill(bx + 2, by + 2, 1, bh - 4, s[0])
+            fill(bx + 1, by + bh - 1, bw - 1, 1, s[3])
+            fill(bx + bw - 1, by + 1, 1, bh - 1, s[3])
+            repeat(SPECKLES) { set(bx + 3 + rng.nextInt(bw - 6), by + 3 + rng.nextInt(bh - 6), s[2]) }
+        }
+
+        /** The socket ring where the system fingerprint icon should sit. */
+        private fun paintSocket() {
+            val s = p.slate
+            val cx = l.sensorArtX
+            val cy = l.sensorArtY
+            for (y in cy - SOCKET_SPAN..cy + SOCKET_SPAN) {
+                for (x in cx - SOCKET_SPAN..cx + SOCKET_SPAN) {
+                    val d = hypot(x + HALF - cx, y + HALF - cy)
+                    when {
+                        d <= SOCKET_OUTER && d > SOCKET_INNER -> set(x, y, if (y < cy) s[0] else s[3])
+                        d <= SOCKET_INNER -> set(x, y, s[1])
+                    }
+                }
+            }
+        }
+    }
+
+    /** Value noise on a small random grid, bilinearly sampled at (u, v) in 0..1. */
+    private class NoiseGrid(rng: Random, private val gw: Int, private val gh: Int) {
+        private val values = FloatArray((gw + 1) * (gh + 1)) { rng.nextFloat() }
+
+        fun sample(u: Float, v: Float): Float {
+            val fx = u * gw
+            val fy = v * gh
+            val x0 = fx.toInt().coerceAtMost(gw - 1)
+            val y0 = fy.toInt().coerceAtMost(gh - 1)
+            val tx = fx - x0
+            val ty = fy - y0
+            val top = values[y0 * (gw + 1) + x0] * (1 - tx) + values[y0 * (gw + 1) + x0 + 1] * tx
+            val bottom = values[(y0 + 1) * (gw + 1) + x0] * (1 - tx) + values[(y0 + 1) * (gw + 1) + x0 + 1] * tx
+            return top * (1 - ty) + bottom * ty
         }
     }
 
     // ---- per-frame layers ----
 
+    private fun put(x: Int, y: Int, c: Int) {
+        if (x in 0 until width && y in 0 until height) pixels[y * width + x] = c
+    }
+
+    private fun putRow(x: Int, y: Int, w: Int, c: Int) {
+        for (i in x until x + w) put(i, y, c)
+    }
+
     private fun drawFlame(flame: FlameField, centerX: Int) {
         val left = centerX - flame.width / 2
-        val top = layout.bowlTop - flame.height
-        val colors = flameColors
+        val top = layout.bowlTop - flame.height + 2
         for (y in 0 until flame.height) {
             for (x in 0 until flame.width) {
                 val h = flame.heatAt(x, y)
                 if (h < FLAME_CUTOFF) continue
-                val idx = (h - FLAME_CUTOFF) * colors.size / (FlameField.MAX_HEAT - FLAME_CUTOFF + 1)
-                val px = left + x
-                val py = top + y
-                if (px in 0 until width && py in 0 until height) pixels[py * width + px] = colors[idx]
+                val idx = (h - FLAME_CUTOFF) * flameColors.size / (FlameField.MAX_HEAT - FLAME_CUTOFF + 1)
+                put(left + x, top + y, flameColors[idx])
             }
         }
     }
 
+    /** A wide shallow iron bowl, its rim lit from above by the coals. */
+    private fun drawBowl(cx: Int) {
+        val y = layout.bowlTop
+        val iron = palette.iron
+        BOWL_ROWS.forEachIndexed { i, half ->
+            putRow(cx - half - 1, y - 1 + i, half * 2 + 2, palette.ink)
+            val c = BOWL_TONES[i]
+            if (c >= 0) putRow(cx - half, y - 1 + i, half * 2, iron[c])
+        }
+        putRow(cx - 10, y, 4, iron[4])
+        putRow(cx - 9, y - 1, 18, palette.ember[3])
+        putRow(cx - 7, y - 2, 3, palette.ember[2])
+        putRow(cx + 2, y - 2, 4, palette.ember[2])
+        putRow(cx - 9, y + 1, 2, iron[3])
+    }
+
     private fun drawEmbers(embers: Embers) {
         embers.forEach { x, y, life ->
-            if (x in 0 until width && y in 0 until height) {
-                pixels[y * width + x] = when {
-                    life > EMBER_HOT -> palette.ember[4]
-                    life > EMBER_WARM -> palette.ember[2]
-                    else -> palette.red[2]
-                }
+            val c = when {
+                life > EMBER_HOT -> palette.ember[4]
+                life > EMBER_WARM -> palette.ember[2]
+                else -> palette.red[2]
             }
+            put(x, y, c)
         }
     }
 
     companion object {
         /** Art pixels across the screen; each art pixel becomes width / ART_WIDTH device pixels. */
         const val ART_WIDTH = 120
-        const val MIN_WIDTH = 60
-        const val DEFAULT_SEED = 7
+        const val MIN_WIDTH = 100
+        const val DEFAULT_SEED = 42
         const val DEFAULT_SENSOR_X = 0.5f
         const val DEFAULT_SENSOR_Y = 0.875f
 
-        private const val WARM_UP_STEPS = 48
-        private const val FLAME_WIDTH = 0.19f
-        private const val MIN_FLAME_W = 10
-        private const val MIN_FLAME_H = 12
-        private const val FLAME_OVERLAP = 2
+        private const val HALF = 0.5f
+        private const val ALMOST_ONE = 0.999f
+        private const val WARM_UP_STEPS = 60
+        private const val FIRE_W = 22
+        private const val FIRE_H = 44
         private const val FLAME_CUTOFF = 9
         private const val EMBER_HOT = 18
         private const val EMBER_WARM = 9
@@ -510,72 +538,80 @@ class GateScene(
         private const val FLICKER_MIN = 0.55f
         private const val FLICKER_EASE = 0.5f
         private const val FULL_FLAME_SHARE = 0.32f
-        private const val GLOW_RADIUS = 0.36f
+        private const val GLOW_RADIUS = 0.26f
         private const val GLOW_SQUASH = 0.8f
-        private const val GLOW_STRENGTH = 1.1f
+        private const val GLOW_STRENGTH = 0.6f
 
         private const val BRICK_W = 16
         private const val BRICK_H = 8
-        private const val CHIPS = 2
-        private val WALL_TONES = intArrayOf(2, 3, 3, 3, 2, 4)
-        private const val MORTAR = -1
-        private const val VIGNETTE_SIDE = 1.3f
-        private const val VIGNETTE_TOP = 0.9f
-        private const val VIGNETTE_JITTER = 0.6f
+        private val BRICK_LEVELS = intArrayOf(1, 2, 2)
+        private const val FIRE_WARMTH_ABOVE = 16
+        private const val WARM_SQUASH = 1.3f
+        private const val WARM_NEAR = 20f
+        private const val WARM_FAR = 30f
+        private const val CHIP_CHANCE = 0.3f
+        private const val CHIP_X = 10
+        private const val CHIP_Y = 3
 
-        private const val RING = 4
-        private const val VOUSSOIRS = 5f
-        private const val FAR_OPENING = 0.56f
-        private const val FAR_ARCH = 0.3f
-        private const val LIGHT_HEIGHT = 0.1f
-        private const val PASSAGE_SQUASH = 0.9f
-        private const val PASSAGE_LIGHT = 0.5f
-        private const val FAR_LIGHT_MIN = 0.5f
-        private const val FAR_EDGE_DIM = 0.4f
-        private const val FLOOR_LIGHT = 0.62f
-        private const val FLOOR_LIFT = 0.2f
+        private const val BACK_BRICK_W = 10
+        private const val BACK_BRICK_H = 5
+        private const val RING = 4f
+        private const val SEGMENTS = 4f
+        private const val FAR_TOP = 0.06f
+        private const val FAR_BOTTOM = 0.05f
+        private const val FAR_HALF = 6f
+        private const val FAR_SQUASH = 0.8f
+        private const val FAR_REACH = 15f
+        private const val FLOOR_DARKER = 0.12f
+        private const val SEAM_STEP = 3
+
+        private const val SHADED = 0.6f
+        private const val DRUM_FIRST = 30
+        private const val DRUM_STEP = 34
+        private const val DRUM_MARGIN = 6
 
         private const val FLOOR_ROW = 3
-        private const val FLOOR_STONE = 14
-        private const val FLOOR_STONE_GROW = 4
-        private const val FLOOR_FADE = 0.9f
+        private const val FLOOR_GROW = 6
+        private const val FLOOR_STONE = 12
+        private const val FLOOR_GLOW_REACH = 34f
+        private const val FLOOR_FADE = 0.4f
+        private const val FLOOR_BASE = 0.25f
 
-        private val SHAFT_LEVELS = intArrayOf(1, 2, 3, 4, 3, 3, 2, 2, 1, 1)
-        private const val FLUTE = 4
-        private const val DRUMS = 11
-        private const val CAPITAL_GROW = 3
+        private const val STAND_BELOW_BOWL = 6
+        private val ARM = listOf(3 to 0, 4 to 1, 5 to 2, 5 to 3, 4 to 4, 3 to 4)
+        private const val FOOT_LENGTH = 6
+        private const val FOOT_SLOPE = 0.8f
+        private val BOWL_ROWS = intArrayOf(11, 11, 11, 10, 10, 9, 7, 5, 3)
+        private val BOWL_TONES = intArrayOf(-1, 3, 2, 2, 1, 1, 0, 0, -1)
 
-        private val BOWL_ROWS = intArrayOf(11, 11, 10, 9, 7, 5)
-        private const val BRACKET_DROP = 7
-        private const val BRACKET_REACH = 8
-        private const val FOOT_RISE = 6
-        private const val FOOT_REACH = 6
-
-        private const val PANEL_RADIUS = 5
-        private const val NOISE_CELL = 7
-        private const val NOISE_STRENGTH = 0.9f
+        private const val NOISE_COARSE_X = 8
+        private const val NOISE_COARSE_Y = 6
+        private const val NOISE_FINE_X = 18
+        private const val NOISE_FINE_Y = 12
+        private const val COARSE_WEIGHT = 0.65f
+        private const val VEIN = 0.025f
+        private const val MARBLE_LIGHT = 0.62f
+        private const val MARBLE_DARK = 0.4f
+        private const val BEVEL = 0.4f
+        private const val SPECKLES = 40
+        private const val SOCKET_SPAN = 9
+        private const val SOCKET_OUTER = 8.6f
+        private const val SOCKET_INNER = 7.4f
+        private const val PANEL_RADIUS = 5f
 
         private const val BAYER_LEVELS = 16f
 
         /** 4x4 ordered-dither thresholds, 0..15. */
         private val BAYER = floatArrayOf(0f, 8f, 2f, 10f, 12f, 4f, 14f, 6f, 3f, 11f, 1f, 9f, 15f, 7f, 13f, 5f)
 
-        /** True if (x, y) lies inside a w x h rectangle whose corners are rounded by [r]. */
-        internal fun cornerInside(x: Int, y: Int, w: Int, h: Int, r: Int): Boolean {
-            if (x < 0 || y < 0 || x >= w || y >= h) return false
-            val cx = when {
-                x < r -> r
-                x >= w - r -> w - r - 1
-                else -> return true
-            }
-            val cy = when {
-                y < r -> r
-                y >= h - r -> h - r - 1
-                else -> return true
-            }
-            val dx = (x - cx).toFloat()
-            val dy = (y - cy).toFloat()
-            return sqrt(dx * dx + dy * dy) <= r + 0.3f
+        /** True if (x, y) is inside a w x h rectangle with 5 px rounded corners, shrunk by [inset]. */
+        internal fun roundedInside(x: Int, y: Int, w: Int, h: Int, inset: Int): Boolean {
+            val inX = x >= inset && x < w - inset
+            val inY = y >= inset && y < h - inset
+            if (!inX || !inY) return false
+            val cx = (x + HALF).coerceIn(PANEL_RADIUS + inset, w - PANEL_RADIUS - inset)
+            val cy = (y + HALF).coerceIn(PANEL_RADIUS + inset, h - PANEL_RADIUS - inset)
+            return hypot(x + HALF - cx, y + HALF - cy) <= PANEL_RADIUS - inset + 0.01f * inset
         }
     }
 }

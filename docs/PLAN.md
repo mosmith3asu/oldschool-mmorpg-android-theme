@@ -127,6 +127,7 @@ decoration at a default spot.
 :feature:iconpicker          Browse and assign item icons to apps
 :feature:settings            Settings screens, backup/restore, lock-screen calibration
 :feature:onboarding          First run: set as Home, pick preset, wallpaper setup
+:feature:gate                Lock screen setup: Align Play Now, presets, apply live or still (ADR 0011)
 :baselineprofile             Baseline Profile generator
 :benchmark                   Macrobenchmark (startup, scroll, drag jank)
 ```
@@ -321,9 +322,13 @@ Architecture choices: [ADR 0009](adr/0009-launcher-mvp-architecture.md).
 
 ### Phase 4 — Lock screen and wallpaper (M)
 
-- [ ] `LoginGateWallpaperService`: archway scene, procedural pixel flames, idle animation
-- [ ] Plaque calibration screen + device presets
-- [ ] Static lock-screen fallback (`setBitmap` with `FLAG_LOCK`)
+Architecture choices: [ADR 0011](adr/0011-login-gate-wallpaper-implementation.md).
+
+- [x] `LoginGateWallpaperService`: archway scene, procedural pixel flames, idle animation
+      (flames, sparks, flickering torchlight; 12 / 8 fps; still when off or animations removed)
+- [x] Plaque calibration screen + presets (`:feature:gate`; sensor-group presets, device presets
+      follow the lock-screen spike)
+- [x] Static lock-screen fallback (`setBitmap` with `FLAG_LOCK`)
 - [ ] Unlock transition (respects "remove animations")
 - [ ] Battery check: < 1% per hour on lock screen in typical use (VALIDATION.md §6)
 
