@@ -5,6 +5,7 @@
 
   const ICONS = window.SATCHEL_ICONS;
   const { GATE } = window.Gate;
+  const PANEL = GATE.panel;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const screenEl = $("#screen");
@@ -175,6 +176,8 @@
     const c = window.Sprites.themeColors(screenEl);
     const set = (k, url) => screenEl.style.setProperty(k, `url("${url}")`);
     set("--img-frame", window.Sprites.frame(c));
+    set("--img-cap", window.Sprites.capital(c, false));
+    set("--img-base", window.Sprites.capital(c, true));
     set("--img-plate", window.Sprites.plate(c, false));
     set("--img-plate-sel", window.Sprites.plate(c, true));
     set("--img-well", window.Sprites.well(c));
@@ -528,16 +531,15 @@
     const t = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M/i, "");
     const d = now.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
     const pl = mode === "calibrate" && UI.calib ? UI.calib : S.plaque;
-    const plaque = `<div class="plaque ${mode === "calibrate" ? "draggable" : ""}" id="plaque" style="left:calc(${pl.x * 100}% - 32 * var(--gate-k));top:calc(${pl.y * 100}% - 27 * var(--gate-k))"
+    const plaque = `<div class="plaque ${mode === "calibrate" ? "draggable" : ""}" id="plaque" style="left:calc(${pl.x * 100}% - ${PANEL.ax} * var(--gate-k));top:calc(${pl.y * 100}% - ${PANEL.ay} * var(--gate-k))"
         ${mode === "calibrate" ? 'tabindex="0" role="slider" aria-label="Play Now plaque position. Arrow keys move it 1 dp, Shift plus arrow 8 dp." aria-valuetext="' + calibText() + '"' : mode === "lock" ? 'role="img" aria-label="Play Now"' : ""}
-        ${mode === "onboarding" ? 'data-act="onb-next" role="button" tabindex="0" aria-label="Play Now. Press to begin."' : ""}><span class="plaque-text">PLAY NOW</span></div>`;
+        ${mode === "onboarding" ? 'data-act="onb-next" role="button" tabindex="0" aria-label="Play Now. Press to begin."' : ""}><span class="plaque-greet">${esc(S.settings.gateTitle || "Welcome, adventurer")}</span><span class="plaque-text">Play Now</span></div>`;
     const fp = sensor ? `<button type="button" class="fingerprint ${mode === "calibrate" ? "marker" : ""}" style="left:${sensor.x * 100}%;top:${sensor.y * 100}%" ${mode === "lock" ? 'data-act="unlock" aria-label="Fingerprint sensor. Press to unlock."' : 'tabindex="-1" aria-hidden="true"'}>
         <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" d="M6.5 5.5A8 8 0 0 1 20 11M4.2 9.5A8 8 0 0 0 4 11.5V14M8 20.5c-.6-1.5-1-3.2-1-5V11a5 5 0 0 1 10 0v1M12 11v4.5c0 2 .6 4 1.6 5.6M9.5 11a2.5 2.5 0 0 1 5 0v4c0 1.2.3 2.4.8 3.4M17 15.5c0 1 .1 2 .4 3"/></svg></button>` : "";
-    const title = `<div class="gate-title" style="top:${GATE.titleTop * 100}%;height:${(GATE.titleBottom - GATE.titleTop) * 100}%"><span>${esc(S.settings.gateTitle || "Satchel")}</span></div>`;
     const sys = mode === "lock" ? `<div class="sysclock" aria-hidden="true"><div class="t">${t}</div><div class="d">${esc(d)}</div></div>
       <div class="sysnotif" aria-hidden="true"><b>Messages</b> · Ada: See you at the climbing wall?</div>
       ${sensor ? "" : `<button type="button" class="sysunlock" data-act="unlock">Swipe up to unlock</button>`}` : "";
-    return `${sys}${title}${plaque}${fp}`;
+    return `${sys}${plaque}${fp}`;
   }
 
   function renderLock() {
@@ -632,14 +634,16 @@
     const w = 200, estH = 44 * m.items.length + 34;
     const x = Math.max(8, Math.min(m.x - r.left - w / 2, r.width - w - 8));
     const y = Math.max(28, Math.min(m.y - r.top - 10, r.height - estH - 24));
+    const tgt = (it) => (m.target && !it.plain ? ` <span class="tgt">${esc(m.target)}</span>` : "");
     return `<div class="scrim clear" data-act="closemenu"></div><div class="menu" role="menu" aria-label="${esc(m.title)} menu" style="left:${x}px;top:${y}px">
-      <div class="menu-title">${esc(m.title)}</div>
-      ${m.items.map((it, i) => `<button type="button" role="menuitem" class="${i === 0 ? "first" : ""} ${it.danger ? "danger" : ""}" data-mi="${i}" ${it.disabled ? "disabled" : ""}>${esc(it.label)}${it.sub ? " ▸" : ""}</button>`).join("")}
+      <div class="menu-title">${m.target ? "Choose option" : esc(m.title)}</div>
+      ${m.items.map((it, i) => `<button type="button" role="menuitem" class="${i === 0 ? "first" : ""} ${it.danger ? "danger" : ""}" data-mi="${i}" ${it.disabled ? "disabled" : ""}>${esc(it.label)}${tgt(it)}${it.sub ? " ▸" : ""}</button>`).join("")}
     </div>`;
   }
 
-  function openMenu(title, items, x, y) {
-    UI.menu = { title, items, x, y };
+  /* target: an item name shown after each option, as in "Open Camera". */
+  function openMenu(title, items, x, y, target) {
+    UI.menu = { title, items, x, y, target };
     renderLayer();
   }
   function closeMenu() {
@@ -908,13 +912,13 @@
       openMenu(a.name, [
         { label: "Open", fn: () => launch(a.id) },
         { label: "Move", fn: () => { UI.move = { from: i }; closeMenu(); render(); }, disabled: locked },
-        { label: "Change icon", fn: () => openIconPicker(a.id) },
+        { label: "Change icon", plain: true, fn: () => openIconPicker(a.id) },
         { label: "Examine", fn: () => sheet("examine", { app: a.id }) },
-        { label: "Shortcuts", sub: true, fn: () => openMenu(`${a.name} shortcuts`, shortcutsFor(a), x, y) },
+        { label: "Shortcuts", sub: true, plain: true, fn: () => openMenu(`${a.name} shortcuts`, shortcutsFor(a), x, y) },
         { label: "Remove", fn: () => { closeMenu(); removeItem(i); }, disabled: locked },
         { label: "Uninstall", danger: true, fn: () => sheet("uninstall", { app: a.id }) },
-        { label: "Cancel", fn: closeMenu },
-      ], x, y);
+        { label: "Cancel", plain: true, fn: closeMenu },
+      ], x, y, a.name);
     } else if (it.t === "widget") {
       openMenu(WIDGETS[it.k].label + " widget", [
         { label: "Move", fn: () => { UI.move = { from: i }; closeMenu(); render(); }, disabled: locked },
@@ -954,12 +958,12 @@
     const a = APP[appId];
     openMenu(a.name, [
       { label: "Open", fn: () => launch(appId) },
-      { label: "Add to inventory", fn: () => { closeMenu(); placeApp(appId); } },
-      { label: "Change icon", fn: () => openIconPicker(appId) },
+      { label: "Add to inventory", plain: true, fn: () => { closeMenu(); placeApp(appId); } },
+      { label: "Change icon", plain: true, fn: () => openIconPicker(appId) },
       { label: "Examine", fn: () => sheet("examine", { app: appId }) },
       { label: "Hide", fn: () => { closeMenu(); S.hidden.push(appId); commit(); toast(`${a.name} hidden. Find it in Options › Hidden apps.`); } },
-      { label: "Cancel", fn: closeMenu },
-    ], x, y);
+      { label: "Cancel", plain: true, fn: closeMenu },
+    ], x, y, a.name);
   }
 
   function openIconPicker(appId) {
@@ -1158,8 +1162,8 @@
   function positionPlaque() {
     const el = $("#plaque", screenEl);
     if (!el) return;
-    el.style.left = `calc(${UI.calib.x * 100}% - 32 * var(--gate-k))`;
-    el.style.top = `calc(${UI.calib.y * 100}% - 27 * var(--gate-k))`;
+    el.style.left = `calc(${UI.calib.x * 100}% - ${PANEL.ax} * var(--gate-k))`;
+    el.style.top = `calc(${UI.calib.y * 100}% - ${PANEL.ay} * var(--gate-k))`;
     el.setAttribute("aria-valuetext", calibText());
     updateCalibRead(true);
   }
