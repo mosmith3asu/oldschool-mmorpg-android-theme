@@ -31,9 +31,10 @@ internal fun HomeItemEntity.toModel(): HomeItem? {
 private fun HomeItemEntity.component(): ComponentKey? = componentKey(packageName, className, userSerial)
 
 private fun HomeItemEntity.shortcut(pos: SlotPos): HomeItem.Shortcut? {
-    val pkg = packageName ?: return null
-    val id = shortcutId ?: return null
-    return userSerial?.let { HomeItem.Shortcut(pos, pkg, id, UserKey(it)) }
+    val pkg = packageName
+    val id = shortcutId
+    val serial = userSerial
+    return if (pkg != null && id != null && serial != null) HomeItem.Shortcut(pos, pkg, id, UserKey(serial)) else null
 }
 
 private fun componentKey(pkg: String?, cls: String?, serial: Long?): ComponentKey? =
