@@ -331,6 +331,8 @@ Architecture choices: [ADR 0011](adr/0011-login-gate-wallpaper-implementation.md
 - [x] Plaque calibration screen + presets (`:feature:gate`; sensor-group presets, device presets
       follow the lock-screen spike)
 - [x] Static lock-screen fallback (`setBitmap` with `FLAG_LOCK`)
+- [x] Near-copy layout (DESIGN.md §3.5): 104 x 60 login panel with the fingerprint icon in the
+      Play Now box, "Swipe up to play" without an in-display sensor, gold "Satchel" wordmark
 - [ ] Unlock transition (respects "remove animations")
 - [ ] Battery check: < 1% per hour on lock screen in typical use (VALIDATION.md §6)
 
