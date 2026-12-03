@@ -1,4 +1,4 @@
-# oldschool-mmorg-android-theme
+# oldschool-mmorpg-android-theme
 
 An Android home-screen launcher and lock-screen wallpaper with the look and feel of a
 retro, early-2000s medieval-fantasy MMO: a stone-framed **28-slot inventory** for your
