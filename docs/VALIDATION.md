@@ -53,9 +53,12 @@ A custom Gradle task in `build-logic`, run in CI:
 
 ### Originality review (manual, per new asset batch)
 
-- Drawn from scratch, not traced or colour-picked from game screenshots.
-- Side-by-side check against reference mood screenshots: genre similarity OK; same
-  silhouette + same palette + same composition as a specific game sprite = redraw.
+- Drawn from scratch, not traced from game screenshots. Since the ADR 0002 amendment,
+  screen layouts may follow the reference screens and UI colours may be sampled from
+  them, but only as palette tones we rebuild; sprite and icon pixels are never sampled.
+- Side-by-side check against the reference screenshots: matching screen composition and
+  wording is OK; same silhouette + same palette + same composition as a specific game
+  sprite or icon (tab icons included) = redraw. No logo or lookalike logo.
 - Reverse image search on the batch before release.
 
 ## 4. Usability validation
