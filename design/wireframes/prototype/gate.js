@@ -15,7 +15,8 @@
     archL: 44, archR: 76, archSpring: 0.47,
     bowlX: [10, 110], bowlY: 0.60,
     // login panel, in art px; (ax, ay) is the sensor anchor inside it
-    panel: { w: 88, h: 60, ax: 44, ay: 38, box: { x: 11, y: 16, w: 66, h: 34 } },
+    panel: { w: 104, h: 60, ax: 52, ay: 38, box: { x: 16, y: 17, w: 72, h: 31 } },
+    wordmark: 0.32,              // centre of our own wordmark, below the clock and notifications
   };
 
   function mount(host, opts) {

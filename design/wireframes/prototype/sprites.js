@@ -123,10 +123,12 @@
       else col = c.plate;
       px(g, x, y, col);
     }
-    for (let i = 0; i < 90; i++) {
-      const x = 4 + Math.floor(r() * 28), y = 4 + Math.floor(r() * 28);
-      if (!inShape(x, y, 4)) continue;
-      px(g, x, y, selected ? (r() < 0.5 ? c.selHi : c.ink) : r() < 0.7 ? c.hi : c.edge);
+    // weathered stone: dark patches in 2x1 clumps, a few lighter flecks
+    for (let i = 0; i < 170; i++) {
+      const x = 3 + Math.floor(r() * 30), y = 3 + Math.floor(r() * 30);
+      if (!inShape(x, y, 3) || !inShape(x + 1, y, 3)) continue;
+      const col = selected ? (r() < 0.6 ? c.selHi : c.ink) : r() < 0.85 ? c.hi : c.edge;
+      px(g, x, y, col, r() < 0.6 ? 2 : 1, 1);
     }
     if (!selected) { px(g, 2, 33, c.plateSh, 1, 1); }
     return cv.toDataURL();
@@ -150,9 +152,9 @@
     return cv.toDataURL();
   }
 
-  /* Slate login panel, 88x60 (window.Gate.GATE.panel): rounded marbled slate
-     with a framed Play Now box. A socket ring at the panel anchor marks where
-     the system fingerprint icon should sit. */
+  /* Slate login panel, 104x60 (window.Gate.GATE.panel): rounded marbled slate
+     with a framed Play Now box. The system fingerprint icon sits at the panel
+     anchor, inside the box, where the reference screen shows a second line. */
   function plaque(root) {
     const v = (n) => css(root, "--ramp-" + n);
     const P = window.Gate.GATE.panel;
@@ -191,13 +193,6 @@
     px(g, B.x + 2, B.y + 2, v("granite-0"), B.w - 4, 1); px(g, B.x + 2, B.y + 2, v("granite-0"), 1, B.h - 4);
     px(g, B.x + 1, B.y + B.h - 1, v("granite-3"), B.w - 1, 1); px(g, B.x + B.w - 1, B.y + 1, v("granite-3"), 1, B.h - 1);
     for (let i = 0; i < 40; i++) px(g, B.x + 3 + Math.floor(r() * (B.w - 6)), B.y + 3 + Math.floor(r() * (B.h - 6)), v("granite-2"));
-    // socket ring
-    const cx = P.ax, cy = P.ay;
-    for (let y = cy - 9; y <= cy + 9; y++) for (let x = cx - 9; x <= cx + 9; x++) {
-      const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
-      if (d <= 8.6 && d > 7.4) px(g, x, y, v(y < cy ? "granite-0" : "granite-3"));
-      else if (d <= 7.4) px(g, x, y, v("granite-1"));
-    }
     return cv.toDataURL();
   }
 

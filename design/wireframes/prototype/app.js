@@ -87,12 +87,13 @@
   }
   const app = (id) => ({ t: "app", id });
 
+  // Order follows the reference screens: icon subjects left to right, top then bottom.
   function defaultTabs() {
     return {
-      top: [{ t: "panel", id: "stats" }, { t: "panel", id: "quests" }, { t: "action", id: "search" }, { t: "panel", id: "inventory" },
-        { t: "panel", id: "spellbook" }, { t: "action", id: "notifications" }, { t: "action", id: "quick_settings" }],
-      bottom: [{ t: "panel", id: "companions" }, { t: "app", id: "phone" }, { t: "app", id: "messages" }, { t: "panel", id: "options" },
-        { t: "app", id: "browser" }, { t: "app", id: "maps" }, { t: "panel", id: "music" }],
+      top: [{ t: "action", id: "quick_settings" }, { t: "panel", id: "stats" }, { t: "panel", id: "quests" }, { t: "panel", id: "inventory" },
+        { t: "action", id: "wallpaper" }, { t: "action", id: "notifications" }, { t: "panel", id: "spellbook" }],
+      bottom: [{ t: "panel", id: "companions" }, { t: "action", id: "search" }, { t: "action", id: "lock_layout" }, { t: "action", id: "align_plaque" },
+        { t: "panel", id: "options" }, { t: "action", id: "labels" }, { t: "panel", id: "music" }],
     };
   }
 
@@ -533,13 +534,14 @@
     const pl = mode === "calibrate" && UI.calib ? UI.calib : S.plaque;
     const plaque = `<div class="plaque ${mode === "calibrate" ? "draggable" : ""}" id="plaque" style="left:calc(${pl.x * 100}% - ${PANEL.ax} * var(--gate-k));top:calc(${pl.y * 100}% - ${PANEL.ay} * var(--gate-k))"
         ${mode === "calibrate" ? 'tabindex="0" role="slider" aria-label="Play Now plaque position. Arrow keys move it 1 dp, Shift plus arrow 8 dp." aria-valuetext="' + calibText() + '"' : mode === "lock" ? 'role="img" aria-label="Play Now"' : ""}
-        ${mode === "onboarding" ? 'data-act="onb-next" role="button" tabindex="0" aria-label="Play Now. Press to begin."' : ""}><span class="plaque-greet">${esc(S.settings.gateTitle || "Welcome to Satchel")}</span><span class="plaque-text">Play Now</span></div>`;
+        ${mode === "onboarding" ? 'data-act="onb-next" role="button" tabindex="0" aria-label="Play Now. Press to begin."' : ""}><span class="plaque-greet">${esc(S.settings.gateTitle || "Welcome to Satchel")}</span><span class="plaque-text">Play Now</span>${sensor ? "" : '<span class="plaque-sub">Swipe up to play</span>'}</div>`;
     const fp = sensor ? `<button type="button" class="fingerprint ${mode === "calibrate" ? "marker" : ""}" style="left:${sensor.x * 100}%;top:${sensor.y * 100}%" ${mode === "lock" ? 'data-act="unlock" aria-label="Fingerprint sensor. Press to unlock."' : 'tabindex="-1" aria-hidden="true"'}>
         <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" d="M6.5 5.5A8 8 0 0 1 20 11M4.2 9.5A8 8 0 0 0 4 11.5V14M8 20.5c-.6-1.5-1-3.2-1-5V11a5 5 0 0 1 10 0v1M12 11v4.5c0 2 .6 4 1.6 5.6M9.5 11a2.5 2.5 0 0 1 5 0v4c0 1.2.3 2.4.8 3.4M17 15.5c0 1 .1 2 .4 3"/></svg></button>` : "";
     const sys = mode === "lock" ? `<div class="sysclock" aria-hidden="true"><div class="t">${t}</div><div class="d">${esc(d)}</div></div>
       <div class="sysnotif" aria-hidden="true"><b>Messages</b> · Ada: See you at the climbing wall?</div>
       ${sensor ? "" : `<button type="button" class="sysunlock" data-act="unlock">Swipe up to unlock</button>`}` : "";
-    return `${sys}${plaque}${fp}`;
+    const mark = `<div class="gate-mark" aria-hidden="true" style="top:${GATE.wordmark * 100}%">Satchel</div>`;
+    return `${sys}${mark}${plaque}${fp}`;
   }
 
   function renderLock() {
@@ -566,7 +568,7 @@
     return `<div class="gate calibrating" role="region" aria-label="Align Play Now">${statusBar(true)}${gateOverlay("calibrate")}
       <div class="calib-panel">
         <h2>Align Play Now</h2>
-        <p>Drag the plaque so its ring sits under your fingerprint icon. The dashed circle shows where your phone draws it.</p>
+        <p>Drag the login panel so your fingerprint icon sits in the Play Now box, under the words. The dashed circle shows where your phone draws it.</p>
         <label class="calib-preset"><span>Your phone</span><select id="presetSel">${Object.entries(PRESETS).map(([k, p]) => `<option value="${k}" ${S.device.preset === k ? "selected" : ""}>${p.label}</option>`).join("")}</select></label>
         <div class="calib-read ${ok ? "ok" : ""}" role="status" aria-live="polite"><span aria-hidden="true">${d === null ? "•" : ok ? "✓" : "↕"}</span> ${calibText()}</div>
         <div class="nudge" role="group" aria-label="Nudge plaque 1 dp">

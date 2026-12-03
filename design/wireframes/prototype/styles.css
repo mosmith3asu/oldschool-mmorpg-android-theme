@@ -551,16 +551,18 @@ img.mini.own { border-radius: 22%; }
 .sysnotif { position: absolute; top: 21%; left: 16px; right: 16px; padding: 10px 14px; border-radius: 18px; background: rgba(28, 27, 31, 0.78); color: #fff; font: 13px system-ui, sans-serif; }
 .plaque {
   position: absolute;
-  width: calc(88 * var(--gate-k));
+  width: calc(104 * var(--gate-k));
   height: calc(60 * var(--gate-k));
   background: var(--img-plaque) 0 0 / 100% 100% no-repeat;
   image-rendering: pixelated;
   touch-action: none;
   filter: drop-shadow(0 calc(2 * var(--gate-k)) 0 rgba(11, 8, 6, 0.55));
 }
-.plaque-greet, .plaque-text { position: absolute; left: calc(4 * var(--gate-k)); right: calc(4 * var(--gate-k)); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: calc(0.7 * var(--gate-k)) calc(0.7 * var(--gate-k)) 0 var(--ramp-ink-0); }
-.plaque-greet { top: calc(6 * var(--gate-k)); font: 600 calc(5.5 * var(--gate-k))/1 var(--font-pixel); color: var(--ramp-gold-3); }
-.plaque-text { top: calc(19.5 * var(--gate-k)); font: 600 calc(7 * var(--gate-k))/1 var(--font-pixel); color: var(--ramp-bone-4); }
+.plaque-greet, .plaque-text, .plaque-sub { position: absolute; left: calc(4 * var(--gate-k)); right: calc(4 * var(--gate-k)); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: calc(0.7 * var(--gate-k)) calc(0.7 * var(--gate-k)) 0 var(--ramp-ink-0); }
+.plaque-greet { top: calc(7 * var(--gate-k)); font: 600 calc(5.5 * var(--gate-k))/1 var(--font-pixel); color: var(--ramp-gold-3); }
+.plaque-sub { top: calc(33 * var(--gate-k)); font: 600 calc(5.5 * var(--gate-k))/1 var(--font-pixel); color: var(--ramp-gold-3); }
+.plaque-text { top: calc(20 * var(--gate-k)); font: 600 calc(7 * var(--gate-k))/1 var(--font-pixel); color: var(--ramp-bone-4); }
+.gate-mark { position: absolute; left: 0; right: 0; transform: translateY(-50%); text-align: center; font: 700 calc(15 * var(--gate-k))/1 var(--font-pixel); color: var(--ramp-gold-3); letter-spacing: 0.04em; text-shadow: calc(0.8 * var(--gate-k)) calc(0.8 * var(--gate-k)) 0 var(--ramp-gold-0), calc(1.6 * var(--gate-k)) calc(1.6 * var(--gate-k)) 0 var(--ramp-ink-0); pointer-events: none; }
 .screen.readable .plaque-greet { font-family: var(--font-body); font-size: calc(4.6 * var(--gate-k)); }
 .screen.readable .plaque-text { font-family: var(--font-body); font-size: calc(5.6 * var(--gate-k)); }
 .plaque.draggable { cursor: grab; }

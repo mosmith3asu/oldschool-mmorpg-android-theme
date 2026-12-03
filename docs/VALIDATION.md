@@ -56,9 +56,10 @@ A custom Gradle task in `build-logic`, run in CI:
 - Drawn from scratch, not traced from game screenshots. Since the ADR 0002 amendment,
   screen layouts may follow the reference screens and UI colours may be sampled from
   them, but only as palette tones we rebuild; sprite and icon pixels are never sampled.
-- Side-by-side check against the reference screenshots: matching screen composition and
-  wording is OK; same silhouette + same palette + same composition as a specific game
-  sprite or icon (tab icons included) = redraw. No logo or lookalike logo.
+- Side-by-side check against the reference screenshots: matching screen composition,
+  wording and icon subjects is OK (ADR 0002 amendment); a pixel-for-pixel match with a
+  specific game sprite, or anything traced or sampled from one, = redraw. No logo or
+  lookalike logo.
 - Reverse image search on the batch before release.
 
 ## 4. Usability validation

@@ -78,7 +78,9 @@ Phase 1 turned these into a full token set ([ADR 0008](adr/0008-design-tokens-an
   stone-grey tab plates, dark red selected tab, a darker menu with an ink header, and the
   `fieldstone` ramp for the login gate's brick hall. Then, after Mason chose a near-copy,
   reference wording ("Choose Option", "Welcome to …"), rounded tab plates and colours
-  sampled from the references (ADR 0002 amendment).
+  sampled from the references (ADR 0002 amendment). Then, at Mason's request for an
+  almost identical copy, tab icons with the reference subjects and order (§7.2), a
+  reference-shaped login panel and our own "Satchel" wordmark where the logo sits.
 
 ### 2.2 Pixel grid
 
@@ -212,10 +214,14 @@ prototype (`gate.js`, `GATE`) and the wallpaper:
 | Columns | x 20–40 and 80–100, full height, plinths 0.80 to the floor at 0.86 |
 | Arched passage | x 44–76, springline 0.47, round top; misty light at the far end (`fieldstone.3/4`) |
 | Braziers | bowls centred at x 10 and 110, bowl top 0.60, stands to the floor; fire grid 22 x 44 |
-| Login panel | 88 x 60 art px, sensor anchor at (44, 38) inside it; Play Now box 66 x 34 at (11, 16) |
+| Wordmark | our own "Satchel" in gold, centred at y 0.32 (where the reference has its logo) |
+| Login panel | 104 x 60 art px, sensor anchor at (52, 38) inside it; Play Now box 72 x 31 at (16, 17); greeting 7 and "Play Now" 20 art px below the panel top |
 
-- No logo and no third-party title art. The custom gate title is the panel's yellow
-  greeting (default "Welcome to Satchel"). Leave the clock and notification area clear.
+- No third-party logo or lookalike: our own plain gold wordmark only. The custom gate
+  title is the panel's yellow greeting (default "Welcome to Satchel"). The fingerprint
+  icon sits where the reference shows its second yellow line; phones without an
+  in-display sensor show "Swipe up to play" there instead. Leave the clock and
+  notification area clear.
 - **Calibration:** Settings → Lock screen → "Align Play Now". The user drags the login panel
   over a phone outline (the panel moves; the scene stays); presets for common devices; "Test it" tells them to lock the
   phone and check. Stored per device in DataStore.
@@ -408,11 +414,15 @@ LibreSprite) can replace any generated one: save it over the file, list its id i
 | Bank | Gold ingots (added) |
 | News | Notice board (added) |
 
-All 31 are drawn and exported (see `design/icon-sheet.png`), plus 14 tab icons:
-satchel (Inventory), tome (Spellbook), shield with bars (Stats), two hooded figures
-(Companions), scroll (Quests), drum (Music), cog (Options), bell (Notifications), lever
-(Quick settings), spyglass (Search), easel (Wallpaper), target (Align Play Now), tag
-(Toggle labels), padlock (Lock layout).
+All 31 are drawn and exported (see `design/icon-sheet.png`), plus 14 tab icons. Since
+the near-copy decision (ADR 0002 amendment) the tab icons use the reference screens'
+subjects, drawn by us in pixelkit (`art/icons/tabs.py`), and the default bars follow the
+reference order:
+
+| Bar | Left to right |
+| --- | --- |
+| Top | crossed swords (Quick settings), bar chart (Stats), compass (Quests), rucksack (Inventory), armoured figure (Wallpaper), four-point star (Notifications), leather book (Spellbook) |
+| Bottom | two faces (Companions), smiley (Search), cross face (Lock layout), gate door (Align Play Now), spanner (Options), waving figure (Toggle labels), harp (Music) |
 
 ### 7.3 Flames
 

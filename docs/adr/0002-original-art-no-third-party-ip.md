@@ -56,9 +56,15 @@ Now allowed, all drawn by us from scratch:
   (completed with our own name or the user's text), verb + item name menu options.
 
 Still excluded, unchanged: the game's name and logo (and any lookalike logo), any sprite
-or icon ripped, traced or recreated (tab icons keep our own subjects), the game's fonts and
-fan recreations of them, screenshots in the repo or store listing, music and sounds, and
-any wording that implies affiliation. Reference screenshots stay out of the repo; they may
+or icon ripped, traced or recreated pixel for pixel, the game's fonts and fan recreations
+of them, screenshots in the repo or store listing, music and sounds, and any wording that
+implies affiliation.
+
+Later the same day Mason asked for an "almost identical copy" and said not to worry about
+the takedown risk, keeping the exclusions above. So the tab icons now show the same
+subjects in the same order as the reference (crossed swords, bar chart, compass, ...),
+each drawn from scratch in pixelkit on our palette at our own sizes, never traced or
+sampled from the game's sprites. Reference screenshots stay out of the repo; they may
 be used to measure proportions and sample colours, which are then rebuilt from the palette.
 
 ## Consequences
