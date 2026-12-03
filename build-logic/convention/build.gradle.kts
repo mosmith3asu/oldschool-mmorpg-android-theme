@@ -46,6 +46,10 @@ gradlePlugin {
             id = "satchel.android.hilt"
             implementationClass = "AndroidHiltConventionPlugin"
         }
+        register("androidTest") {
+            id = "satchel.android.test"
+            implementationClass = "AndroidTestConventionPlugin"
+        }
         register("androidRoom") {
             id = "satchel.android.room"
             implementationClass = "AndroidRoomConventionPlugin"

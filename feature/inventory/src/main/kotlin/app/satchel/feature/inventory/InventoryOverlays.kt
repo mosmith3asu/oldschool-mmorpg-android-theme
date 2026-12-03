@@ -83,7 +83,7 @@ private fun itemMenuEntries(controller: InventoryController, item: InventoryItem
         add(entry(MOVE) { controller.startMove(item) })
         app?.let { add(entry(CHANGE_ICON) { actions.changeIcon(it.component) }) }
         app?.let { add(entry(EXAMINE) { actions.examine(it.component) }) }
-        add(entry(REMOVE) { actions.remove(item.item) })
+        add(entry(REMOVE) { controller.remove(item) })
         app?.let { add(entry(UNINSTALL, danger = true) { actions.uninstall(it.component) }) }
         add(entry(CANCEL) {})
     }

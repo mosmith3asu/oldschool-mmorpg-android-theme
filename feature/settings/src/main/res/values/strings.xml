@@ -14,7 +14,7 @@
     <string name="lock_layout">Lock layout</string>
     <string name="on">On</string>
     <string name="off">Off</string>
-    <string name="section_look">Look</string>
+    <string name="section_look">Look and sound</string>
     <string name="frame_style">Frame style</string>
     <string name="frame_granite">Granite</string>
     <string name="frame_sandstone">Sandstone</string>
@@ -34,6 +34,8 @@
     <string name="auto_suggest_icons">Use suggested item icons, also for new apps</string>
     <string name="item_icons">Item icons per app</string>
     <string name="haptics">Haptics</string>
+    <string name="sound_effects">Sound effects</string>
+    <string name="sound_effects_hint">Short clicks and thuds. They never play when your phone is on silent or vibrate.</string>
     <string name="section_about">About</string>
     <string name="privacy">No data leaves your phone. This app has no internet access.</string>
     <string name="version">Version %1$s</string>

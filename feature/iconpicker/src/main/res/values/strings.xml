@@ -12,7 +12,8 @@
     <string name="picker_shows_item">Item icon: %1$s</string>
     <string name="picker_shows_app">The app\'s own icon</string>
     <string name="picker_shows_retro">Pixel-filtered app icon</string>
-    <string name="picker_automatic_note">(automatic)</string>
+    <!-- %1$s is one of the picker_shows_* descriptions. -->
+    <string name="picker_automatic">%1$s (automatic)</string>
     <string name="group_tools">Tools</string>
     <string name="group_scrolls">Scrolls</string>
     <string name="group_potions">Potions</string>

@@ -13,7 +13,9 @@ data class LauncherSettings(
     val autoSuggestIcons: Boolean = true,
     /** Mirrors both tab bars for left-handed use. */
     val leftHanded: Boolean = false,
-    val haptics: Boolean = true
+    val haptics: Boolean = true,
+    /** Short original sound effects. Off by default, and never in silent or vibrate mode. */
+    val soundEffects: Boolean = false
 ) {
     companion object {
         const val MAX_PAGES = 9

@@ -30,10 +30,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.satchel.core.designsystem.BodyText
 import app.satchel.core.designsystem.LabelText
 import app.satchel.core.designsystem.SatchelDimens
+import app.satchel.core.designsystem.SatchelTheme
 import app.satchel.core.designsystem.SlotIcon
 import app.satchel.core.designsystem.SlotIconImage
 import app.satchel.core.designsystem.StoneButton
 import app.satchel.core.designsystem.TitleText
+import app.satchel.core.designsystem.focusRing
 import app.satchel.core.model.ComponentKey
 import app.satchel.core.model.IconChoice
 import app.satchel.core.model.UserKey
@@ -97,6 +99,7 @@ private fun AppIconRowItem(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = SatchelDimens.TouchMin)
+            .focusRing(SatchelTheme.colors.focusRing, SatchelTheme.colors.frameOutline)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(vertical = SatchelDimens.Space1),
         verticalAlignment = Alignment.CenterVertically,

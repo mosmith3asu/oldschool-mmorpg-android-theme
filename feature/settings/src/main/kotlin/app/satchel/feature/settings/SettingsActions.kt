@@ -25,6 +25,8 @@ interface SettingsActions {
 
     fun setHaptics(value: Boolean)
 
+    fun setSoundEffects(value: Boolean)
+
     fun resetTabs()
 
     /** Does nothing; for previews and screenshot tests. */
@@ -48,6 +50,8 @@ interface SettingsActions {
         override fun setLeftHanded(value: Boolean) = Unit
 
         override fun setHaptics(value: Boolean) = Unit
+
+        override fun setSoundEffects(value: Boolean) = Unit
 
         override fun resetTabs() = Unit
     }

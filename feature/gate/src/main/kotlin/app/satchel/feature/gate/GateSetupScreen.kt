@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -35,6 +36,7 @@ import app.satchel.core.designsystem.SearchField
 import app.satchel.core.designsystem.StoneButton
 import app.satchel.core.designsystem.StoneFrame
 import app.satchel.core.designsystem.TitleText
+import app.satchel.core.designsystem.focusRing
 import app.satchel.core.designsystem.pixelScaleFor
 import app.satchel.wallpaper.scene.FlameMode
 import app.satchel.wallpaper.scene.GateSettings
@@ -251,11 +253,17 @@ private fun Choice(label: String, selected: Boolean, onSelect: () -> Unit, modif
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .focusRing(SatchelTheme.colors.focusRing, SatchelTheme.colors.frameOutline)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
             .padding(vertical = SatchelDimens.Space2),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        BodyText(if (selected) "◆" else "◇", color = SatchelTheme.colors.textGold)
+        // Decorative marker: the radio role announces "selected".
+        BodyText(
+            if (selected) "◆" else "◇",
+            modifier = Modifier.clearAndSetSemantics { },
+            color = SatchelTheme.colors.textGold
+        )
         BodyText(label, modifier = Modifier.padding(start = SatchelDimens.Space2))
     }
 }

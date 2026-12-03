@@ -8,9 +8,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.hapticfeedback.HapticFeedback
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.unit.IntSize
+import app.satchel.core.designsystem.Cue
+import app.satchel.core.designsystem.SatchelFeedback
 import app.satchel.core.model.HomeItem
 import app.satchel.core.model.Inventory
 import app.satchel.core.model.InventoryGrid
@@ -35,7 +35,7 @@ internal data class DragState(val item: InventoryItemUi, val position: Offset)
 @Stable
 internal class InventoryController(
     val pager: PagerState,
-    private val haptics: HapticFeedback,
+    private val feedback: SatchelFeedback,
     var actions: InventoryActions
 ) : InventoryGestureCallbacks {
     var state by mutableStateOf(InventoryUiState())
@@ -56,7 +56,8 @@ internal class InventoryController(
         onActivate = { activate(it, slotCenter(it)) },
         onMenu = { openMenu(it, slotCenter(it)) },
         onMove = { slot -> itemAt(slot)?.let(::startMove) },
-        onRemove = { slot -> itemAt(slot)?.let { actions.remove(it.item) } }
+        onRemove = { slot -> itemAt(slot)?.let(::remove) },
+        onChangeIcon = { slot -> (itemAt(slot)?.item as? HomeItem.App)?.let { actions.changeIcon(it.component) } }
     )
 
     fun itemAt(slot: SlotPos): InventoryItemUi? =
@@ -119,9 +120,12 @@ internal class InventoryController(
         when {
             mover != null -> {
                 moving = null
-                actions.move(mover.item.pos, slot)
+                drop(mover, slot)
             }
-            app != null && ui.app != null -> actions.open(app.component, slotBounds(slot))
+            app != null && ui.app != null -> {
+                feedback.perform(Cue.USE)
+                actions.open(app.component, slotBounds(slot))
+            }
             ui == null -> overlay = Overlay.EmptyMenu(slot, anchor)
         }
     }
@@ -132,7 +136,7 @@ internal class InventoryController(
 
     override fun onLongPress(position: Offset) {
         val slot = slotAt(position) ?: return
-        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        feedback.perform(Cue.MENU)
         pressed = itemAt(slot)
         if (pressed == null) overlay = Overlay.EmptyMenu(slot, position)
     }
@@ -146,7 +150,10 @@ internal class InventoryController(
     }
 
     override fun onDrag(position: Offset) {
-        drag = drag?.copy(position = position)
+        val before = dropTarget
+        drag = drag?.copy(position = position) ?: return
+        val now = slotAt(position)
+        if (now != null && now != before) feedback.perform(Cue.SNAP)
     }
 
     override fun onRelease(position: Offset, dragged: Boolean) {
@@ -158,12 +165,19 @@ internal class InventoryController(
         when {
             !dragged -> overlay = Overlay.ItemActions(item, position)
             !wasDragging -> Unit
-            position.y >= gridSize.height -> {
-                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                actions.remove(item.item)
-            }
-            target != null && target != item.item.pos -> actions.move(item.item.pos, target)
+            position.y >= gridSize.height -> remove(item)
+            target != null && target != item.item.pos -> drop(item, target)
         }
+    }
+
+    private fun drop(item: InventoryItemUi, target: SlotPos) {
+        feedback.perform(Cue.DROP)
+        actions.move(item.item.pos, target)
+    }
+
+    fun remove(item: InventoryItemUi) {
+        feedback.perform(Cue.REMOVE)
+        actions.remove(item.item)
     }
 
     private companion object {

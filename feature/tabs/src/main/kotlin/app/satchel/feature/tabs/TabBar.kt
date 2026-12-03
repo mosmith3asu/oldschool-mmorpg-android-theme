@@ -10,6 +10,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.satchel.core.designsystem.Cue
+import app.satchel.core.designsystem.LocalSatchelFeedback
 import app.satchel.core.designsystem.SatchelTheme
 import app.satchel.core.designsystem.TabButton
 import app.satchel.core.model.ActionId
@@ -34,15 +36,22 @@ fun TabBar(
     viewModel: TabsViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val feedback = LocalSatchelFeedback.current
     TabBarContent(
         tabs = if (bar == Bar.TOP) state.top else state.bottom,
         selectedPanel = selectedPanel,
         mirrored = state.leftHanded,
         onTabClick = { slot ->
             when (val target = slot.target) {
-                is TabTarget.Panel -> onPanelSelect(target.id)
+                is TabTarget.Panel -> {
+                    feedback.perform(Cue.TAB)
+                    onPanelSelect(target.id)
+                }
                 is TabTarget.Action -> onAction(target.id)
-                is TabTarget.LaunchApp -> viewModel.launch(target.component)
+                is TabTarget.LaunchApp -> {
+                    feedback.perform(Cue.USE)
+                    viewModel.launch(target.component)
+                }
                 TabTarget.Empty -> onCustomize(slot) // An empty tab offers to fill it.
             }
         },

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -20,10 +21,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.satchel.core.designsystem.LocalSatchelFeedback
 import app.satchel.core.designsystem.SatchelDimens
 import app.satchel.core.designsystem.SatchelTheme
 import app.satchel.core.designsystem.StoneFrame
 import app.satchel.core.designsystem.pixelScaleFor
+import app.satchel.core.designsystem.rememberSatchelFeedback
 import app.satchel.core.model.ActionId
 import app.satchel.core.model.Bar
 import app.satchel.core.model.ComponentKey
@@ -57,6 +60,8 @@ fun HomeScreen(
 ) {
     val frameStyle by viewModel.frameStyle.collectAsStateWithLifecycle()
     val promptDismissed by viewModel.homePromptDismissed.collectAsStateWithLifecycle()
+    val feedbackSettings by viewModel.feedback.collectAsStateWithLifecycle()
+    val feedback = rememberSatchelFeedback(feedbackSettings.sounds, feedbackSettings.haptics)
     var panel by rememberSaveable { mutableStateOf(PanelId.INVENTORY) }
     var overlay by remember { mutableStateOf<HomeOverlay?>(null) }
     var searchRequests by remember { mutableIntStateOf(0) }
@@ -91,37 +96,39 @@ fun HomeScreen(
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         SatchelTheme(colors = SatchelTheme.colorsFor(frameStyle), pixelScale = pixelScaleFor(constraints.maxWidth)) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .safeDrawingPadding()
-                    .padding(horizontal = SatchelDimens.Space1),
-                verticalArrangement = Arrangement.spacedBy(SatchelDimens.Space1)
-            ) {
-                TabBar(Bar.TOP, panel, onPanelSelect, onAction, onCustomize)
-                if (!system.isDefaultHome && !promptDismissed) {
-                    SetHomePrompt(onSetHome = system.onSetHome, onDismiss = { viewModel.dismissHomePrompt() })
-                }
-                StoneFrame(
+            CompositionLocalProvider(LocalSatchelFeedback provides feedback) {
+                Column(
                     modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-                    background = SatchelTheme.colors.inventoryBg
+                        .fillMaxSize()
+                        .safeDrawingPadding()
+                        .padding(horizontal = SatchelDimens.Space1),
+                    verticalArrangement = Arrangement.spacedBy(SatchelDimens.Space1)
                 ) {
-                    val current = overlay
-                    if (current != null) {
-                        OverlayContent(current, onClose = close)
-                    } else {
-                        PanelContent(
-                            panel = panel,
-                            homePresses = homePresses,
-                            searchRequests = searchRequests,
-                            system = systemWithScreens,
-                            onChangeIcon = { overlay = HomeOverlay.ChangeIcon(it) }
-                        )
+                    TabBar(Bar.TOP, panel, onPanelSelect, onAction, onCustomize)
+                    if (!system.isDefaultHome && !promptDismissed) {
+                        SetHomePrompt(onSetHome = system.onSetHome, onDismiss = { viewModel.dismissHomePrompt() })
                     }
+                    StoneFrame(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
+                        background = SatchelTheme.colors.inventoryBg
+                    ) {
+                        val current = overlay
+                        if (current != null) {
+                            OverlayContent(current, onClose = close)
+                        } else {
+                            PanelContent(
+                                panel = panel,
+                                homePresses = homePresses,
+                                searchRequests = searchRequests,
+                                system = systemWithScreens,
+                                onChangeIcon = { overlay = HomeOverlay.ChangeIcon(it) }
+                            )
+                        }
+                    }
+                    TabBar(Bar.BOTTOM, panel, onPanelSelect, onAction, onCustomize)
                 }
-                TabBar(Bar.BOTTOM, panel, onPanelSelect, onAction, onCustomize)
             }
         }
     }

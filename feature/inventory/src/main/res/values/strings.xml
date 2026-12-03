@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- TalkBack slot announcements (DESIGN.md §6). %1$s app or widget name, %2$d slot number 1 to 28, %3$d page number. -->
     <string name="slot_item">%1$s, slot %2$d of 28, page %3$d</string>
     <string name="slot_item_paused">%1$s (paused), slot %2$d of 28, page %3$d</string>
     <string name="slot_item_work">%1$s (work), slot %2$d of 28, page %3$d</string>
@@ -27,7 +28,8 @@
     <string name="choose_app_title">Add an app</string>
     <string name="choose_widget_title">Add a widget</string>
     <string name="search_apps">Search apps</string>
-    <string name="widget_size">%1$d x %2$d</string>
+    <!-- Widget chooser row: %1$s widget name, %2$d x %3$d its size in slots. -->
+    <string name="widget_choice">%1$s  ·  %2$d x %3$d</string>
     <string name="no_widgets">No widgets found. Apps that offer widgets will show up here.</string>
     <string name="work_badge">Work</string>
 

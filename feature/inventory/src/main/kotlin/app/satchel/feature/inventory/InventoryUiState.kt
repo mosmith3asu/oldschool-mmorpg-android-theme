@@ -27,6 +27,5 @@ data class InventoryUiState(
     val apps: List<LauncherApp> = emptyList(),
     val showLabels: Boolean = false,
     val lockLayout: Boolean = false,
-    val defaultPage: Int = 0,
-    val haptics: Boolean = true
+    val defaultPage: Int = 0
 )

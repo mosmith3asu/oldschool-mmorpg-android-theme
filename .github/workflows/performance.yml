@@ -1,0 +1,88 @@
+name: Performance
+
+# Generates the Baseline Profile and runs the Macrobenchmarks on a Gradle managed emulator
+# (ADR 0013). Too slow for every push, so it runs:
+#   - when the `run-benchmarks` label is added to a same-repo PR (commits a changed profile
+#     back to the branch, like record-screenshots; push again afterwards to re-run CI),
+#   - weekly on main, and on demand.
+# Emulator timings are only good for trends. The < 500 ms warm-start target is checked on a
+# real mid-range phone (docs/VALIDATION.md §5).
+on:
+  pull_request:
+    types: [labeled]
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  performance:
+    if: github.event_name != 'pull_request' || (github.event.label.name == 'run-benchmarks' && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Generate Baseline Profile
+        run: >-
+          ./gradlew :app:generateBaselineProfile
+          -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect
+          --stacktrace
+
+      - name: Commit a changed profile
+        if: github.event_name == 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- app/src/release/generated/baselineProfiles
+          if git diff --cached --quiet; then
+            echo "Baseline Profile unchanged."
+          else
+            git commit -m "Regenerate Baseline Profile"
+            git push
+          fi
+
+      - name: Run Macrobenchmarks
+        run: >-
+          ./gradlew :benchmarks:pixel6Api33BenchmarkReleaseAndroidTest
+          -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect
+          -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.enabledRules=Macrobenchmark
+          -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR
+          --stacktrace
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: performance-results
+          path: |
+            app/src/release/generated/baselineProfiles/
+            benchmarks/build/outputs/
+            benchmarks/build/reports/
+          retention-days: 30
+
+      - name: Remove label
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X DELETE "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/labels/run-benchmarks" || true

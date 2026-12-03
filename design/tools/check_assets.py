@@ -44,6 +44,12 @@ CONTRAST_PAIRS = [
     ("color.text.item", "color.menu.bg", 4.5),
     ("color.text.parchment", "color.menu.header", 4.5),
     ("color.tab.selected", "color.tab.plate", 3.0),
+    # Added in Phase 5 (docs/research/a11y-audit.md): pairs the screens actually draw.
+    ("color.text.muted", "color.inventory.bg", 4.5),
+    ("color.text.onDanger", "color.accent.danger", 4.5),
+    ("color.focus.ring", "color.frame.body", 3.0),
+    ("color.focus.ring", "color.menu.bg", 3.0),
+    ("color.frame.outline", "color.tab.plate", 3.0),  # dark inner ring keeps focus visible on tab plates
 ]
 
 errors: list[str] = []

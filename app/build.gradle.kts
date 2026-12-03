@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.satchel.android.application)
     alias(libs.plugins.satchel.android.compose)
     alias(libs.plugins.satchel.android.hilt)
+    alias(libs.plugins.androidx.baselineprofile)
 }
 
 android {
@@ -19,7 +20,18 @@ android {
         buildConfig = true
     }
 
+    androidResources {
+        // Lists our translations for the Android 13+ per-app language setting
+        // (src/main/res/resources.properties names the default locale). DESIGN.md §9.1.
+        generateLocaleConfig = true
+    }
+
     buildTypes {
+        debug {
+            // en-XA (accented, longer) and ar-XB (right-to-left) for layout checks before
+            // real translations exist.
+            isPseudoLocalesEnabled = true
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -45,4 +57,13 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.hilt.navigation.compose)
+    // Installs the Baseline Profile on sideloads and closed-test installs too (ADR 0013).
+    implementation(libs.androidx.profileinstaller)
+    baselineProfile(projects.benchmarks)
+}
+
+baselineProfile {
+    // Profiles are regenerated on purpose (performance workflow), not on every release build.
+    // Output: src/release/generated/baselineProfiles/ (baseline-prof.txt and startup-prof.txt).
+    automaticGenerationDuringBuild = false
 }

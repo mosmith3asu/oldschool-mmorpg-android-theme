@@ -14,6 +14,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+/** The Look and sound settings the whole shell reacts to. */
+data class FeedbackSettings(val sounds: Boolean = false, val haptics: Boolean = true)
+
 /** App-level home state: first-run seeding, frame style and the "set as Home" prompt. */
 @HiltViewModel
 class HomeViewModel @Inject constructor(layout: LayoutRepository, private val settings: SettingsRepository) :
@@ -26,6 +29,11 @@ class HomeViewModel @Inject constructor(layout: LayoutRepository, private val se
     val frameStyle: StateFlow<String> = settings.settings
         .map { it.frameStyle }
         .stateIn(viewModelScope, SharingStarted.Eagerly, LauncherSettings.DEFAULT_FRAME_STYLE)
+
+    /** Sound effects and haptics, for the shell's feedback player. */
+    val feedback: StateFlow<FeedbackSettings> = settings.settings
+        .map { FeedbackSettings(sounds = it.soundEffects, haptics = it.haptics) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, FeedbackSettings())
 
     /** Starts true so the prompt never flashes before the stored value loads. */
     val homePromptDismissed: StateFlow<Boolean> =

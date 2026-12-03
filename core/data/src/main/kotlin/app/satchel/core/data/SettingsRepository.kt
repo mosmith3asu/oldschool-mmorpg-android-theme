@@ -49,6 +49,10 @@ class SettingsRepository @Inject constructor(private val source: SettingsDataSou
         source.setHaptics(value)
     }
 
+    suspend fun setSoundEffects(value: Boolean) {
+        source.setSoundEffects(value)
+    }
+
     suspend fun dismissHomePrompt() {
         source.dismissHomePrompt()
     }

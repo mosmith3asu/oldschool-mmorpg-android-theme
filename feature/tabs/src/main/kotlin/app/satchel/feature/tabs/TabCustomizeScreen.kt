@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -38,6 +39,7 @@ import app.satchel.core.designsystem.SatchelTheme
 import app.satchel.core.designsystem.SearchField
 import app.satchel.core.designsystem.StoneButton
 import app.satchel.core.designsystem.TitleText
+import app.satchel.core.designsystem.focusRing
 import app.satchel.core.model.ActionId
 import app.satchel.core.model.Bar
 import app.satchel.core.model.ComponentKey
@@ -135,6 +137,7 @@ private fun TabList(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = SatchelDimens.TouchMin)
+                        .focusRing(SatchelTheme.colors.focusRing, SatchelTheme.colors.frameOutline)
                         .clickable(role = Role.Button) { onEdit(tab.slot) }
                         .padding(vertical = SatchelDimens.Space1),
                     verticalAlignment = Alignment.CenterVertically,
@@ -233,6 +236,7 @@ private fun AppPicker(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = SatchelDimens.TouchMin)
+                        .focusRing(SatchelTheme.colors.focusRing, SatchelTheme.colors.frameOutline)
                         .clickable(role = Role.Button) { onChoose(app.component) }
                         .padding(vertical = SatchelDimens.Space2),
                     verticalAlignment = Alignment.CenterVertically
@@ -277,11 +281,17 @@ private fun ChoiceRow(label: String, selected: Boolean, onSelect: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = SatchelDimens.TouchMin)
+            .focusRing(SatchelTheme.colors.focusRing, SatchelTheme.colors.frameOutline)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
             .padding(vertical = SatchelDimens.Space2),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        BodyText(if (selected) "◆" else "◇", color = SatchelTheme.colors.textGold)
+        // Decorative marker: the radio role announces "selected".
+        BodyText(
+            if (selected) "◆" else "◇",
+            modifier = Modifier.clearAndSetSemantics { },
+            color = SatchelTheme.colors.textGold
+        )
         BodyText(label, modifier = Modifier.padding(start = SatchelDimens.Space3))
     }
 }
