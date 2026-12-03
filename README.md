@@ -27,7 +27,11 @@ testing).
 | [docs/VALIDATION.md](docs/VALIDATION.md) | How we check we're on vision: brand checklist, automated gates, usability tests, release QA |
 | [docs/RELEASE.md](docs/RELEASE.md) | Google Play release steps for a $0.99 paid app |
 | [docs/adr/](docs/adr/) | Architecture Decision Records: the "why" behind key choices |
+| [design/](design/README.md) | Design tokens, icon pipeline and the clickable wireframe |
+| [docs/research/](docs/research/research-plan.md) | Research plan, interview and usability test scripts, personas, heuristic review |
 
 ## Status
 
-Planning. No app code yet. Start with [docs/PLAN.md](docs/PLAN.md), section "Phases".
+Phase 1 (UX discovery and design): design tokens, 45 original pixel icons and a
+clickable wireframe of the home screen and lock screen are in [design/](design/README.md).
+Start with [docs/PLAN.md](docs/PLAN.md), section "Phases".

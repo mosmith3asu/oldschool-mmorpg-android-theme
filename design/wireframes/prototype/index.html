@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Satchel Wireframe</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="stage">
+  <main class="device" id="device" aria-label="Phone preview">
+    <div class="screen" id="screen" data-frame="granite"></div>
+  </main>
+
+  <aside class="proto" id="proto" aria-label="Prototype controls">
+    <header class="proto-head">
+      <p class="eyebrow">Project Satchel · Phase 1</p>
+      <h1>Clickable wireframe</h1>
+      <p class="lede">A launcher and lock screen in a retro medieval style. This is a design prototype for usability tests, not the Android app. All art is original.</p>
+    </header>
+
+    <section class="proto-sec" aria-labelledby="h-jump">
+      <h2 id="h-jump">Jump to</h2>
+      <div class="chips">
+        <button type="button" data-go="lock">Lock screen</button>
+        <button type="button" data-go="home">Home</button>
+        <button type="button" data-go="onboarding">First run</button>
+        <button type="button" data-go="calibrate">Align Play Now</button>
+        <button type="button" data-go="settings">Settings</button>
+      </div>
+    </section>
+
+    <section class="proto-sec" aria-labelledby="h-try">
+      <h2 id="h-try">Things to try</h2>
+      <ul class="tips">
+        <li>Tap an item to open it. Long-press for the item menu. Long-press and drag to move it, swap it, put it on a tab, or drop it to remove.</li>
+        <li>Long-press an empty slot to add an app, a widget or a pouch.</li>
+        <li>Long-press any of the 14 tabs to change what it does.</li>
+        <li>Swipe sideways for more pages. Swipe up for the Spellbook.</li>
+        <li>Keyboard: Tab to move, Enter to open, Shift+F10 or M for the menu.</li>
+      </ul>
+    </section>
+
+    <section class="proto-sec" aria-labelledby="h-test">
+      <h2 id="h-test">Usability test</h2>
+      <p class="small">Moderator controls. Start a task: the prototype resets to that task's starting state and times it. Success is detected automatically.</p>
+      <div id="testmode"></div>
+    </section>
+
+    <section class="proto-sec" aria-labelledby="h-reset">
+      <h2 id="h-reset">Prototype</h2>
+      <div class="chips">
+        <button type="button" id="resetAll">Reset everything</button>
+      </div>
+      <p class="small">Your layout and settings are kept in this browser only.</p>
+    </section>
+  </aside>
+</div>
+<button type="button" class="proto-toggle" id="protoToggle" aria-expanded="false" aria-controls="proto">Prototype</button>
+
+<script src="generated/icons.js"></script>
+<script src="sprites.js"></script>
+<script src="gate.js"></script>
+<script src="app.js"></script>
+<script src="testmode.js"></script>
+</body>
+</html>

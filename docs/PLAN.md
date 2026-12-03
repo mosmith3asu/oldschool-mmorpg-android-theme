@@ -270,15 +270,23 @@ Each phase ends with a **vision review** (VALIDATION.md §5) where Mason signs o
 
 ### Phase 1 — UX discovery and design (M)
 
-- [ ] Vision pillars and brand rules agreed (DESIGN.md §1–2)
-- [ ] Proto-personas + jobs-to-be-done; 5 short interviews with launcher users / retro MMO fans
+- [x] Vision pillars and brand rules agreed (DESIGN.md §1–2)
+- [x] Proto-personas + jobs-to-be-done ([personas.md](research/personas.md))
+- [ ] 5 short interviews with launcher users / retro MMO fans — script ready:
+      [research-plan.md](research/research-plan.md), [interview-guide.md](research/interview-guide.md)
 - [ ] Original moodboard (photos of stone, torches, medieval objects; *no* game screenshots in the shipped art)
-- [ ] Low-fi wireframes: home, tab panels, long-press menu, icon picker, settings, onboarding, calibration
-- [ ] Interactive prototype (Figma + in-repo HTML) of 3 core tasks
-- [ ] Usability test round 1 (5 participants), synthesis, changes
-- [ ] Hi-fi design + design tokens; first 30 item icons sketched
+- [x] Low-fi wireframes: home, tab panels, long-press menu, icon picker, settings, onboarding, calibration
+      ([design/wireframes/](../design/wireframes/))
+- [x] Interactive prototype (in-repo HTML) of the 6 core tasks, with a usability test mode
+      ([design/wireframes/prototype/](../design/wireframes/prototype/)) — Figma copy still to do
+- [x] Heuristic evaluation before testing ([heuristics.md](research/heuristics.md))
+- [ ] Usability test round 1 (5 participants), synthesis, changes — script ready:
+      [usability-test-script.md](research/usability-test-script.md)
+- [x] Hi-fi design + design tokens ([design/tokens/](../design/tokens/), ADR 0007); first 31 item icons
+      + 14 tab icons drawn ([art/icons/](../art/icons/))
 
 **Exit:** prototype passes usability targets (VALIDATION.md §4), tokens exported.
+Phase 1 vision review: [docs/reviews/phase-1.md](reviews/phase-1.md).
 
 ### Phase 2 — Launcher MVP (L)
 
