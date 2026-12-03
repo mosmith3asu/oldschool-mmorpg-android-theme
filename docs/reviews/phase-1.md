@@ -40,6 +40,11 @@ the moodboard, and a Figma copy of the prototype.
    of parchment (contrast), Store icon is Merchant's scales, icon style option names,
    starter icon groups, `text.danger` token.
 5. **Hand-drawn pass:** which hero icons (if any) to redraw by hand before release.
+6. **Closer to the references** (added 2026-12-03, [ADR 0010](../adr/0010-closer-to-reference-look.md)):
+   stone pillars and grey tab plates with a dark red selected tab, a darker menu with
+   orange item names, and a new gate (brick hall, columns, misty passage, braziers on
+   stands, slate login panel). Same composition and feel, all our own art. Confirm this
+   is close enough.
 
 ## 4. Open risks
 

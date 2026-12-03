@@ -41,7 +41,9 @@ CONTRAST_PAIRS = [
     ("color.text.parchment", "color.frame.body", 4.5),
     ("color.badge.count", "color.inventory.bg", 4.5),
     ("color.focus.ring", "color.inventory.bg", 3.0),
-    ("color.tab.selected", "color.frame.shadow", 3.0),
+    ("color.text.item", "color.menu.bg", 4.5),
+    ("color.text.parchment", "color.menu.header", 4.5),
+    ("color.tab.selected", "color.tab.plate", 3.0),
 ]
 
 errors: list[str] = []

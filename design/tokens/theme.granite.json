@@ -43,11 +43,20 @@
     },
     "tab": {
       "plate": {
-        "$value": "{ramp.stone.1}"
+        "$value": "{ramp.stone.3}",
+        "$description": "Tab plate body (stone)."
+      },
+      "highlight": {
+        "$value": "{ramp.stone.4}",
+        "$description": "Top-left bevel of a tab plate."
+      },
+      "shadow": {
+        "$value": "{ramp.stone.1}",
+        "$description": "Bottom-right bevel of a tab plate."
       },
       "selected": {
-        "$value": "{ramp.ember.2}",
-        "$description": "Selected tab glow. Always paired with the pressed inset so colour is never the only cue."
+        "$value": "{ramp.red.0}",
+        "$description": "Fill of the selected tab, drawn pressed in. Must stay 3:1 against tab.plate; the inset bevel is the non-colour cue."
       }
     },
     "text": {
@@ -64,8 +73,12 @@
         "$description": "Secondary text on dark surfaces."
       },
       "danger": {
-        "$value": "{ramp.red.3}",
-        "$description": "Destructive menu items (Uninstall). red.2 fails 4.5:1 on dark menus, so text uses red.3."
+        "$value": "{ramp.red.4}",
+        "$description": "Destructive menu items (Uninstall). Lighter red so it passes 4.5:1 on menus."
+      },
+      "item": {
+        "$value": "{ramp.ember.3}",
+        "$description": "Item and app names inside menu options, e.g. 'Open Camera'."
       }
     },
     "accent": {
@@ -79,14 +92,19 @@
     },
     "menu": {
       "bg": {
-        "$value": "{ramp.leather.0}",
-        "$description": "Long-press menu body. Dark so gold and parchment text pass AA."
+        "$value": "{ramp.leather.1}",
+        "$description": "Long-press menu body."
+      },
+      "header": {
+        "$value": "{ramp.ink.0}",
+        "$description": "Menu header bar."
       },
       "border": {
-        "$value": "{ramp.parchment.1}"
+        "$value": "{ramp.ink.0}"
       },
       "title": {
-        "$value": "{ramp.parchment.1}"
+        "$value": "{ramp.parchment.3}",
+        "$description": "Menu header text."
       }
     },
     "focus": {
