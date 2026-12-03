@@ -93,8 +93,10 @@ class GateRenderer(private val palette: GatePalette, private val seed: Int = Gat
     }
 
     private fun drawText(canvas: Canvas, run: TextRun) {
-        textPaint.color = run.shadow
-        PixelFont.forEachPixel(run.text) { x, y -> plot(canvas, run, x, y, run.shadowOffset) }
+        for (shadow in run.shadows.asReversed()) {
+            textPaint.color = shadow.color
+            PixelFont.forEachPixel(run.text) { x, y -> plot(canvas, run, x, y, shadow.offset) }
+        }
         textPaint.color = run.color
         PixelFont.forEachPixel(run.text) { x, y -> plot(canvas, run, x, y, 0) }
     }

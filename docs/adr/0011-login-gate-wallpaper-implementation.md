@@ -55,5 +55,9 @@ Option 3.
 - The prototype (`gate.js`) and the Kotlin scene must change together; DESIGN.md §3.5 is
   the shared geometry table.
 - The token generator now also emits numeric motion tokens (`SatchelMotion.FLAMES_FPS_*`).
+- 2026-12-03, after the near-copy decision: the panel is 104 x 60 with no socket ring (the
+  fingerprint icon sits in the Play Now box, under the words), phones without an in-display
+  sensor get "Swipe up to play" there, and our own gold "Satchel" wordmark sits at 0.32 of
+  the screen height. All text, the wordmark included, is `GateText` runs in the pixel font.
 - Still open: battery measurement on real phones (VALIDATION.md §6) and the unlock
   transition in the launcher.

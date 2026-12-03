@@ -3,5 +3,8 @@
     <string name="wallpaper_label">Login Gate</string>
     <string name="wallpaper_description">A torch-lit stone gate with a Play Now panel under your fingerprint sensor.</string>
     <string name="plaque_label">Play Now</string>
+    <string name="gate_swipe_up">Swipe up to play</string>
+    <!-- Our own product name, drawn as the gold wordmark on the gate. -->
+    <string name="gate_wordmark" translatable="false">Satchel</string>
     <string name="gate_default_title">Welcome to Satchel</string>
 </resources>

@@ -39,7 +39,7 @@ class GateSceneTest {
     }
 
     @Test
-    fun socketRingSitsOnTheSensor() {
+    fun sensorSitsInThePlayNowBoxUnderTheWords() {
         val layout = GateLayout(120, 267, sensorX = 0.5f, sensorY = 0.875f)
         assertThat(layout.sensorArtX).isEqualTo(60)
         assertThat(layout.sensorArtY).isEqualTo(234)
@@ -48,6 +48,8 @@ class GateSceneTest {
         assertThat(layout.sensorArtY).isIn(layout.boxTop until layout.boxBottom)
         assertThat(layout.greetingTop).isLessThan(layout.boxTop.toFloat())
         assertThat(layout.playNowTop).isGreaterThan(layout.boxTop.toFloat())
+        assertThat(layout.playNowTop + PixelFont.LINE_HEIGHT).isLessThan(layout.sensorArtY.toFloat())
+        assertThat(layout.swipeUpTop.toInt()).isIn(layout.boxTop until layout.boxBottom)
     }
 
     @Test
@@ -73,7 +75,7 @@ class GateSceneTest {
     fun textFitsThePanel() {
         val layout = GateLayout(120, 267, 0.5f, 0.875f)
         val scale = 9
-        val words = GateWords("Welcome, adventurer of the realm", "Play Now")
+        val words = GateWords("Welcome to the realm of Satchel", "Play Now")
         val runs = GateText.runs(layout, scale, words, palette)
         assertThat(runs).hasSize(2)
         runs.forEach { run ->
@@ -81,6 +83,36 @@ class GateSceneTest {
             assertThat(run.left).isAtLeast(layout.panelLeft * scale)
             assertThat(run.left + w).isAtMost(layout.panelRight * scale)
         }
+    }
+
+    @Test
+    fun wordmarkIsCentredBelowTheClock() {
+        val layout = GateLayout(120, 267, 0.5f, 0.875f)
+        val scale = 9
+        val words = GateWords("Welcome to Satchel", "Play Now", wordmark = "Satchel")
+        val mark = GateText.runs(layout, scale, words, palette).first { it.text == "Satchel" }
+        val w = PixelFont.measure(mark.text) * mark.pixel
+        val capHeight = PixelFont.CAP_HEIGHT * mark.pixel
+        assertThat(mark.left + w / 2).isWithin(mark.pixel).of(60 * scale)
+        assertThat(mark.top).isAtLeast(layout.safeZoneBottom * scale)
+        assertThat(mark.top + capHeight).isLessThan(layout.panelTop * scale)
+        assertThat(capHeight.toFloat() / scale).isWithin(1.5f).of(GateText.WORDMARK_HEIGHT)
+        assertThat(mark.shadows.map { it.color }).containsExactly(palette.gold[0], palette.ink).inOrder()
+    }
+
+    @Test
+    fun swipeUpShowsOnlyWhenGiven() {
+        val layout = GateLayout(120, 267, 0.5f, 0.78f)
+        val withLine = GateText.runs(layout, 9, GateWords("Hi", "Play Now", swipeUp = "Swipe up to play"), palette)
+        val without = GateText.runs(layout, 9, GateWords("Hi", "Play Now"), palette)
+        assertThat(withLine.map { it.text }).contains("Swipe up to play")
+        assertThat(without.map { it.text }).containsExactly("Hi", "Play Now")
+    }
+
+    @Test
+    fun narrowSceneCentresThePanel() {
+        val layout = GateLayout(100, 100, 0.2f, 0.875f)
+        assertThat(layout.sensorArtX).isEqualTo(50)
     }
 
     @Test
