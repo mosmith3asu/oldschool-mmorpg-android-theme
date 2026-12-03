@@ -33,6 +33,7 @@ import app.satchel.core.model.ComponentKey
 import app.satchel.core.model.HomeItem
 import app.satchel.core.model.Inventory
 import app.satchel.core.model.SlotPos
+import app.satchel.core.model.covers
 
 /** Cell geometry shared by the page, the gesture detector and the overlays. */
 internal data class CellSize(val width: Dp, val height: Dp)
@@ -77,7 +78,7 @@ internal fun InventoryPage(
             )
         }
         for (index in 0 until Inventory.SLOTS_PER_PAGE) {
-            if (items.none { it.item.pos.page == page && it.item.covers(index) }) {
+            if (items.none { it.item.covers(page, index) }) {
                 EmptySlotNode(SlotPos(page, index), cell, labels.menu, a11y)
             }
         }
@@ -102,8 +103,6 @@ internal fun InventoryPage(
         }
     }
 }
-
-private fun HomeItem.covers(index: Int): Boolean = covers(pos.page, index)
 
 @Composable
 private fun EmptySlotNode(pos: SlotPos, cell: CellSize, menuLabel: String, a11y: SlotA11y) {

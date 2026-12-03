@@ -44,18 +44,18 @@ internal fun Modifier.inventoryGestures(key: Any, callbacks: InventoryGestureCal
         callbacks.onLongPress(longPress.position)
         var dragged = false
         var last = longPress.position
-        var down = true
-        while (down) {
+        var pressed = true
+        while (pressed) {
             val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == longPress.id }
-            down = change != null && change.pressed
+            pressed = change != null && change.pressed
             if (change != null) {
                 last = change.position
                 val moved = (change.position - longPress.position).getDistance() > viewConfiguration.touchSlop
-                if (down && !dragged && moved) {
+                if (pressed && !dragged && moved) {
                     dragged = true
                     callbacks.onDragStart(longPress.position)
                 }
-                if (down && dragged) callbacks.onDrag(change.position)
+                if (pressed && dragged) callbacks.onDrag(change.position)
                 change.consume()
             }
         }
