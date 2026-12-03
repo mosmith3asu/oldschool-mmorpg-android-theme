@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
+import androidx.core.graphics.createBitmap
 import app.satchel.wallpaper.scene.GatePalette
 import app.satchel.wallpaper.scene.GateScene
 import app.satchel.wallpaper.scene.GateSettings
@@ -45,7 +46,7 @@ class GateRenderer(private val palette: GatePalette, private val seed: Int = Gat
         scale = newScale
         scene = GateScene(w, h, palette, seed, settings.sensorX, settings.sensorY)
         bitmap?.recycle()
-        bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        bitmap = createBitmap(w, h)
         dest.set(0, 0, w * scale, h * scale)
         relayoutText()
     }
@@ -75,7 +76,7 @@ class GateRenderer(private val palette: GatePalette, private val seed: Int = Gat
     /** Renders one still frame into a new bitmap of exactly [widthPx] x [heightPx]. */
     fun renderStill(widthPx: Int, heightPx: Int): Bitmap {
         resize(widthPx, heightPx)
-        val out = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)
+        val out = createBitmap(widthPx, heightPx)
         draw(Canvas(out))
         return out
     }
