@@ -44,7 +44,7 @@ Requires JDK 17+ (CI uses 21) and the Android SDK (Android Studio sets this up).
 ./gradlew lintDebug                # Android Lint
 ./gradlew testDebugUnitTest :core:model:test   # unit + Robolectric tests
 ./gradlew verifyRoborazziDebug     # screenshot tests against committed goldens
-./gradlew recordRoborazziDebug     # re-record goldens (or label a PR `record-screenshots`)
+./gradlew recordRoborazziDebug     # re-record goldens locally, or label a PR `record-screenshots` to have CI commit them
 ```
 
 ## Modules
