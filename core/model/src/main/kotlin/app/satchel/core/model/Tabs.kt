@@ -4,7 +4,8 @@ enum class Bar { TOP, BOTTOM }
 
 enum class PanelId { INVENTORY, SPELLBOOK, STATS, COMPANIONS, MUSIC, QUESTS, SETTINGS }
 
-enum class ActionId { NOTIFICATIONS, SEARCH, SETTINGS }
+/** System or launcher actions a tab can run (DESIGN.md §3.2). Stored by name, so only append. */
+enum class ActionId { NOTIFICATIONS, SEARCH, SETTINGS, QUICK_SETTINGS, WALLPAPER, TOGGLE_LABELS, TOGGLE_LOCK_LAYOUT }
 
 /** One of the 7 tabs on the top or bottom bar. */
 data class TabSlot(val bar: Bar, val index: Int, val target: TabTarget) {
@@ -87,4 +88,52 @@ object DefaultTabs {
         DefaultAppRole.STORE,
         DefaultAppRole.SETTINGS
     )
+}
+
+/**
+ * Pure edits for tab customization (Phase 3). The 14 tabs form one list, top bar first
+ * (top 0..6, then bottom 0..6), so "move" can carry a tab from one bar to the other.
+ */
+object TabEdits {
+    const val TAB_COUNT = TabSlot.TABS_PER_BAR * 2
+
+    /** All 14 tabs in order. Missing slots (e.g. before seeding) are filled with empty tabs. */
+    fun ordered(tabs: List<TabSlot>): List<TabSlot> {
+        val byKey = tabs.associateBy { it.bar to it.index }
+        return (0 until TAB_COUNT).map { position ->
+            val (bar, index) = slotAt(position)
+            byKey[bar to index] ?: TabSlot(bar, index, TabTarget.Empty)
+        }
+    }
+
+    /** Position 0..13 of a tab in the combined order. */
+    fun position(bar: Bar, index: Int): Int = if (bar == Bar.TOP) index else TabSlot.TABS_PER_BAR + index
+
+    private fun slotAt(position: Int): Pair<Bar, Int> = if (position < TabSlot.TABS_PER_BAR) {
+        Bar.TOP to position
+    } else {
+        Bar.BOTTOM to position - TabSlot.TABS_PER_BAR
+    }
+
+    /** Gives the tab at [bar] / [index] a new [target]. */
+    fun assign(tabs: List<TabSlot>, bar: Bar, index: Int, target: TabTarget): List<TabSlot> =
+        ordered(tabs).map { if (it.bar == bar && it.index == index) it.copy(target = target) else it }
+
+    /**
+     * Swaps the tab at [bar] / [index] with the one [delta] places later (negative = earlier)
+     * in the combined order. Returns null when that would leave the 14 tabs.
+     */
+    fun move(tabs: List<TabSlot>, bar: Bar, index: Int, delta: Int): List<TabSlot>? {
+        val from = position(bar, index)
+        val to = from + delta
+        if (to !in 0 until TAB_COUNT) return null
+        val all = ordered(tabs)
+        return all.mapIndexed { i, slot ->
+            when (i) {
+                from -> slot.copy(target = all[to].target)
+                to -> slot.copy(target = all[from].target)
+                else -> slot
+            }
+        }
+    }
 }

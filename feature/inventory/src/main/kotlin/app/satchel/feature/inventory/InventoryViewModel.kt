@@ -3,17 +3,18 @@ package app.satchel.feature.inventory
 import android.appwidget.AppWidgetProviderInfo
 import android.graphics.Rect
 import androidx.annotation.StringRes
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.satchel.core.data.AppIconLoader
 import app.satchel.core.data.AppLauncher
 import app.satchel.core.data.AppsRepository
 import app.satchel.core.data.LayoutRepository
 import app.satchel.core.data.SettingsRepository
+import app.satchel.core.data.ThemedIcons
+import app.satchel.core.designsystem.SlotIcon
 import app.satchel.core.model.ComponentKey
 import app.satchel.core.model.HomeItem
+import app.satchel.core.model.IconChoice
 import app.satchel.core.model.InventoryGrid
 import app.satchel.core.model.LauncherSettings
 import app.satchel.core.model.SlotPos
@@ -45,29 +46,36 @@ class InventoryViewModel @Inject constructor(
     private val settings: SettingsRepository,
     appsRepository: AppsRepository,
     private val launcher: AppLauncher,
-    private val appIcons: AppIconLoader,
+    private val themedIcons: ThemedIcons,
     val widgets: WidgetHost
 ) : ViewModel() {
 
     val state: StateFlow<InventoryUiState> = combine(
         layout.items,
         appsRepository.apps,
-        settings.settings
-    ) { items, apps, prefs ->
+        settings.settings,
+        themedIcons.choices
+    ) { items, apps, prefs, icons ->
         val byComponent = apps.associateBy { it.component }
         InventoryUiState(
             loaded = true,
             pageCount = maxOf(prefs.pageCount, InventoryGrid(items).lastUsedPage + 1),
             items = items.map { item ->
                 when (item) {
-                    is HomeItem.App -> InventoryItemUi(item, app = byComponent[item.component])
+                    is HomeItem.App -> InventoryItemUi(
+                        item,
+                        app = byComponent[item.component],
+                        icon = icons.resolve(item.component)
+                    )
                     is HomeItem.Widget -> InventoryItemUi(item, widgetLabel = widgets.label(item.appWidgetId))
                     else -> InventoryItemUi(item)
                 }
             },
             apps = apps,
             showLabels = prefs.showLabels,
-            lockLayout = prefs.lockLayout
+            lockLayout = prefs.lockLayout,
+            defaultPage = prefs.defaultPage,
+            haptics = prefs.haptics
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), InventoryUiState())
 
@@ -90,8 +98,8 @@ class InventoryViewModel @Inject constructor(
 
     fun notify(@StringRes message: Int) = say(message)
 
-    suspend fun icon(component: ComponentKey, sizePx: Int): ImageBitmap? =
-        appIcons.load(component, sizePx)?.asImageBitmap()
+    suspend fun icon(component: ComponentKey, choice: IconChoice, sizePx: Int): SlotIcon? =
+        themedIcons.load(component, choice, sizePx)?.let { SlotIcon(it.bitmap.asImageBitmap(), it.pixelArt) }
 
     fun open(component: ComponentKey, bounds: Rect?) {
         if (!launcher.launch(component, bounds)) say(R.string.message_cannot_open)

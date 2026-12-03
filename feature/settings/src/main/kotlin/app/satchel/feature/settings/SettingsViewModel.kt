@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import app.satchel.core.data.LayoutRepository
 import app.satchel.core.data.SettingsRepository
 import app.satchel.core.data.TabsRepository
+import app.satchel.core.model.IconStyle
 import app.satchel.core.model.LauncherSettings
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -18,27 +19,42 @@ class SettingsViewModel @Inject constructor(
     private val settings: SettingsRepository,
     private val layout: LayoutRepository,
     private val tabs: TabsRepository
-) : ViewModel() {
+) : ViewModel(),
+    SettingsActions {
     val state: StateFlow<LauncherSettings> =
         settings.settings.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), LauncherSettings())
 
-    fun setShowLabels(value: Boolean) = viewModelScope.launch { settings.setShowLabels(value) }
-
-    fun setLockLayout(value: Boolean) = viewModelScope.launch { settings.setLockLayout(value) }
-
-    fun setFrameStyle(id: String) = viewModelScope.launch { settings.setFrameStyle(id) }
-
-    fun addPage() = viewModelScope.launch {
-        settings.setPageCount(state.value.pageCount + 1)
+    private fun update(block: suspend () -> Unit) {
+        viewModelScope.launch { block() }
     }
 
-    /** Removes the last page if it's empty. */
-    fun removeLastPage() = viewModelScope.launch {
+    override fun setShowLabels(value: Boolean) = update { settings.setShowLabels(value) }
+
+    override fun setLockLayout(value: Boolean) = update { settings.setLockLayout(value) }
+
+    override fun setFrameStyle(id: String) = update { settings.setFrameStyle(id) }
+
+    override fun addPage() = update { settings.setPageCount(state.value.pageCount + 1) }
+
+    /** Removes the last page if it's empty, keeping the default page in range. */
+    override fun removeLastPage() = update {
         val count = state.value.pageCount
-        if (count > 1) layout.removePage(count - 1)
+        if (count > 1 && layout.removePage(count - 1) && state.value.defaultPage >= count - 1) {
+            settings.setDefaultPage(count - 2)
+        }
     }
 
-    fun resetTabs() = viewModelScope.launch { tabs.resetToDefaults() }
+    override fun setDefaultPage(page: Int) = update { settings.setDefaultPage(page) }
+
+    override fun setIconStyle(style: IconStyle) = update { settings.setIconStyle(style) }
+
+    override fun setAutoSuggestIcons(value: Boolean) = update { settings.setAutoSuggestIcons(value) }
+
+    override fun setLeftHanded(value: Boolean) = update { settings.setLeftHanded(value) }
+
+    override fun setHaptics(value: Boolean) = update { settings.setHaptics(value) }
+
+    override fun resetTabs() = update { tabs.resetToDefaults() }
 
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L

@@ -11,4 +11,27 @@
     <string name="action_search">Search apps</string>
     <string name="tab_app_missing">App not installed</string>
     <string name="tab_empty">Empty tab</string>
+    <string name="action_quick_settings">Quick settings</string>
+    <string name="action_wallpaper">Wallpaper</string>
+    <string name="action_toggle_labels">Show or hide labels</string>
+    <string name="action_toggle_lock">Lock or unlock layout</string>
+    <string name="tab_customize">Customize tab</string>
+    <string name="customize_title">Customize tab</string>
+    <string name="customize_tabs_title">Tabs</string>
+    <string name="customize_tabs_hint">Tap a tab to change what it does. Long-press a tab on the home screen does the same.</string>
+    <string name="customize_now">Now: %1$s</string>
+    <string name="customize_position_top">Top bar, tab %1$d of 7</string>
+    <string name="customize_position_bottom">Bottom bar, tab %1$d of 7</string>
+    <string name="customize_panels">Panels</string>
+    <string name="customize_actions">Actions</string>
+    <string name="customize_app">App…</string>
+    <string name="customize_empty">Leave empty</string>
+    <string name="customize_move_earlier">Move earlier</string>
+    <string name="customize_move_later">Move later</string>
+    <string name="customize_done">Done</string>
+    <string name="customize_back">Back</string>
+    <string name="customize_reset">Reset all tabs</string>
+    <string name="customize_choose_app">Choose an app</string>
+    <string name="customize_search">Search apps</string>
+    <string name="customize_work">Work</string>
 </resources>

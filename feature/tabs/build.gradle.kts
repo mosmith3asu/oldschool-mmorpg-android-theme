@@ -1,4 +1,4 @@
-// Top/bottom tab bars (DESIGN.md §3.2). Customization arrives in Phase 3.
+// Top/bottom tab bars (DESIGN.md §3.2) and tab customization (Phase 3).
 plugins {
     alias(libs.plugins.satchel.android.feature)
     alias(libs.plugins.satchel.screenshot)

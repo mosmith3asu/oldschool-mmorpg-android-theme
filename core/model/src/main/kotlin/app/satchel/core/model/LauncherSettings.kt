@@ -5,7 +5,15 @@ data class LauncherSettings(
     val showLabels: Boolean = false,
     val pageCount: Int = 1,
     val lockLayout: Boolean = false,
-    val frameStyle: String = DEFAULT_FRAME_STYLE
+    val frameStyle: String = DEFAULT_FRAME_STYLE,
+    /** Page shown on start and when Home is pressed (0-based). */
+    val defaultPage: Int = 0,
+    val iconStyle: IconStyle = IconStyle.ITEMS,
+    /** Use suggested item icons for apps without a per-app choice, including newly installed ones. */
+    val autoSuggestIcons: Boolean = true,
+    /** Mirrors both tab bars for left-handed use. */
+    val leftHanded: Boolean = false,
+    val haptics: Boolean = true
 ) {
     companion object {
         const val MAX_PAGES = 9

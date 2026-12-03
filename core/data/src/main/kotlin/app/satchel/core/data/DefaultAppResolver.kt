@@ -22,6 +22,10 @@ internal class DefaultAppResolver(private val context: Context) {
         return preferred?.takeIf { it in candidates } ?: candidates.firstOrNull()
     }
 
+    /** Packages with a launcher activity for a standard category such as `APP_MESSAGING`. */
+    fun packagesFor(category: String): Set<String> =
+        context.packageManager.query(selector(category), flags = 0).map { it.activityInfo.packageName }.toSet()
+
     private fun intentFor(role: DefaultAppRole): Intent = when (role) {
         DefaultAppRole.PHONE -> Intent(Intent.ACTION_DIAL)
         DefaultAppRole.MESSAGES -> selector(Intent.CATEGORY_APP_MESSAGING)
@@ -40,12 +44,12 @@ internal class DefaultAppResolver(private val context: Context) {
 
     private fun selector(category: String) = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, category)
 
-    private fun PackageManager.query(intent: Intent): List<ResolveInfo> =
+    private fun PackageManager.query(intent: Intent, flags: Int = FLAGS): List<ResolveInfo> =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(FLAGS.toLong()))
+            queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(flags.toLong()))
         } else {
             @Suppress("DEPRECATION")
-            queryIntentActivities(intent, FLAGS)
+            queryIntentActivities(intent, flags)
         }
 
     private fun PackageManager.resolve(intent: Intent): ResolveInfo? =

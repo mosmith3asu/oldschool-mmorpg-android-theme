@@ -2,12 +2,13 @@ package app.satchel.feature.inventory
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.res.stringResource
 import app.satchel.core.designsystem.ItemMenu
 import app.satchel.core.designsystem.MenuEntry
+import app.satchel.core.designsystem.SlotIcon
 import app.satchel.core.model.ComponentKey
 import app.satchel.core.model.HomeItem
+import app.satchel.core.model.IconChoice
 import app.satchel.core.model.Inventory
 import app.satchel.feature.inventory.widget.WidgetChoice
 
@@ -15,7 +16,7 @@ import app.satchel.feature.inventory.widget.WidgetChoice
 @Composable
 internal fun InventoryOverlays(
     controller: InventoryController,
-    loadIcon: suspend (ComponentKey, Int) -> ImageBitmap?,
+    loadIcon: suspend (ComponentKey, IconChoice, Int) -> SlotIcon?,
     loadWidgetChoices: (cellWidthPx: Int, cellHeightPx: Int) -> List<WidgetChoice>
 ) {
     val close = { controller.overlay = null }
@@ -56,12 +57,16 @@ internal fun InventoryOverlays(
     }
 }
 
-/** Open · Move · Examine · Remove · Uninstall · Cancel (DESIGN.md §3.3); app-only entries skipped for widgets. */
+/**
+ * Open · Move · Change icon · Examine · Remove · Uninstall · Cancel (DESIGN.md §3.3);
+ * app-only entries are skipped for widgets.
+ */
 @Composable
 private fun itemMenuEntries(controller: InventoryController, item: InventoryItemUi): List<MenuEntry> {
     val labels = listOf(
         R.string.menu_open,
         R.string.menu_move,
+        R.string.menu_change_icon,
         R.string.menu_examine,
         R.string.menu_remove,
         R.string.menu_uninstall,
@@ -76,6 +81,7 @@ private fun itemMenuEntries(controller: InventoryController, item: InventoryItem
     return buildList {
         app?.let { add(entry(OPEN) { actions.open(it.component, controller.slotBounds(it.pos)) }) }
         add(entry(MOVE) { controller.startMove(item) })
+        app?.let { add(entry(CHANGE_ICON) { actions.changeIcon(it.component) }) }
         app?.let { add(entry(EXAMINE) { actions.examine(it.component) }) }
         add(entry(REMOVE) { actions.remove(item.item) })
         app?.let { add(entry(UNINSTALL, danger = true) { actions.uninstall(it.component) }) }
@@ -108,7 +114,8 @@ private fun emptyMenuEntries(controller: InventoryController, menu: Overlay.Empt
 
 private const val OPEN = 0
 private const val MOVE = 1
-private const val EXAMINE = 2
-private const val REMOVE = 3
-private const val UNINSTALL = 4
-private const val CANCEL = 5
+private const val CHANGE_ICON = 2
+private const val EXAMINE = 3
+private const val REMOVE = 4
+private const val UNINSTALL = 5
+private const val CANCEL = 6

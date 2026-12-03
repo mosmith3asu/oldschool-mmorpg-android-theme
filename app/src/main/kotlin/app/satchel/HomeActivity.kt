@@ -1,5 +1,6 @@
 package app.satchel
 
+import android.annotation.SuppressLint
 import android.app.WallpaperManager
 import android.app.role.RoleManager
 import android.content.ActivityNotFoundException
@@ -54,6 +55,11 @@ class HomeActivity : ComponentActivity() {
                     versionName = BuildConfig.VERSION_NAME,
                     onSetHome = ::requestHomeRole,
                     onSetWallpaper = ::openWallpaperPicker
+                ),
+                host = HostActions(
+                    onExpandNotifications = { expandStatusBar(quickSettings = false) },
+                    onExpandQuickSettings = { expandStatusBar(quickSettings = true) },
+                    onPickWallpaper = ::pickWallpaper
                 )
             )
         }
@@ -82,6 +88,25 @@ class HomeActivity : ComponentActivity() {
         widgetHost.onActivityResult(requestCode, resultCode)
     }
 
+    /** The system wallpaper picker (any wallpaper), for the Wallpaper tab action. */
+    private fun pickWallpaper() {
+        runCatching { startActivity(Intent.createChooser(Intent(Intent.ACTION_SET_WALLPAPER), null)) }
+    }
+
+    /**
+     * Pulls down the notification shade or Quick Settings. There is no public API for this;
+     * like other launchers we call `StatusBarManager` reflectively with EXPAND_STATUS_BAR, and
+     * do nothing if an OEM blocks it (ADR 0011).
+     */
+    @SuppressLint("WrongConstant", "PrivateApi", "DiscouragedPrivateApi")
+    private fun expandStatusBar(quickSettings: Boolean) {
+        runCatching {
+            val service = getSystemService(STATUS_BAR_SERVICE)
+            val method = if (quickSettings) "expandSettingsPanel" else "expandNotificationsPanel"
+            Class.forName("android.app.StatusBarManager").getMethod(method).invoke(service)
+        }
+    }
+
     @Suppress("SwallowedException") // Falls back to the generic picker on OEMs without the direct one.
     private fun openWallpaperPicker() {
         val component = ComponentName(this, LoginGateWallpaperService::class.java)
@@ -92,5 +117,10 @@ class HomeActivity : ComponentActivity() {
         } catch (e: ActivityNotFoundException) {
             startActivity(Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER))
         }
+    }
+
+    private companion object {
+        /** `Context.STATUS_BAR_SERVICE` is hidden; its value has been stable since API 1. */
+        const val STATUS_BAR_SERVICE = "statusbar"
     }
 }

@@ -15,6 +15,9 @@ interface AppsRepository {
 
     /** The user's default app for a phone function, or the first match. */
     suspend fun resolveDefault(role: DefaultAppRole): ComponentKey?
+
+    /** For each standard category (e.g. `APP_MESSAGING`), the packages that handle it. */
+    suspend fun packagesByCategory(categories: Set<String>): Map<String, Set<String>>
 }
 
 data class RemovedPackage(val packageName: String, val userSerial: Long)

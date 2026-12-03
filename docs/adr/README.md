@@ -11,6 +11,7 @@
 | [0007](0007-build-toolchain-baseline.md) | Build toolchain baseline (AGP 8.13, Kotlin 2.2) | Accepted |
 | [0008](0008-design-tokens-and-icon-sources.md) | Design tokens as DTCG JSON; icon sources as code, exported to art/icons | Proposed |
 | [0009](0009-launcher-mvp-architecture.md) | Launcher MVP architecture: pure layout rules, Room by slot, one gesture detector, generated tokens | Proposed |
+| [0011](0011-icon-and-tab-customization.md) | Icon and tab customization: one icon rule, picks in Room, palette-driven retro filter, pure tab edits | Proposed |
 
 New ADR: copy the newest file, bump the number, keep it short (Context, Options,
 Decision, Consequences).

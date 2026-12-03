@@ -20,6 +20,7 @@ data class IconEntry(
 object IconCatalog {
     const val ASSET_DIR = "icons"
     const val CATALOG = "$ASSET_DIR/catalog.json"
+    const val PALETTE = "$ASSET_DIR/palette.gpl"
 
     /** Parses catalog JSON. Entries with an unknown kind or a bad id are skipped, not fatal. */
     fun parse(json: String): List<IconEntry> {

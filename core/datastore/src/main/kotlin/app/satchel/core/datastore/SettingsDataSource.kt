@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import app.satchel.core.model.IconStyle
 import app.satchel.core.model.LauncherSettings
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -14,6 +15,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 /** Reads and writes [LauncherSettings] and first-run flags. */
+@Suppress("TooManyFunctions") // One setter per setting.
 @Singleton
 class SettingsDataSource @Inject constructor(private val store: DataStore<Preferences>) {
 
@@ -22,7 +24,12 @@ class SettingsDataSource @Inject constructor(private val store: DataStore<Prefer
             showLabels = prefs[SHOW_LABELS] ?: false,
             pageCount = (prefs[PAGE_COUNT] ?: 1).coerceIn(1, LauncherSettings.MAX_PAGES),
             lockLayout = prefs[LOCK_LAYOUT] ?: false,
-            frameStyle = prefs[FRAME_STYLE] ?: LauncherSettings.DEFAULT_FRAME_STYLE
+            frameStyle = prefs[FRAME_STYLE] ?: LauncherSettings.DEFAULT_FRAME_STYLE,
+            defaultPage = (prefs[DEFAULT_PAGE] ?: 0).coerceIn(0, LauncherSettings.MAX_PAGES - 1),
+            iconStyle = IconStyle.entries.firstOrNull { it.name == prefs[ICON_STYLE] } ?: IconStyle.ITEMS,
+            autoSuggestIcons = prefs[AUTO_SUGGEST_ICONS] ?: true,
+            leftHanded = prefs[LEFT_HANDED] ?: false,
+            haptics = prefs[HAPTICS] ?: true
         )
     }
 
@@ -40,6 +47,26 @@ class SettingsDataSource @Inject constructor(private val store: DataStore<Prefer
 
     suspend fun setPageCount(value: Int) {
         store.edit { it[PAGE_COUNT] = value.coerceIn(1, LauncherSettings.MAX_PAGES) }
+    }
+
+    suspend fun setDefaultPage(value: Int) {
+        store.edit { it[DEFAULT_PAGE] = value.coerceIn(0, LauncherSettings.MAX_PAGES - 1) }
+    }
+
+    suspend fun setIconStyle(value: IconStyle) {
+        store.edit { it[ICON_STYLE] = value.name }
+    }
+
+    suspend fun setAutoSuggestIcons(value: Boolean) {
+        store.edit { it[AUTO_SUGGEST_ICONS] = value }
+    }
+
+    suspend fun setLeftHanded(value: Boolean) {
+        store.edit { it[LEFT_HANDED] = value }
+    }
+
+    suspend fun setHaptics(value: Boolean) {
+        store.edit { it[HAPTICS] = value }
     }
 
     /** True once the starter inventory and default tabs have been written. */
@@ -62,5 +89,10 @@ class SettingsDataSource @Inject constructor(private val store: DataStore<Prefer
         val FRAME_STYLE = stringPreferencesKey("frame_style")
         val SEEDED = booleanPreferencesKey("seeded")
         val HOME_PROMPT_DISMISSED = booleanPreferencesKey("home_prompt_dismissed")
+        val DEFAULT_PAGE = intPreferencesKey("default_page")
+        val ICON_STYLE = stringPreferencesKey("icon_style")
+        val AUTO_SUGGEST_ICONS = booleanPreferencesKey("auto_suggest_icons")
+        val LEFT_HANDED = booleanPreferencesKey("left_handed")
+        val HAPTICS = booleanPreferencesKey("haptics")
     }
 }

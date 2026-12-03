@@ -145,7 +145,12 @@ Built-in panels (all original concepts):
 | Options | Launcher settings | Bottom |
 
 Actions: Open notifications, Quick settings, Search, Launcher settings, Wallpaper
-picker, Lock-screen calibration, Toggle labels.
+picker, Lock-screen calibration, Toggle labels, Lock / unlock layout.
+
+Customizing (Phase 3): long-press any tab, tap an empty tab, or Settings → Tabs. Each tab
+can be a panel, an app, an action or empty, and *Move earlier / later* walks all 14 tabs
+(top bar first), so a tab can move between bars. Left-handed mode mirrors both bars.
+Lock-screen calibration arrives with Phase 4.
 
 ### 3.3 Long-press context menu ("right-click menu")
 
@@ -153,7 +158,7 @@ A small dark menu with a parchment edge at the touch point, styled like an old M
 right-click menu, first item in gold (dark so gold and parchment text pass AA; a
 parchment background would fail with gold text):
 
-`Open` · `Move` · `Change icon` · `Examine` (app info) · `Shortcuts ▸` (app shortcuts) ·
+`Open` · `Move` · `Change icon` · `Examine` (app info) · `Shortcuts ▸` (app shortcuts, later) ·
 `Remove` · `Uninstall` (red) · `Cancel`
 
 Drag starts after a long-press + move, so the menu and drag don't fight.
@@ -166,6 +171,10 @@ Drag starts after a long-press + move, so the menu and drag don't fight.
   Creatures come with later icon batches.)
 - Options: `Use item icon` · `Use app's own icon` · `Retro-ize app icon` (pixel filter).
 - Live preview in a slot before applying.
+- Built (Phase 3): `Automatic` (back to the style setting + suggestion), `App's own icon`,
+  `Retro-ize`, then Suggested and every item icon by group; `Apply` / `Cancel`. Settings →
+  Icons → *Item icons per app* lists every app with its current icon.
+  Rules and storage: [ADR 0011](adr/0011-icon-and-tab-customization.md).
 
 ### 3.5 Lock screen: the Login Gate (wallpaper)
 

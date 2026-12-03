@@ -311,9 +311,11 @@ Architecture choices: [ADR 0009](adr/0009-launcher-mvp-architecture.md).
 
 ### Phase 3 — Customization (L)
 
-- [ ] Icon catalog + icon picker + suggestions; per-app overrides
-- [ ] "Retro-ize" filter for apps without a hand-made icon (optional setting)
-- [ ] Tab customization (assign panel / app / action to any of 14 tabs, reorder)
+- [x] Icon catalog + icon picker + suggestions; per-app overrides ([ADR 0011](adr/0011-icon-and-tab-customization.md))
+- [x] "Retro-ize" filter for apps without a hand-made icon (optional setting)
+- [x] Tab customization (assign panel / app / action to any of 14 tabs, reorder)
+- [x] Settings: icon style, auto-suggest, item icons per app, customize tabs, home page,
+      left-handed mode, haptics (lock-screen settings are Phase 4)
 - [ ] Widget resize handles within the grid, and pinned shortcuts (hosting, spans and configure flow landed in Phase 2)
 - [ ] Pouches (folders), hidden apps, badges as stack counts (opt-in)
 - [ ] Remaining panels: Stats, Music, Companions, Quests

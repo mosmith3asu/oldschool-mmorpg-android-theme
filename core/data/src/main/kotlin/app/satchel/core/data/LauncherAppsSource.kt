@@ -166,6 +166,9 @@ class LauncherAppsSource @Inject constructor(
         )
     }
 
+    override suspend fun packagesByCategory(categories: Set<String>): Map<String, Set<String>> =
+        withContext(Dispatchers.IO) { categories.associateWith { resolver.packagesFor(it) } }
+
     private fun ComponentKey.userHandle(): UserHandle? = userManager.getUserForSerialNumber(user.serial)
 
     private fun ComponentKey.componentName() = ComponentName(packageName, className)

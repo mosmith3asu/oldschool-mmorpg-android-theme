@@ -8,6 +8,7 @@ import app.satchel.core.model.SlotPos
 import app.satchel.feature.inventory.widget.WidgetChoice
 
 /** Everything the inventory UI can ask its owner to do. */
+@Suppress("TooManyFunctions") // One function per user intent (UDF events).
 interface InventoryActions {
     fun open(component: ComponentKey, bounds: Rect?)
 
@@ -16,6 +17,9 @@ interface InventoryActions {
     fun remove(item: HomeItem)
 
     fun examine(component: ComponentKey)
+
+    /** Opens the icon picker for this app ("Change icon"). */
+    fun changeIcon(component: ComponentKey)
 
     fun uninstall(component: ComponentKey)
 

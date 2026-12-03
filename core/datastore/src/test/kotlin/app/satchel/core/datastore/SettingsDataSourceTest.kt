@@ -1,6 +1,7 @@
 package app.satchel.core.datastore
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import app.satchel.core.model.IconStyle
 import app.satchel.core.model.LauncherSettings
 import com.google.common.truth.Truth.assertThat
 import java.io.File
@@ -41,5 +42,24 @@ class SettingsDataSourceTest {
         assertThat(source.isSeeded()).isFalse()
         source.markSeeded()
         assertThat(source.isSeeded()).isTrue()
+    }
+
+    @Test
+    fun customizationSettingsPersist() = runTest {
+        val source = source()
+        source.setIconStyle(IconStyle.ITEMS_AND_RETRO)
+        source.setAutoSuggestIcons(false)
+        source.setLeftHanded(true)
+        source.setHaptics(false)
+        source.setDefaultPage(2)
+        assertThat(source.settings.first()).isEqualTo(
+            LauncherSettings(
+                iconStyle = IconStyle.ITEMS_AND_RETRO,
+                autoSuggestIcons = false,
+                leftHanded = true,
+                haptics = false,
+                defaultPage = 2
+            )
+        )
     }
 }

@@ -18,6 +18,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -44,7 +45,12 @@ import kotlinx.coroutines.delay
 // The ViewModel only reaches plain classes and helpers here, never another composable.
 @Suppress("ViewModelForwarding")
 @Composable
-fun InventoryScreen(resetSignal: Int, modifier: Modifier = Modifier, viewModel: InventoryViewModel = hiltViewModel()) {
+fun InventoryScreen(
+    resetSignal: Int,
+    onChangeIcon: (ComponentKey) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: InventoryViewModel = hiltViewModel()
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var message by remember { mutableStateOf<String?>(null) }
@@ -61,7 +67,10 @@ fun InventoryScreen(resetSignal: Int, modifier: Modifier = Modifier, viewModel: 
     val bindLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) continueWidget(context, viewModel) else viewModel.cancelWidget()
     }
-    val actions = remember(viewModel, bindLauncher) { ViewModelActions(context, viewModel, bindLauncher) }
+    val currentOnChangeIcon by rememberUpdatedState(onChangeIcon)
+    val actions = remember(viewModel, bindLauncher) {
+        ViewModelActions(context, viewModel, bindLauncher) { currentOnChangeIcon(it) }
+    }
     val host = viewModel.widgets
     val renderer = remember(host) {
         object : WidgetRenderer {
@@ -136,7 +145,8 @@ private fun continueWidget(context: Context, viewModel: InventoryViewModel) {
 private class ViewModelActions(
     private val context: Context,
     private val viewModel: InventoryViewModel,
-    private val bindLauncher: ManagedActivityResultLauncher<Intent, ActivityResult>
+    private val bindLauncher: ManagedActivityResultLauncher<Intent, ActivityResult>,
+    private val onChangeIcon: (ComponentKey) -> Unit
 ) : InventoryActions {
     override fun open(component: ComponentKey, bounds: Rect?) = viewModel.open(component, bounds)
 
@@ -149,6 +159,8 @@ private class ViewModelActions(
     }
 
     override fun examine(component: ComponentKey) = viewModel.examine(component)
+
+    override fun changeIcon(component: ComponentKey) = onChangeIcon(component)
 
     override fun uninstall(component: ComponentKey) = viewModel.uninstall(component)
 

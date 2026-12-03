@@ -9,6 +9,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -31,4 +32,10 @@ class HomeViewModel @Inject constructor(layout: LayoutRepository, private val se
         settings.homePromptDismissed.stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
     fun dismissHomePrompt() = viewModelScope.launch { settings.dismissHomePrompt() }
+
+    /** The "Show or hide labels" tab action. */
+    fun toggleLabels() = viewModelScope.launch { settings.setShowLabels(!settings.settings.first().showLabels) }
+
+    /** The "Lock or unlock layout" tab action. */
+    fun toggleLockLayout() = viewModelScope.launch { settings.setLockLayout(!settings.settings.first().lockLayout) }
 }

@@ -34,6 +34,9 @@ internal abstract class DataModule {
     @Binds
     abstract fun tabsRepository(repository: RoomTabsRepository): TabsRepository
 
+    @Binds
+    abstract fun iconOverridesRepository(repository: RoomIconOverridesRepository): IconOverridesRepository
+
     companion object {
         @Provides
         @Singleton
