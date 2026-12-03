@@ -28,7 +28,7 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
             configurations.forEach { configuration ->
                 configuration.dependencies.withType(org.gradle.api.artifacts.ProjectDependency::class.java)
                     .forEach { dependency ->
-                        check(!dependency.path.startsWith(":feature:")) {
+                        check(dependency.path == path || !dependency.path.startsWith(":feature:")) {
                             "$path must not depend on ${dependency.path} (features are independent, ADR 0004)"
                         }
                     }
