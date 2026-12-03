@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.LruCache
+import androidx.core.graphics.scale
 import app.satchel.core.model.ActionId
 import app.satchel.core.model.IconId
 import app.satchel.core.model.PanelId
@@ -63,7 +64,7 @@ class IconRepository @Inject constructor(@param:ApplicationContext private val c
         retroCache.get(key)?.let { return@withContext it }
         if (palette.isEmpty()) return@withContext null
         val inner = ITEM_ART - 2
-        val scaled = Bitmap.createScaledBitmap(source.copy(Bitmap.Config.ARGB_8888, false), inner, inner, true)
+        val scaled = source.copy(Bitmap.Config.ARGB_8888, false).scale(inner, inner)
         val pixels = IntArray(inner * inner)
         scaled.getPixels(pixels, 0, inner, 0, 0, inner, inner)
         val out = RetroFilter.apply(pixels, inner, palette)
