@@ -2,7 +2,7 @@
 <resources>
     <string name="gate_setup_title">Lock screen</string>
     <string name="align_title">Align Play Now</string>
-    <string name="align_help">Drag the gate\'s panel so the Play Now box sits where your fingerprint icon shows on the lock screen. Then lock your phone to check.</string>
+    <string name="align_help">Drag the login panel so your fingerprint icon sits in the Play Now box, under the words. Then lock your phone to check.</string>
     <string name="your_phone">Your phone</string>
     <string name="preset_udfps_low">In-display sensor, low (most phones)</string>
     <string name="preset_udfps_mid">In-display sensor, higher</string>

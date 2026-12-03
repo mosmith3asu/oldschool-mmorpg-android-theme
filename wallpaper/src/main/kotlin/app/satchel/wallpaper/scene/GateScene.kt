@@ -15,9 +15,10 @@ import kotlin.random.Random
  * A port of the design prototype's scene (design/wireframes/prototype/gate.js and the plaque in
  * sprites.js): a grey brick hall, two fluted columns framing an arched passage that opens onto
  * misty light, two iron braziers on twisted stands, and the slate login panel with its framed
- * Play Now box and socket ring. The static layers are painted twice, in the normal and the
- * fire-lit palette; each frame dithers between them near the braziers (flickering torchlight),
- * then adds the flames, bowls and sparks. Text is not drawn here; [layout] says where it goes.
+ * Play Now box (the system fingerprint icon shows inside the box, under the words). The
+ * static layers are painted twice, in the normal and the fire-lit palette; each frame dithers
+ * between them near the braziers (flickering torchlight), then adds the flames, bowls and
+ * sparks. Text, the gold wordmark included, is not drawn here: [GateText] places it.
  */
 @Suppress("TooManyFunctions") // One small painter per layer keeps the scene readable.
 class GateScene(
@@ -66,7 +67,7 @@ class GateScene(
         render()
     }
 
-    /** Moves the login panel so its socket ring sits on the sensor (fractions of the screen). */
+    /** Moves the login panel so its sensor anchor sits on the sensor (fractions of the screen). */
     fun moveSensor(sensorX: Float, sensorY: Float) {
         layout = GateLayout(width, height, sensorX, sensorY)
         paintBackground()
@@ -376,20 +377,12 @@ class GateScene(
             val fine = NoiseGrid(rng, NOISE_FINE_X, NOISE_FINE_Y)
             for (y in 0 until h) {
                 for (x in 0 until w) {
-                    if (roundedInside(
-                            x,
-                            y,
-                            w,
-                            h,
-                            0
-                        )
-                    ) {
+                    if (roundedInside(x, y, w, h, 0)) {
                         set(l.panelLeft + x, l.panelTop + y, panelPixel(x, y, coarse, fine))
                     }
                 }
             }
             paintBox()
-            paintSocket()
         }
 
         private fun panelPixel(x: Int, y: Int, coarse: NoiseGrid, fine: NoiseGrid): Int {
@@ -432,22 +425,6 @@ class GateScene(
             fill(bx + 1, by + bh - 1, bw - 1, 1, s[3])
             fill(bx + bw - 1, by + 1, 1, bh - 1, s[3])
             repeat(SPECKLES) { set(bx + 3 + rng.nextInt(bw - 6), by + 3 + rng.nextInt(bh - 6), s[2]) }
-        }
-
-        /** The socket ring where the system fingerprint icon should sit. */
-        private fun paintSocket() {
-            val s = p.slate
-            val cx = l.sensorArtX
-            val cy = l.sensorArtY
-            for (y in cy - SOCKET_SPAN..cy + SOCKET_SPAN) {
-                for (x in cx - SOCKET_SPAN..cx + SOCKET_SPAN) {
-                    val d = hypot(x + HALF - cx, y + HALF - cy)
-                    when {
-                        d <= SOCKET_OUTER && d > SOCKET_INNER -> set(x, y, if (y < cy) s[0] else s[3])
-                        d <= SOCKET_INNER -> set(x, y, s[1])
-                    }
-                }
-            }
         }
     }
 
@@ -594,9 +571,6 @@ class GateScene(
         private const val MARBLE_DARK = 0.4f
         private const val BEVEL = 0.4f
         private const val SPECKLES = 40
-        private const val SOCKET_SPAN = 9
-        private const val SOCKET_OUTER = 8.6f
-        private const val SOCKET_INNER = 7.4f
         private const val PANEL_RADIUS = 5f
 
         private const val BAYER_LEVELS = 16f

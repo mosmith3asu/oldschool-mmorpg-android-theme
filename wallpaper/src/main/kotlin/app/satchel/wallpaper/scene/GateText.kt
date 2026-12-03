@@ -2,9 +2,12 @@ package app.satchel.wallpaper.scene
 
 import kotlin.math.roundToInt
 
+/** A copy of a [TextRun] drawn [offset] device px down and right, behind the text. */
+data class TextShadow(val color: Int, val offset: Int)
+
 /**
- * One line of pixel-font text placed in device pixels. [pixel] is the size of one font pixel;
- * the [shadow] copy is drawn [shadowOffset] px down and right, like the prototype's text shadow.
+ * One line of pixel-font text placed in device pixels. [pixel] is the size of one font pixel.
+ * [shadows] go nearest first and are drawn farthest first, like the prototype's text shadows.
  */
 data class TextRun(
     val text: String,
@@ -12,40 +15,62 @@ data class TextRun(
     val top: Int,
     val pixel: Int,
     val color: Int,
-    val shadow: Int,
-    val shadowOffset: Int
+    val shadows: List<TextShadow>
 )
 
-/** The words on the login panel, already localised by the caller. */
-data class GateWords(val greeting: String, val playNow: String)
+/**
+ * The gate's words, already localised by the caller. [swipeUp] shows under Play Now on phones
+ * without an in-display sensor; [wordmark] is our own gold title above the panel. Blank skips.
+ */
+data class GateWords(val greeting: String, val playNow: String, val swipeUp: String = "", val wordmark: String = "")
 
 /**
- * Places the panel's text for a scene drawn at [scale] device pixels per art pixel. Text is
+ * Places the gate's text for a scene drawn at [scale] device pixels per art pixel. Text is
  * drawn at device resolution (not into the art buffer) so it can use fractional art-pixel sizes
  * and stay sharp, while still being made of square pixels.
  */
 object GateText {
     fun runs(layout: GateLayout, scale: Int, words: GateWords, palette: GatePalette): List<TextRun> {
-        val maxWidth = (GateLayout.PANEL_W - 2 * GateLayout.TEXT_INSET) * scale
-        val shadowOffset = (scale * SHADOW).roundToInt().coerceAtLeast(1)
+        val panelWidth = (GateLayout.PANEL_W - 2 * GateLayout.TEXT_INSET) * scale
+        val panelShadow = listOf(TextShadow(palette.ink, offset(scale, SHADOW)))
+        val centreX = layout.sensorArtX * scale
         fun line(text: String, top: Float, size: Float, color: Int): TextRun? {
             val clean = text.trim()
             if (clean.isEmpty()) return null
-            val pixel = fitPixel(clean, maxWidth, (scale * size).roundToInt())
-            val w = PixelFont.measure(clean) * pixel
+            val pixel = fitPixel(clean, panelWidth, (scale * size).roundToInt())
             return TextRun(
                 text = clean,
-                left = layout.sensorArtX * scale - w / 2,
+                left = centreX - PixelFont.measure(clean) * pixel / 2,
                 top = (top * scale).roundToInt(),
                 pixel = pixel,
                 color = color,
-                shadow = palette.ink,
-                shadowOffset = shadowOffset
+                shadows = panelShadow
             )
         }
         return listOfNotNull(
+            wordmark(layout, scale, words.wordmark, palette),
             line(words.greeting, layout.greetingTop, GREETING_SIZE, palette.gold[3]),
-            line(words.playNow, layout.playNowTop, PLAY_NOW_SIZE, palette.bone[4])
+            line(words.playNow, layout.playNowTop, PLAY_NOW_SIZE, palette.bone[4]),
+            line(words.swipeUp, layout.swipeUpTop, GREETING_SIZE, palette.gold[3])
+        )
+    }
+
+    /** Our own gold wordmark, centred on the screen at [GateLayout.wordmarkCenterY]. */
+    private fun wordmark(layout: GateLayout, scale: Int, text: String, palette: GatePalette): TextRun? {
+        val clean = text.trim()
+        if (clean.isEmpty()) return null
+        val maxWidth = (layout.width - 2 * GateLayout.TEXT_INSET) * scale
+        val pixel = fitPixel(clean, maxWidth, (scale * WORDMARK_HEIGHT / PixelFont.CAP_HEIGHT).roundToInt())
+        return TextRun(
+            text = clean,
+            left = layout.width * scale / 2 - PixelFont.measure(clean) * pixel / 2,
+            top = layout.wordmarkCenterY * scale - PixelFont.CAP_HEIGHT * pixel / 2,
+            pixel = pixel,
+            color = palette.gold[3],
+            shadows = listOf(
+                TextShadow(palette.gold[0], offset(scale, WORDMARK_SHADOW)),
+                TextShadow(palette.ink, offset(scale, 2 * WORDMARK_SHADOW))
+            )
         )
     }
 
@@ -55,8 +80,17 @@ object GateText {
         return (maxWidth / w).coerceIn(1, maxPixel.coerceAtLeast(1))
     }
 
+    private fun offset(scale: Int, artPx: Float) = (scale * artPx).roundToInt().coerceAtLeast(1)
+
     /** Font pixel sizes in art px: greeting cap height ~4 art px, Play Now ~5.5. */
     private const val GREETING_SIZE = 0.6f
     private const val PLAY_NOW_SIZE = 0.8f
     private const val SHADOW = 0.7f
+
+    /**
+     * The wordmark's cap height in art px, and its shadow step. The prototype sets it at a
+     * 15 art px font size, which draws capitals about 11 art px tall.
+     */
+    const val WORDMARK_HEIGHT = 11f
+    private const val WORDMARK_SHADOW = 0.8f
 }
