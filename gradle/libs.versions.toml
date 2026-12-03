@@ -19,7 +19,7 @@ benchmark = "1.4.1"
 profileinstaller = "1.4.1"
 uiautomator = "2.3.0"
 # DI
-hilt = "2.57.2"
+hilt = "2.60.1"
 # Testing
 junit = "4.13.2"
 truth = "1.4.5"
