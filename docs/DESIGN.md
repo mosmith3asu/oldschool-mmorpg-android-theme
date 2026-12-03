@@ -49,7 +49,7 @@ and weaken none?*
 | `stone.900` | `#2B2620` | Deep frame shadow |
 | `stone.700` | `#4A4237` | Frame body |
 | `stone.500` | `#6B6153` | Frame highlight |
-| `leather.600` | `#3E3529` | Inventory background |
+| `stone.700` | `#4A4237` | Inventory and menu background (Granite) |
 | `slot.hover` | `#5A4E3C` | Pressed / drag-target slot |
 | `text.gold` | `#FFD34D` | Primary label text on dark |
 | `text.parchment` | `#F2E6C9` | Body text |
@@ -76,7 +76,9 @@ Phase 1 turned these into a full token set ([ADR 0008](adr/0008-design-tokens-an
   AA; `tab.selected` on `tab.plate` needs 3:1 as a non-text indicator).
 - Closer-to-reference pass (2026-12-03, [ADR 0010](adr/0010-closer-to-reference-look.md)):
   stone-grey tab plates, dark red selected tab, a darker menu with an ink header, and the
-  `fieldstone` ramp for the login gate's brick hall.
+  `fieldstone` ramp for the login gate's brick hall. Then, after Mason chose a near-copy,
+  reference wording ("Choose Option", "Welcome to …"), rounded tab plates and colours
+  sampled from the references (ADR 0002 amendment).
 
 ### 2.2 Pixel grid
 
@@ -158,7 +160,7 @@ picker, Lock-screen calibration, Toggle labels.
 ### 3.3 Long-press context menu ("right-click menu")
 
 A small dark menu at the touch point, styled like an old MMO right-click menu: an ink
-header bar ("Choose option"), then each option as a verb followed by the item name in
+header bar ("Choose Option"), then each option as a verb followed by the item name in
 `text.item` orange, for example "Open **Camera**". Dark so every text colour passes AA:
 
 `Open Camera` · `Move Camera` · `Change icon` · `Examine Camera` (app info) ·
@@ -184,7 +186,7 @@ Drag starts after a long-press + move, so the menu and drag don't fight.
 │  🔥   │ ║   ║ │ ░ │ ║   ║   🔥│ ← iron braziers on twisted stands, pixel flames
 │  ╤    │ ║   ║ │ ░ │ ║   ║   ╤ │   arched passage opening onto misty light
 │  │ ┌──────────────────────┐ │ │
-│  │ │ Welcome, adventurer  │ │ │ ← slate login panel; greeting = gate title
+│  │ │ Welcome to Satchel   │ │ │ ← slate login panel; greeting = gate title
 │  │ │ ┌──────────────────┐ │ │ │
 │  │ │ │    Play Now      │ │ │ │ ← framed box; the system fingerprint icon (◉)
 │  ┴ │ │       (◉)        │ │ ┴ │   sits in its socket ring
@@ -204,7 +206,7 @@ prototype (`gate.js`, `GATE`) and the wallpaper:
 | Login panel | 88 x 60 art px, sensor anchor at (44, 38) inside it; Play Now box 66 x 34 at (11, 16) |
 
 - No logo and no third-party title art. The custom gate title is the panel's yellow
-  greeting. Leave the clock and notification area clear.
+  greeting (default "Welcome to Satchel"). Leave the clock and notification area clear.
 - **Calibration:** Settings → Lock screen → "Align Play Now". The user drags the login panel
   over a phone outline (the panel moves; the scene stays); presets for common devices; "Test it" tells them to lock the
   phone and check. Stored per device in DataStore.

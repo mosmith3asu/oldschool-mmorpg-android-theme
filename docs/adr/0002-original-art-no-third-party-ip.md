@@ -1,6 +1,6 @@
 # 0002. Ship original art; no Jagex / RuneScape intellectual property
 
-- Status: Accepted (confirmed by Mason, 2026-12-03)
+- Status: Accepted (confirmed by Mason, 2026-12-03); amended 2026-12-03, see "Amendment: near-copy of the reference screens"
 - Date: 2026-12-03
 
 ## Context
@@ -39,6 +39,28 @@ Allowed: the *genre* — stone frames, pixel-art items, a 28-slot inventory grid
 bars, torches and a login-style gate. Layout conventions and generic medieval objects
 aren't ownable; specific artwork is.
 
+## Amendment: near-copy of the reference screens (2026-12-03)
+
+Mason chose to match the two reference screens (the game's inventory and login screen)
+as closely as possible instead of only matching the genre, accepting a higher risk of a
+Play takedown or a complaint from Jagex against a paid app.
+
+Now allowed, all drawn by us from scratch:
+
+- The screens' composition and proportions: tab bars above and below the inventory,
+  stone pillars beside it, a brick hall with two columns, braziers and an arched
+  passage, and a rounded slate login panel with a framed box.
+- Matching colours and materials (grey-brown stone, dark red selected tab, misty
+  green-grey light, marbled slate).
+- Generic UI wording the screens use: "Choose Option", "Play Now", "Welcome to …"
+  (completed with our own name or the user's text), verb + item name menu options.
+
+Still excluded, unchanged: the game's name and logo (and any lookalike logo), any sprite
+or icon ripped, traced or recreated (tab icons keep our own subjects), the game's fonts and
+fan recreations of them, screenshots in the repo or store listing, music and sounds, and
+any wording that implies affiliation. Reference screenshots stay out of the repo; they may
+be used to measure proportions and sample colours, which are then rebuilt from the palette.
+
 ## Consequences
 
 - More art work (~30 icons, frames, gate scene, flames) — also a portfolio strength.
@@ -47,3 +69,6 @@ aren't ownable; specific artwork is.
 - Automated forbidden-words check and a manual originality review per asset batch
   (VALIDATION.md §3).
 - If Jagex ever offers a licence, this ADR can be superseded.
+- The 2026-12-03 amendment raises the takedown risk. Before publishing, the store listing
+  must still avoid the game's name, and the originality review (VALIDATION.md §3) must
+  confirm no sprite, logo or font was recreated.

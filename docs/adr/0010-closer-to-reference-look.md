@@ -1,6 +1,6 @@
-# 0010. Match the reference screens in layout and feel, with our own art
+# 0010. Near-copy of the reference screens, drawn with our own art
 
-- Status: Proposed (Mason asked for it on 2026-12-03; how close is his call, see below)
+- Status: Accepted, option 2 (Mason chose "Near-copy of the screens" on 2026-12-03)
 - Date: 2026-12-03
 
 ## Context
@@ -32,7 +32,9 @@ panel with a framed Play Now box.
 
 ## Decision
 
-Option 1, pending Mason's answer in the project thread. Changes:
+Option 2 within the limits of ADR 0002's amendment: composition, proportions, colours
+and generic wording follow the references, while the name, logo, sprites (including tab
+icons), fonts and screenshots stay out. The first pass (option 1) made these changes:
 
 - New `fieldstone` ramp (grey with a green cast) for the gate's brick hall, columns and
   misty light.
@@ -45,7 +47,16 @@ Option 1, pending Mason's answer in the project thread. Changes:
   flames, and a marbled slate login panel (88 x 60 art px) whose greeting is the user's
   gate title and whose Play Now box holds the fingerprint socket. Geometry in DESIGN.md §3.5.
 
-All new colours pass the existing contrast checks; every token change is additive, so the
+The near-copy pass then added:
+
+- Wording: the menu header reads "Choose Option"; the default gate greeting is
+  "Welcome to Satchel" (the user can change it).
+- Granite colours sampled from the references and rebuilt from the palette: inventory
+  and menu background `stone.1`, menu header text `stone.3`.
+- Tab plates with rounded corners and darker mottling; the selected tab has a dark red
+  fill, a brighter red rim and the ink inset.
+
+All colours pass the existing contrast checks; every token change is additive, so the
 launcher only needs re-recorded screenshot goldens.
 
 ## Consequences
@@ -56,5 +67,5 @@ launcher only needs re-recorded screenshot goldens.
   orange item names in Compose is Phase 3 work on those components.
 - The Android wallpaper (Phase 4) must use the geometry in DESIGN.md §3.5 instead of the
   earlier arch-and-plaque layout.
-- If Mason prefers option 2, this ADR and ADR 0002 need a new decision first; it would
-  raise the legal risk for a paid app.
+- ADR 0002 is amended to allow the near-copy; the legal risk for a paid app is higher and
+  Mason accepted it.

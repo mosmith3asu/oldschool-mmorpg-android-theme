@@ -123,7 +123,7 @@
   --color-frame-highlight: #6B6153;
   --color-frame-edge: #8E8473;
   --color-frame-outline: #120D09;
-  --color-inventory-bg: #3E3529;
+  --color-inventory-bg: #4A4237;
   --color-inventory-slot: #2A2018;
   --color-slot-hover: #5A4E3C;
   --color-tab-plate: #8E8473;
@@ -137,10 +137,10 @@
   --color-text-item: #FFB347;
   --color-accent-ember: #FF7A1A;
   --color-accent-danger: #C8352C;
-  --color-menu-bg: #3E3529;
+  --color-menu-bg: #4A4237;
   --color-menu-header: #120D09;
   --color-menu-border: #120D09;
-  --color-menu-title: #E3D2A2;
+  --color-menu-title: #8E8473;
   --color-focus-ring: #FFD34D;
   --color-badge-count: #FFFF00;
 }
