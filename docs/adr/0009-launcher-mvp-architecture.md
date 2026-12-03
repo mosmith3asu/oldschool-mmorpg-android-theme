@@ -54,6 +54,8 @@ live app updates. Several choices shape how later phases build on it.
 ## Consequences
 
 - Feature modules stay independent; the build fails if a feature depends on another.
+- A visual restyle (new token values or redrawn icons in `design/` and `art/icons/`) needs
+  no launcher code change: rebuild, then re-record the screenshot goldens.
 - Moving an item is one DB write of the whole layout; fine at this size, revisit only if
   layouts grow by orders of magnitude.
 - The deprecated `onActivityResult` path stays until widget configuration gets an
