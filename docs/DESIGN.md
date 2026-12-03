@@ -60,7 +60,7 @@ and weaken none?*
 All text/background pairs must meet WCAG AA contrast (VALIDATION.md §3). Tokens live in
 `design/tokens/*.json` and generate `core/designsystem/.../DesignTokens.kt`.
 
-Phase 1 turned these into a full token set ([ADR 0007](adr/0007-design-tokens-and-icon-sources.md)):
+Phase 1 turned these into a full token set ([ADR 0008](adr/0008-design-tokens-and-icon-sources.md)):
 
 - `base.json` holds the **art palette** as 17 ramps (ink, stone, granite, sand, leather,
   wood, hide, parchment, bone, gold, iron, red, ember, green, blue, violet, teal), plus
@@ -312,7 +312,7 @@ design/tools/check_assets.py           # the assetCheck rules, design-time versi
 ```
 
 Phase 3 points `core/icons` at `art/icons` as an assets source folder, so the PNGs are
-never copied ([ADR 0007](adr/0007-design-tokens-and-icon-sources.md)). A hand-drawn PNG (Aseprite,
+never copied ([ADR 0008](adr/0008-design-tokens-and-icon-sources.md)). A hand-drawn PNG (Aseprite,
 LibreSprite) can replace any generated one: save it over the file, list its id in
 `HAND_DRAWN` in `build.py`, bump its `version`.
 

@@ -20,7 +20,7 @@ except the icon PNGs and catalog in [`../art/icons/`](../art/icons/).
 | [`../art/icons/`](../art/icons/) | Icon sources (`items.py`, `tabs.py`), exported PNGs, `catalog.json`. |
 | [`../art/provenance.csv`](../art/provenance.csv) | One row per shipped asset: author, tool, licence, originality attestation. |
 
-Decisions behind this layout: [ADR 0007](../docs/adr/0007-design-tokens-and-icon-sources.md).
+Decisions behind this layout: [ADR 0008](../docs/adr/0008-design-tokens-and-icon-sources.md).
 
 ## Commands
 

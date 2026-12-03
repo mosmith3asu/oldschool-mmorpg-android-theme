@@ -32,6 +32,36 @@ testing).
 
 ## Status
 
-Phase 1 (UX discovery and design): design tokens, 45 original pixel icons and a
-clickable wireframe of the home screen and lock screen are in [design/](design/README.md).
-Start with [docs/PLAN.md](docs/PLAN.md), section "Phases".
+Phase 0 (foundations) is done: the project builds, CI is green, and the debug APK contains
+a lock-screen wallpaper spike. Phase 1 (UX discovery and design) has design tokens, 45
+original pixel icons and a clickable wireframe of the home and lock screens in
+[design/](design/README.md). The launcher itself arrives in Phase 2. See
+[docs/PLAN.md](docs/PLAN.md), section "Phases".
+
+## Build
+
+Requires JDK 17+ (CI uses 21) and the Android SDK (Android Studio sets this up).
+
+```sh
+./gradlew assembleDebug            # debug APK in app/build/outputs/apk/debug
+./gradlew spotlessApply detekt     # format, then static analysis
+./gradlew lintDebug                # Android Lint
+./gradlew testDebugUnitTest :core:model:test   # unit + Robolectric tests
+./gradlew verifyRoborazziDebug     # screenshot tests against committed goldens
+./gradlew recordRoborazziDebug     # re-record goldens locally, or label a PR `record-screenshots` to have CI commit them
+```
+
+## Modules
+
+| Module | Purpose |
+| --- | --- |
+| `:app` | Application, entry activity, Hilt root |
+| `:wallpaper` | Login-gate live wallpaper (Phase 0 spike, full scene in Phase 4) |
+| `:core:model` | Pure Kotlin models: inventory slots, tabs, icon ids |
+| `:core:designsystem` | Tokens and stone UI components, screenshot-tested |
+| `:core:testing` | Shared test rules and fakes |
+| `:core:data`, `:core:database`, `:core:datastore`, `:core:icons` | Empty until Phases 2–3 |
+| `:feature:*` | Inventory, tabs, panels, icon picker, settings, onboarding (empty until Phase 2) |
+
+Shared Gradle config lives in `build-logic/` convention plugins; versions in
+`gradle/libs.versions.toml` ([ADR 0007](docs/adr/0007-build-toolchain-baseline.md)).

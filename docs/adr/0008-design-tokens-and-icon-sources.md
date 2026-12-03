@@ -1,4 +1,4 @@
-# 0007. Design tokens as DTCG JSON; icon sources as code, exported to art/icons
+# 0008. Design tokens as DTCG JSON; icon sources as code, exported to art/icons
 
 - Status: Proposed (Phase 1; accept at the Phase 1 vision review)
 - Date: 2026-12-03

@@ -34,7 +34,7 @@ the moodboard, and a Figma copy of the prototype.
 
 1. **Drop an app on another app:** swap (current spec) or make a pouch (Android habit)? (H5)
 2. **Labels default:** keep Off, or On long-press? Decide after testing A2.
-3. **Accept ADR 0007** (DTCG tokens; icons drawn as code and exported to `art/icons/`;
+3. **Accept ADR 0008** (DTCG tokens; icons drawn as code and exported to `art/icons/`;
    36 x 36 tab plates).
 4. **Spec changes made in this pass** (already reflected in DESIGN.md): dark menu instead
    of parchment (contrast), Store icon is Merchant's scales, icon style option names,
@@ -46,6 +46,9 @@ the moodboard, and a Figma copy of the prototype.
 - Plaque presets are estimates until Phase 4 measures real devices (H7).
 - Lock-screen notifications could overlap the title tablet (H8).
 - Tab plates are right at 48 dp on 360 dp phones (H12).
+- `core/designsystem/SatchelColors.kt` (from Phase 0) still uses placeholder colours that
+  differ from the tokens. Phase 2 should generate `DesignTokens.kt` from `design/tokens/`
+  and re-record the Roborazzi goldens.
 
 ## 5. Outcome
 
