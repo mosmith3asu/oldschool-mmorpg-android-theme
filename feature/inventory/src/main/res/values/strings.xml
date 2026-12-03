@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slot_item">%1$s, slot %2$d of 28, page %3$d</string>
+    <string name="slot_item_paused">%1$s (paused), slot %2$d of 28, page %3$d</string>
+    <string name="slot_item_work">%1$s (work), slot %2$d of 28, page %3$d</string>
+    <string name="slot_empty">Empty slot %1$d, page %2$d</string>
+    <string name="slot_missing">Missing app, slot %1$d of 28, page %2$d</string>
+    <string name="widget_unnamed">Widget</string>
+    <string name="page_indicator">Page %1$d of %2$d</string>
+
+    <string name="menu_open">Open</string>
+    <string name="menu_move">Move</string>
+    <string name="menu_examine">Examine</string>
+    <string name="menu_remove">Remove</string>
+    <string name="menu_uninstall">Uninstall</string>
+    <string name="menu_cancel">Cancel</string>
+    <string name="menu_empty_title">Empty slot</string>
+    <string name="menu_add_app">Add app</string>
+    <string name="menu_add_widget">Add widget</string>
+    <string name="menu_add_page">Add page</string>
+    <string name="menu_remove_page">Remove this page</string>
+    <string name="action_open_menu">Open menu</string>
+
+    <string name="move_banner">Tap a slot to move %1$s</string>
+    <string name="drop_to_remove">Drop here to remove</string>
+    <string name="choose_app_title">Add an app</string>
+    <string name="choose_widget_title">Add a widget</string>
+    <string name="search_apps">Search apps</string>
+    <string name="widget_size">%1$d x %2$d</string>
+    <string name="no_widgets">No widgets found. Apps that offer widgets will show up here.</string>
+    <string name="work_badge">Work</string>
+
+    <string name="message_cannot_open">Couldn\'t open that app. It may be paused or removed.</string>
+    <string name="message_cannot_uninstall">Couldn\'t start uninstall for that app.</string>
+    <string name="message_no_room">No room there. Try an empty slot.</string>
+    <string name="message_no_room_widget">No room for that widget. Free up some slots or add a page.</string>
+    <string name="message_inventory_full">Your inventory is full. Add a page in Options.</string>
+    <string name="message_max_pages">That\'s the most pages the inventory can hold.</string>
+    <string name="message_page_not_empty">Only an empty page can be removed, and one page must stay.</string>
+    <string name="message_widget_not_added">Couldn\'t add that widget. The app didn\'t allow it. Try another widget.</string>
+    <string name="message_layout_locked">The layout is locked. Unlock it in Options to move items.</string>
+</resources>

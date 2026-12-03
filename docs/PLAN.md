@@ -188,6 +188,7 @@ can be renamed/redrawn and saved layouts keep working
 | --- | --- | --- |
 | `SET_WALLPAPER` | Static lock-screen fallback | Normal permission |
 | `BIND_APPWIDGET` (via user consent flow) | Host widgets | `ACTION_APPWIDGET_BIND` dialog when needed |
+| `REQUEST_DELETE_PACKAGES` | "Uninstall" in the item menu opens the system uninstall dialog | Normal permission (Phase 2) |
 | `EXPAND_STATUS_BAR` | Optional "open notifications" tab action | Normal permission |
 | Notification listener (opt-in) | Badges as item "stack counts", Music panel media controls | Off by default, prominent explanation |
 | **Not requested** | `INTERNET`, `QUERY_ALL_PACKAGES`, `ACCESSIBILITY_SERVICE`, location, contacts | Contacts panel uses the system picker / `ContactsContract` shortcuts only if we add it, behind a runtime prompt |
@@ -293,12 +294,18 @@ Phase 1 vision review: [docs/reviews/phase-1.md](reviews/phase-1.md).
 
 ### Phase 2 — Launcher MVP (L)
 
-- [ ] Become Home (`RoleManager` prompt), handle Home press, back, predictive back, edge-to-edge
-- [ ] App repository with work profile + `LauncherApps.Callback`
-- [ ] Inventory: 4x7 grid, persistence, tap to launch, drag to move/swap, multiple pages
-- [ ] Long-press context menu (Open / Move / Change icon / Examine (app info) / Remove / Uninstall)
-- [ ] Tab bars with default panels: Inventory, Spellbook (A–Z app drawer + search), Settings
-- [ ] Design system v1 components + screenshot tests for each
+Architecture choices: [ADR 0009](adr/0009-launcher-mvp-architecture.md).
+
+- [x] Become Home (`RoleManager` prompt), handle Home press, back, predictive back, edge-to-edge
+- [x] App repository with work profile + `LauncherApps.Callback`
+- [x] Inventory: 4x7 grid, persistence, tap to launch, drag to move/swap, multiple pages
+- [x] Long-press context menu (Open / Move / Examine (app info) / Remove / Uninstall);
+      "Change icon" moves to Phase 3 with the icon picker
+- [x] Tab bars with default panels: Inventory, Spellbook (A–Z app drawer + search), Options
+- [x] Widgets placed on the grid (pulled forward from Phase 3; resize handles stay in Phase 3)
+- [x] Design tokens generated from `design/tokens` (`generateDesignTokens`), frame style setting
+- [x] Design system v1 components + screenshot tests (catalogue per frame style, inventory)
+- [ ] Daily-driver week on Mason's phone (exit gate)
 
 **Exit:** usable as daily driver for 1 week by Mason with no crash.
 
@@ -307,7 +314,7 @@ Phase 1 vision review: [docs/reviews/phase-1.md](reviews/phase-1.md).
 - [ ] Icon catalog + icon picker + suggestions; per-app overrides
 - [ ] "Retro-ize" filter for apps without a hand-made icon (optional setting)
 - [ ] Tab customization (assign panel / app / action to any of 14 tabs, reorder)
-- [ ] Widgets (AppWidgetHost, spans, resize within grid, configure flow) and pinned shortcuts
+- [ ] Widget resize handles within the grid, and pinned shortcuts (hosting, spans and configure flow landed in Phase 2)
 - [ ] Pouches (folders), hidden apps, badges as stack counts (opt-in)
 - [ ] Remaining panels: Stats, Music, Companions, Quests
 - [ ] Backup / restore layout to a JSON file via the system file picker

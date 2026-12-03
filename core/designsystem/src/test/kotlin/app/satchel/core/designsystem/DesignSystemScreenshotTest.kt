@@ -11,8 +11,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Screenshot test skeleton. Goldens live in `src/test/screenshots/`.
- * Record: `./gradlew recordRoborazziDebug`, verify: `./gradlew verifyRoborazziDebug`.
+ * Component catalogue screenshots, one per frame style. Goldens live in `src/test/screenshots/`.
+ * Record: add the `record-screenshots` label to the PR (CI records on Linux), verify: `verifyRoborazziDebug`.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -25,5 +25,17 @@ class DesignSystemScreenshotTest {
     fun designSystemSample() {
         composeRule.setContent { DesignSystemSample() }
         composeRule.onRoot().captureRoboImage("src/test/screenshots/DesignSystemSample.png")
+    }
+
+    @Test
+    fun sandstone() {
+        composeRule.setContent { DesignSystemSample(colors = SatchelThemes.Sandstone) }
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/DesignSystemSample_sandstone.png")
+    }
+
+    @Test
+    fun slate() {
+        composeRule.setContent { DesignSystemSample(colors = SatchelThemes.Slate) }
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/DesignSystemSample_slate.png")
     }
 }

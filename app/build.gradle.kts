@@ -11,8 +11,12 @@ android {
         // Placeholder. The package name is permanent once published, so it gets picked
         // with the store name in Phase 0 (docs/PLAN.md §6) before the first Play upload.
         applicationId = "app.satchel.launcher"
-        versionCode = 1
-        versionName = "0.0.1"
+        versionCode = 2
+        versionName = "0.2.0"
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     buildTypes {
@@ -27,7 +31,16 @@ android {
 dependencies {
     implementation(projects.core.designsystem)
     implementation(projects.core.model)
+    implementation(projects.core.data)
+    implementation(projects.feature.inventory)
+    implementation(projects.feature.tabs)
+    implementation(projects.feature.panels)
+    implementation(projects.feature.settings)
+    implementation(projects.feature.onboarding)
     implementation(projects.wallpaper)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.hilt.navigation.compose)
 }

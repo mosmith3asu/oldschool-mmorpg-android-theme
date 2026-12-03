@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_apps">Search apps</string>
+    <string name="no_matches">No apps match \"%1$s\".</string>
+    <string name="work_badge">Work</string>
+    <string name="app_paused">%1$s (paused)</string>
+    <string name="app_work">%1$s (work)</string>
+    <string name="menu_open">Open</string>
+    <string name="menu_add_to_inventory">Add to inventory</string>
+    <string name="menu_examine">Examine</string>
+    <string name="menu_uninstall">Uninstall</string>
+    <string name="menu_cancel">Cancel</string>
+    <string name="action_open_menu">Open menu</string>
+    <string name="added_to_inventory">Added %1$s to page %2$d, slot %3$d.</string>
+    <string name="inventory_full">Your inventory is full. Add a page in Options.</string>
+    <string name="cannot_open">Couldn\'t open that app. It may be paused or removed.</string>
+    <string name="coming_soon_title">%1$s</string>
+    <string name="coming_soon_body">This panel arrives in a later update. You can still swap this tab for something else once tab customization lands.</string>
+</resources>

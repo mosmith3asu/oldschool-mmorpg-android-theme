@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_inventory">Inventory</string>
+    <string name="panel_spellbook">Spellbook</string>
+    <string name="panel_stats">Stats</string>
+    <string name="panel_companions">Companions</string>
+    <string name="panel_music">Music</string>
+    <string name="panel_quests">Quests</string>
+    <string name="panel_options">Options</string>
+    <string name="action_notifications">Notifications</string>
+    <string name="action_search">Search apps</string>
+    <string name="tab_app_missing">App not installed</string>
+    <string name="tab_empty">Empty tab</string>
+</resources>

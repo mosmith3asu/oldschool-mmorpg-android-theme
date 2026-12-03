@@ -21,6 +21,7 @@ dependencies {
     compileOnly(libs.compose.gradlePlugin)
     compileOnly(libs.ksp.gradlePlugin)
     compileOnly(libs.roborazzi.gradlePlugin)
+    compileOnly(libs.room.gradlePlugin)
 }
 
 gradlePlugin {
@@ -44,6 +45,18 @@ gradlePlugin {
         register("androidHilt") {
             id = "satchel.android.hilt"
             implementationClass = "AndroidHiltConventionPlugin"
+        }
+        register("androidRoom") {
+            id = "satchel.android.room"
+            implementationClass = "AndroidRoomConventionPlugin"
+        }
+        register("designTokens") {
+            id = "satchel.design.tokens"
+            implementationClass = "DesignTokensConventionPlugin"
+        }
+        register("iconAssets") {
+            id = "satchel.icon.assets"
+            implementationClass = "IconAssetsConventionPlugin"
         }
         register("jvmLibrary") {
             id = "satchel.jvm.library"

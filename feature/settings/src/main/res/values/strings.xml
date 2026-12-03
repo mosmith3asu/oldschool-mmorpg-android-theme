@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="options_title">Options</string>
+    <string name="section_setup">Setup</string>
+    <string name="set_home">Make this your Home screen</string>
+    <string name="home_is_set">This is your Home screen.</string>
+    <string name="set_wallpaper">Set login gate wallpaper</string>
+    <string name="section_layout">Layout</string>
+    <string name="pages">Pages: %1$d</string>
+    <string name="page_add">Add page</string>
+    <string name="page_remove">Remove last page</string>
+    <string name="page_remove_hint">Only an empty last page can be removed.</string>
+    <string name="labels">Item labels</string>
+    <string name="lock_layout">Lock layout</string>
+    <string name="on">On</string>
+    <string name="off">Off</string>
+    <string name="section_look">Look</string>
+    <string name="frame_style">Frame style</string>
+    <string name="frame_granite">Granite</string>
+    <string name="frame_sandstone">Sandstone</string>
+    <string name="frame_slate">Dark slate</string>
+    <string name="section_tabs">Tabs</string>
+    <string name="reset_tabs">Reset tabs to default</string>
+    <string name="section_about">About</string>
+    <string name="privacy">No data leaves your phone. This app has no internet access.</string>
+    <string name="version">Version %1$s</string>
+</resources>

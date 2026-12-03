@@ -1,6 +1,6 @@
 name: Record screenshots
 
-# Re-records Roborazzi golden images on Linux CI (the same renderer CI verifies with)
+# Re-records Roborazzi golden images (and exports Room schemas) on Linux CI (the same renderer CI verifies with)
 # and commits them to the PR branch. Trigger it by adding the `record-screenshots`
 # label to a same-repo PR. The label is removed afterwards so it can be re-added.
 # Note: pushes made with GITHUB_TOKEN don't start CI; push again to re-run checks.
@@ -33,11 +33,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- '**/src/test/screenshots/*.png'
+          git add -- '**/src/test/screenshots/*.png' '**/schemas/**/*.json'
           if git diff --cached --quiet; then
-            echo "Screenshots unchanged."
+            echo "Screenshots and Room schemas unchanged."
           else
-            git commit -m "Record screenshot goldens"
+            git commit -m "Record screenshot goldens and Room schemas"
             git push
           fi
       - name: Remove label
