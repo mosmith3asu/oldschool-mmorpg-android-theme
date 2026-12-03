@@ -6,12 +6,24 @@ apps and widgets, customizable **tab bars** above and below it, pixel-art **item
 you can swap onto any app, and a **torch-lit login gate** with animated flames on the
 lock screen.
 
-Planned release: Google Play, paid, **$0.99**.
+## Approaches and tools
 
-It is also a portfolio project that shows modern Android front-end engineering
-(Kotlin, Jetpack Compose, multi-module architecture, screenshot testing, CI) and UX
-practice (research, interactive wireframes, design tokens, accessibility, usability
-testing).
+- **Language and UI:** Kotlin and Jetpack Compose, with our own stone-and-pixel design system
+  ([ADR 0008](docs/adr/0008-design-tokens-and-icon-sources.md)).
+- **Architecture:** multi-module Gradle build with convention plugins in `build-logic/`,
+  unidirectional data flow, Hilt, Room and DataStore
+  ([ADR 0004](docs/adr/0004-compose-multimodule-udf.md)). Fully offline, no `INTERNET`
+  permission and no analytics ([ADR 0006](docs/adr/0006-offline-no-internet-permission.md)).
+- **Design:** design tokens as the single source of truth (generated into Kotlin), original
+  pixel-art icons as one PNG each plus `catalog.json`, and a clickable HTML wireframe with a
+  built-in usability test mode.
+- **UX research:** proto-personas, heuristic evaluation, interview and usability test
+  scripts, accessibility audit (TalkBack, Switch Access, contrast, touch targets).
+- **Quality gates:** Spotless, detekt, Android Lint, unit and Robolectric tests, Roborazzi
+  screenshot tests against committed goldens, Macrobenchmarks and a Baseline Profile.
+- **Process:** phased plan with a sign-off review at the end of each phase, Architecture
+  Decision Records for every significant choice, small pull requests that must pass CI
+  (GitHub Actions) before merging into `main`.
 
 > **Originality rule.** The screens deliberately follow the layout, colours and wording
 > of the classic MMO screens that inspired them, but every pixel, sound and font is
@@ -26,7 +38,7 @@ testing).
 | [docs/PLAN.md](docs/PLAN.md) | What we're building, architecture, tooling, phases and milestones |
 | [docs/DESIGN.md](docs/DESIGN.md) | Vision pillars, screens, interactions, settings, accessibility, art and icon pipeline, UX practices |
 | [docs/VALIDATION.md](docs/VALIDATION.md) | How we check we're on vision: brand checklist, automated gates, usability tests, release QA |
-| [docs/RELEASE.md](docs/RELEASE.md) | Google Play release steps for a $0.99 paid app |
+| [docs/RELEASE.md](docs/RELEASE.md) | Release checklist: signing, closed testing and launch steps |
 | [docs/adr/](docs/adr/) | Architecture Decision Records: the "why" behind key choices |
 | [design/](design/README.md) | Design tokens, icon pipeline and the clickable wireframe |
 | [docs/research/](docs/research/research-plan.md) | Research plan, interview and usability test scripts, personas, heuristic review |
@@ -89,17 +101,45 @@ Tap **Prototype** (or use the panel on a desktop) for the moderator controls: ta
 from [VALIDATION.md §4](docs/VALIDATION.md) with start states, timing, automatic success
 detection, the Single Ease Question and CSV export.
 
-## Status
+## Development process and status
 
-Phase 0 (foundations) is done: the project builds, CI is green, and the debug APK contains
-a lock-screen wallpaper spike. Phase 1 (UX discovery and design) is signed off: design
-tokens, 45 original pixel icons and the clickable wireframe above, restyled as a near-copy
-of the reference screens ([ADR 0010](docs/adr/0010-closer-to-reference-look.md)). Phase 2 (launcher MVP) makes the app a Home screen: the 4x7
-inventory with pages, drag and drop and widgets, two tab bars, the Spellbook app drawer
-and Options ([ADR 0009](docs/adr/0009-launcher-mvp-architecture.md)). Phase 4 adds the animated
-login-gate lock screen with Play Now calibration and a still-image fallback
-([ADR 0011](docs/adr/0011-login-gate-wallpaper-implementation.md)). See
-[docs/PLAN.md](docs/PLAN.md), section "Phases".
+Each phase in [docs/PLAN.md](docs/PLAN.md) ("Phases") runs the same loop: plan the work,
+record decisions as ADRs, build it in small pull requests that must pass every CI gate,
+then hold a vision review ([VALIDATION.md §5](docs/VALIDATION.md)) before the next phase
+starts. The highlighted block is where the project is now.
+
+```mermaid
+flowchart TD
+    P0["Phase 0<br/>Foundations and spikes"] --> P1["Phase 1<br/>UX discovery and design"]
+    P1 --> P2["Phase 2<br/>Launcher MVP"]
+    P2 --> P3["Phase 3<br/>Customization"]
+    P3 --> P4["Phase 4<br/>Lock screen and wallpaper"]
+    P4 --> P5["Phase 5<br/>Polish, accessibility, performance<br/>(real-device checks pending)"]
+    P5 --> P6["Phase 6<br/>Release: closed testing and launch"]
+
+    subgraph loop["Inside every phase"]
+        direction LR
+        A["Plan and<br/>write ADRs"] --> B["Build in small PRs"]
+        B --> C{"CI gates pass?<br/>lint, tests,<br/>screenshots"}
+        C -- no --> B
+        C -- yes --> D["Merge into main"]
+        D --> E{"Vision review<br/>signed off?"}
+        E -- no --> A
+    end
+
+    classDef done fill:#3b3b3b,stroke:#7a7a7a,color:#e0e0e0
+    classDef current fill:#ffd23f,stroke:#8a1f11,stroke-width:4px,color:#000000
+    classDef todo fill:#ffffff,stroke:#7a7a7a,stroke-dasharray:4 3,color:#333333
+    class P0,P1,P2,P3,P4 done
+    class P5 current
+    class P6 todo
+```
+
+Phases 0 to 5 are merged. Phase 5 still has its real-device checks to run (TalkBack and
+Switch Access passes, warm start and jank on a mid-range phone, usability round 2), and
+a few items from earlier phases stay open (participant interviews, the lock-screen device
+spike, unlock transition and battery check). Phase 6 has not started. The PLAN.md
+checklists are the detailed record.
 
 ## Build
 
