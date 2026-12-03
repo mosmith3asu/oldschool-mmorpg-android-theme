@@ -135,6 +135,7 @@ private fun runHostAction(action: ActionId, host: HostActions, viewModel: HomeVi
         ActionId.WALLPAPER -> host.onPickWallpaper()
         ActionId.TOGGLE_LABELS -> viewModel.toggleLabels()
         ActionId.TOGGLE_LOCK_LAYOUT -> viewModel.toggleLockLayout()
+        ActionId.GATE_SETUP -> host.onGateSetup()
         ActionId.SEARCH, ActionId.SETTINGS -> Unit // Handled by the shell (they switch panels).
     }
 }

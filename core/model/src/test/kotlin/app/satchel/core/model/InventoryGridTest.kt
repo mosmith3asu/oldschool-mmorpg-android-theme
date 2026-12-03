@@ -98,11 +98,14 @@ class InventoryGridTest {
     }
 
     @Test
-    fun defaultTabsResolveMissingAppsToEmpty() {
+    fun defaultTabsFollowTheReferenceLayout() {
         val tabs = DefaultTabs.resolve { null }
         assertThat(tabs).hasSize(TabSlot.TABS_PER_BAR * 2)
         assertThat(tabs.first { it.bar == Bar.TOP && it.index == 3 }.target)
             .isEqualTo(TabTarget.Panel(PanelId.INVENTORY))
-        assertThat(tabs.first { it.bar == Bar.BOTTOM && it.index == 1 }.target).isEqualTo(TabTarget.Empty)
+        // Every default tab is a panel or action (reference layout), so none needs a default app.
+        assertThat(tabs.map { it.target }).doesNotContain(TabTarget.Empty)
+        assertThat(tabs.first { it.bar == Bar.BOTTOM && it.index == 3 }.target)
+            .isEqualTo(TabTarget.Action(ActionId.GATE_SETUP))
     }
 }

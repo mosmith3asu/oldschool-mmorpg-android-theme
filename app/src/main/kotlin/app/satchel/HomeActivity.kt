@@ -56,7 +56,8 @@ class HomeActivity : ComponentActivity() {
                 host = HostActions(
                     onExpandNotifications = { expandStatusBar(quickSettings = false) },
                     onExpandQuickSettings = { expandStatusBar(quickSettings = true) },
-                    onPickWallpaper = ::pickWallpaper
+                    onPickWallpaper = ::pickWallpaper,
+                    onGateSetup = ::openWallpaperPicker
                 )
             )
         }

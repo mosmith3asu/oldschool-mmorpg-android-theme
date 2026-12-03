@@ -100,6 +100,7 @@ object TabIcons {
             ActionId.WALLPAPER -> "tab_wallpaper"
             ActionId.TOGGLE_LABELS -> "tab_labels"
             ActionId.TOGGLE_LOCK_LAYOUT -> "tab_lock_layout"
+            ActionId.GATE_SETUP -> "tab_align_plaque"
         }
     )
 }

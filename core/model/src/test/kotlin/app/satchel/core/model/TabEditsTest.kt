@@ -27,8 +27,8 @@ class TabEditsTest {
     @Test
     fun moveSwapsWithNeighbour() {
         val result = TabEdits.move(tabs, Bar.TOP, 0, 1)!!
-        assertThat(result[0].target).isEqualTo(TabTarget.Panel(PanelId.QUESTS))
-        assertThat(result[1].target).isEqualTo(TabTarget.Panel(PanelId.STATS))
+        assertThat(result[0].target).isEqualTo(TabTarget.Panel(PanelId.STATS))
+        assertThat(result[1].target).isEqualTo(TabTarget.Action(ActionId.QUICK_SETTINGS))
     }
 
     @Test

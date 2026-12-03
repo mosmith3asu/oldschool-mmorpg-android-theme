@@ -7,7 +7,9 @@ import app.satchel.feature.tabs.TabRef
 class HostActions(
     val onExpandNotifications: () -> Unit,
     val onExpandQuickSettings: () -> Unit,
-    val onPickWallpaper: () -> Unit
+    val onPickWallpaper: () -> Unit,
+    /** Lock-screen setup: align the Play Now plaque and apply the gate. */
+    val onGateSetup: () -> Unit
 )
 
 /** A screen shown in the stone frame on top of the current panel. Features stay independent; :app wires them. */
