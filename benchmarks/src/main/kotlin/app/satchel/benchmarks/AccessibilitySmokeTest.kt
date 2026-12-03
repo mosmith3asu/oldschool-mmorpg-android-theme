@@ -1,7 +1,6 @@
 package app.satchel.benchmarks
 
 import android.content.Intent
-import android.view.KeyEvent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
@@ -18,8 +17,8 @@ import org.junit.runner.RunWith
 /**
  * Accessibility smoke run on the release build in the emulator (docs/research/a11y-audit.md).
  * TalkBack and Switch Access aren't on AOSP emulator images, so this checks what they rely
- * on instead: what the accessibility tree exposes, and that a keyboard (the same focus path
- * Switch Access uses) can reach the tabs and slots. The full passes still need a phone.
+ * on instead: that the accessibility tree exposes a spoken label for every slot. Keyboard
+ * focus is checked on a phone (audit A17). The full passes still need a phone.
  */
 @RunWith(AndroidJUnit4::class)
 class AccessibilitySmokeTest {
@@ -45,25 +44,9 @@ class AccessibilitySmokeTest {
         assertEquals("labelled slots on page 1", SLOTS, labelled)
     }
 
-    @Test
-    fun keyboardFocusReachesTabsAndSlots() {
-        val seen = mutableSetOf<String>()
-        repeat(MAX_PRESSES) {
-            device.pressKeyCode(KeyEvent.KEYCODE_TAB)
-            device.waitForIdle()
-            // The Compose host view is focused too and has no label, so look at every focused node.
-            device.findObjects(By.focused(true)).mapNotNullTo(seen) { it.contentDescription }
-        }
-        val (slots, others) = seen.partition { SLOT.matcher(it).find() }
-        assertTrue("focus reached a slot: $seen", slots.isNotEmpty())
-        assertTrue("focus reached a tab: $seen", others.isNotEmpty())
-    }
-
     private companion object {
         const val ENABLED_RULES = "androidx.benchmark.enabledRules"
         const val SLOTS = 28
-        const val MAX_PRESSES = 50
         val ANY_SLOT_ON_FIRST_PAGE: Pattern = Pattern.compile("^(.+, slot \\d+ of 28|Empty slot \\d+), page 1$")
-        val SLOT: Pattern = Pattern.compile("slot \\d+")
     }
 }

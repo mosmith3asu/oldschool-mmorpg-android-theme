@@ -31,6 +31,7 @@ confusing · **Low** polish.
 | A14 | Lock screen text | The gate's pixel font covers Latin letters only; a custom title in another script draws fallback glyphs. | Medium | Fixed: a line with any character the pixel font lacks is drawn in the system font (bold, same centre, cap height and shadows, fitted to the panel). Test: `GateTextTest`. |
 | A15 | Narrow screens | §6 asks for 6 tabs + overflow below 336 dp. Seven 48 dp targets fit from 336 dp up, which covers current phones. | Low | Open, low priority. |
 | A16 | Automated checks | VALIDATION.md §6.1 lists ATF checks inside Compose tests. The first tests asserted semantics directly instead. | Low | Fixed: the Accessibility Test Framework (`enableAccessibilityChecks()`) runs on Robolectric over the design-system sample, the inventory and Options in every CI run. |
+| A17 | Keyboard | On the CI emulator, 50 injected Tab key presses never put focus on a tab or slot (no node reported as focused), although Robolectric tests show the slots and tabs are focusable. It may be how the emulator injects keys, or initial keyboard focus may really be missing. | Medium | Open: check with a real keyboard in the manual keyboard pass below; if focus doesn't enter, request initial focus on the first tab when a key event arrives. |
 
 ## Automated coverage added
 
@@ -56,8 +57,10 @@ TalkBack and Switch Access ship in Android Accessibility Suite from the Play Sto
 the AOSP emulator images used in CI don't have. What can run there does, in
 `performance.yml` on the release build (`AccessibilitySmokeTest`):
 
-- every slot on page 1 exposes a spoken label to the accessibility tree (28 of 28);
-- keyboard focus (the path Switch Access also drives) reaches the tabs and the slots.
+- every slot on page 1 exposes a spoken label to the accessibility tree (28 of 28).
+
+A keyboard-focus check was tried there too and failed (A17), so keyboard focus moves to
+the manual pass.
 
 The passes below still need a phone, because they check what is actually spoken and how
 scanning feels.
