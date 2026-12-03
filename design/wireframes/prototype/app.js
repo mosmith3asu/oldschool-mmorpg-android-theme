@@ -124,7 +124,7 @@
       settings: {
         labels: "off", lockLayout: false, swipeUp: "spellbook", leftHanded: false,
         iconStyle: "item", autoApply: true, sounds: false, haptics: true, readable: false, frame: "granite",
-        flames: "on", unlockAnim: true, gateTitle: "Welcome, adventurer", badges: false,
+        flames: "on", unlockAnim: true, gateTitle: "Welcome to Satchel", badges: false,
       },
       device: { preset: "udfps_low" },
       plaque: { x: 0.5, y: 0.875 },
@@ -533,7 +533,7 @@
     const pl = mode === "calibrate" && UI.calib ? UI.calib : S.plaque;
     const plaque = `<div class="plaque ${mode === "calibrate" ? "draggable" : ""}" id="plaque" style="left:calc(${pl.x * 100}% - ${PANEL.ax} * var(--gate-k));top:calc(${pl.y * 100}% - ${PANEL.ay} * var(--gate-k))"
         ${mode === "calibrate" ? 'tabindex="0" role="slider" aria-label="Play Now plaque position. Arrow keys move it 1 dp, Shift plus arrow 8 dp." aria-valuetext="' + calibText() + '"' : mode === "lock" ? 'role="img" aria-label="Play Now"' : ""}
-        ${mode === "onboarding" ? 'data-act="onb-next" role="button" tabindex="0" aria-label="Play Now. Press to begin."' : ""}><span class="plaque-greet">${esc(S.settings.gateTitle || "Welcome, adventurer")}</span><span class="plaque-text">Play Now</span></div>`;
+        ${mode === "onboarding" ? 'data-act="onb-next" role="button" tabindex="0" aria-label="Play Now. Press to begin."' : ""}><span class="plaque-greet">${esc(S.settings.gateTitle || "Welcome to Satchel")}</span><span class="plaque-text">Play Now</span></div>`;
     const fp = sensor ? `<button type="button" class="fingerprint ${mode === "calibrate" ? "marker" : ""}" style="left:${sensor.x * 100}%;top:${sensor.y * 100}%" ${mode === "lock" ? 'data-act="unlock" aria-label="Fingerprint sensor. Press to unlock."' : 'tabindex="-1" aria-hidden="true"'}>
         <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" d="M6.5 5.5A8 8 0 0 1 20 11M4.2 9.5A8 8 0 0 0 4 11.5V14M8 20.5c-.6-1.5-1-3.2-1-5V11a5 5 0 0 1 10 0v1M12 11v4.5c0 2 .6 4 1.6 5.6M9.5 11a2.5 2.5 0 0 1 5 0v4c0 1.2.3 2.4.8 3.4M17 15.5c0 1 .1 2 .4 3"/></svg></button>` : "";
     const sys = mode === "lock" ? `<div class="sysclock" aria-hidden="true"><div class="t">${t}</div><div class="d">${esc(d)}</div></div>
@@ -636,7 +636,7 @@
     const y = Math.max(28, Math.min(m.y - r.top - 10, r.height - estH - 24));
     const tgt = (it) => (m.target && !it.plain ? ` <span class="tgt">${esc(m.target)}</span>` : "");
     return `<div class="scrim clear" data-act="closemenu"></div><div class="menu" role="menu" aria-label="${esc(m.title)} menu" style="left:${x}px;top:${y}px">
-      <div class="menu-title">${m.target ? "Choose option" : esc(m.title)}</div>
+      <div class="menu-title">${m.target ? "Choose Option" : esc(m.title)}</div>
       ${m.items.map((it, i) => `<button type="button" role="menuitem" class="${i === 0 ? "first" : ""} ${it.danger ? "danger" : ""}" data-mi="${i}" ${it.disabled ? "disabled" : ""}>${esc(it.label)}${tgt(it)}${it.sub ? " ▸" : ""}</button>`).join("")}
     </div>`;
   }

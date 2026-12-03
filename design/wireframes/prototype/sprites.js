@@ -99,30 +99,36 @@
     return cv.toDataURL();
   }
 
-  /* 36x36 tab plate: dressed stone with clipped corners and a lit bevel.
-     Selected = pressed in (inverted bevel) with a dark red fill. */
+  /* 36x36 tab plate: a rounded block of dressed stone, mottled darker, with a
+     soft top-left light. Selected = pressed in (ink inset) with a dark red fill
+     and a brighter red rim. */
   function plate(c, selected) {
     const [cv, g] = canvas(36, 36);
     const r = rng(selected ? 11 : 3);
-    const fill = selected ? c.sel : c.plate;
-    px(g, 0, 0, c.ink, 36, 36);
-    px(g, 1, 1, fill, 34, 34);
-    for (let i = 0; i < 46; i++) {
-      const x = 3 + Math.floor(r() * 30), y = 3 + Math.floor(r() * 30);
-      px(g, x, y, selected ? c.selHi : r() < 0.55 ? c.edge : c.hi);
+    const R = 4;
+    const inShape = (x, y, inset) => {
+      const lo = inset, hi = 35 - inset, rr = R - inset;
+      const cx = Math.min(Math.max(x, lo + rr), hi - rr), cy = Math.min(Math.max(y, lo + rr), hi - rr);
+      return x >= lo && x <= hi && y >= lo && y <= hi && Math.hypot(x - cx, y - cy) <= rr + 0.35;
+    };
+    for (let y = 0; y < 36; y++) for (let x = 0; x < 36; x++) {
+      if (!inShape(x, y, 0)) continue;
+      let col;
+      if (!inShape(x, y, 1)) col = c.ink;
+      else if (selected) {
+        if (!inShape(x, y, 3)) col = c.selHi;
+        else if (x < 5 || y < 5) col = !inShape(x - 2, y - 2, 3) ? c.ink : c.sel;
+        else col = c.sel;
+      } else if (!inShape(x, y, 2)) col = y < 10 || x < 10 ? c.plateHi : c.plateSh;
+      else col = c.plate;
+      px(g, x, y, col);
     }
-    if (selected) {
-      px(g, 1, 1, c.ink, 34, 2); px(g, 1, 1, c.ink, 2, 34);
-      px(g, 3, 3, c.selHi, 31, 1); px(g, 3, 3, c.selHi, 1, 31);
-      px(g, 1, 34, c.plateHi, 34, 1); px(g, 34, 1, c.plateHi, 1, 34);
-    } else {
-      px(g, 1, 1, c.plateHi, 34, 2); px(g, 1, 1, c.plateHi, 2, 34);
-      px(g, 1, 33, c.plateSh, 34, 2); px(g, 33, 1, c.plateSh, 2, 34);
+    for (let i = 0; i < 90; i++) {
+      const x = 4 + Math.floor(r() * 28), y = 4 + Math.floor(r() * 28);
+      if (!inShape(x, y, 4)) continue;
+      px(g, x, y, selected ? (r() < 0.5 ? c.selHi : c.ink) : r() < 0.7 ? c.hi : c.edge);
     }
-    // clipped corners
-    [[0, 0], [34, 0], [0, 34], [34, 34]].forEach(([x, y]) => g.clearRect(x, y, 2, 2));
-    [[1, 1], [34, 1], [1, 34], [34, 34]].forEach(([x, y]) => px(g, x, y, c.ink));
-    [[2, 0], [0, 2], [33, 0], [35, 2], [0, 33], [2, 35], [35, 33], [33, 35]].forEach(([x, y]) => px(g, x, y, c.ink));
+    if (!selected) { px(g, 2, 33, c.plateSh, 1, 1); }
     return cv.toDataURL();
   }
 

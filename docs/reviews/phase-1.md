@@ -43,8 +43,9 @@ the moodboard, and a Figma copy of the prototype.
 6. **Closer to the references** (added 2026-12-03, [ADR 0010](../adr/0010-closer-to-reference-look.md)):
    stone pillars and grey tab plates with a dark red selected tab, a darker menu with
    orange item names, and a new gate (brick hall, columns, misty passage, braziers on
-   stands, slate login panel). Same composition and feel, all our own art. Confirm this
-   is close enough.
+   stands, slate login panel). Mason then chose a near-copy (ADR 0002 amendment): reference
+   wording ("Choose Option", "Welcome to …"), rounded tab plates and sampled colours,
+   still all our own art. Confirm the result.
 
 ## 4. Open risks
 

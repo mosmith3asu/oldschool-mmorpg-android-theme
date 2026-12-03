@@ -28,7 +28,7 @@
     },
     "inventory": {
       "bg": {
-        "$value": "{ramp.leather.1}"
+        "$value": "{ramp.stone.1}"
       },
       "slot": {
         "$value": "{ramp.leather.0}",
@@ -92,7 +92,7 @@
     },
     "menu": {
       "bg": {
-        "$value": "{ramp.leather.1}",
+        "$value": "{ramp.stone.1}",
         "$description": "Long-press menu body."
       },
       "header": {
@@ -103,7 +103,7 @@
         "$value": "{ramp.ink.0}"
       },
       "title": {
-        "$value": "{ramp.parchment.3}",
+        "$value": "{ramp.stone.3}",
         "$description": "Menu header text."
       }
     },

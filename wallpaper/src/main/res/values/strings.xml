@@ -3,5 +3,5 @@
     <string name="wallpaper_label">Login Gate</string>
     <string name="wallpaper_description">A torch-lit stone gate with a Play Now panel under your fingerprint sensor.</string>
     <string name="plaque_label">Play Now</string>
-    <string name="gate_default_title">Welcome, adventurer</string>
+    <string name="gate_default_title">Welcome to Satchel</string>
 </resources>
