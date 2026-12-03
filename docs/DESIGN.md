@@ -1,0 +1,378 @@
+# Design Spec
+
+Status: draft v1 · Owner: Mason · Last updated: 2026-12-03
+
+How the product looks, feels and behaves. Engineering plan: [PLAN.md](PLAN.md).
+How we check it: [VALIDATION.md](VALIDATION.md).
+
+---
+
+## 1. Vision pillars
+
+Every design and code review asks: *does this change strengthen at least one pillar
+and weaken none?*
+
+1. **"It feels like logging into an old MMO."** Chunky stone frames, warm torchlight,
+   pixel items, satisfying clicks. Nostalgic, not parody.
+2. **The inventory is the home screen.** 4 columns x 7 rows, items snap to slots,
+   moving an app feels like moving an item.
+3. **Everything is customizable, nothing is required.** Defaults look great; every
+   themed element (icons, tabs, sounds, flames) can be changed or turned off.
+4. **A real launcher first.** Fast, stable, works with widgets, work profiles and
+   accessibility services. The theme never gets in the way of using the phone.
+5. **Original and respectful.** Our own art, name and sounds. Evokes the genre;
+   copies no game.
+
+### Brand rules (quick reference)
+
+| Do | Don't |
+| --- | --- |
+| Hand-drawn pixel art on a fixed grid, limited palette | Upscaled photos, gradients inside sprites, anti-aliased pixel edges |
+| Warm stone browns/greys, gold/yellow text, ember oranges | Material-style flat cards, pure black/white UI |
+| Short, playful item-flavoured copy ("Examine") | Lore or names from any existing game |
+| Clicks, chimes, crackle, all optional | Sounds that play without the user enabling them in silent mode |
+| Motion that is quick and snappy (≤ 200 ms for UI) | Long blocking animations; motion when "remove animations" is on |
+
+---
+
+## 2. Visual language
+
+### 2.1 Palette (starting tokens, tuned in Phase 1)
+
+| Token | Hex | Use |
+| --- | --- | --- |
+| `stone.900` | `#2B2620` | Deep frame shadow |
+| `stone.700` | `#4A4237` | Frame body |
+| `stone.500` | `#6B6153` | Frame highlight |
+| `leather.600` | `#3E3529` | Inventory background |
+| `slot.hover` | `#5A4E3C` | Pressed / drag-target slot |
+| `text.gold` | `#FFD34D` | Primary label text on dark |
+| `text.parchment` | `#F2E6C9` | Body text |
+| `accent.ember` | `#FF7A1A` | Flames, selected tab glow |
+| `accent.danger` | `#C8352C` | Destructive actions (Remove/Uninstall) |
+| `badge.count` | `#FFFF00` | Stack-count badge number |
+
+All text/background pairs must meet WCAG AA contrast (VALIDATION.md §3). Tokens live in
+`design/tokens/*.json` and generate `core/designsystem/.../DesignTokens.kt`.
+
+### 2.2 Pixel grid
+
+- Base unit: **1 art pixel = N device pixels**, N an integer chosen per screen
+  (`floor(screenWidthPx / artWidth)`), so pixels never blur.
+- Item icons: **32 x 32 art pixels**, transparent background, 1-art-pixel dark outline,
+  light source top-left.
+- Tab icons: **26 x 26 art pixels** on a 33 x 36 tab plate.
+- Frames: 9-slice stone borders (corner tiles 8 x 8 art px), so they stretch to any
+  screen without distortion.
+
+### 2.3 Typography
+
+- Display / labels: OFL-licensed pixel font (candidate chosen in Phase 0) at integer sizes.
+- Body / settings: system font (Roboto / OEM) for readability.
+- **Accessibility override:** when the system font scale ≥ 1.3 or the user enables
+  "Readable text", all text switches to the system font.
+
+---
+
+## 3. Screens
+
+### 3.1 Home: the Inventory
+
+```
+┌────────────────────────────────────────┐  ← status bar (transparent, edge-to-edge)
+│ [⚔][📊][🧭][🎒][🧍][✦][📖]           │  ← TOP TAB BAR (7 tabs)
+│ ┃ ┌────┬────┬────┬────┐ ┃              │
+│ ┃ │ 🧪 │ 🧪 │ 🧪 │ 🧪 │ ┃              │
+│ ┃ ├────┼────┼────┼────┤ ┃              │
+│ ┃ │ 🗡 │ ⏳ │ 📜 │ 🗺 │ ┃              │  4 x 7 = 28 slots per page
+│ ┃ ├────┴────┴────┴────┤ ┃              │  widgets span whole cells
+│ ┃ │   WIDGET 4x2       │ ┃              │  (e.g. 4x2 clock/weather)
+│ ┃ ├────┬────┬────┬────┤ ┃              │
+│ ┃ │    │    │    │    │ ┃  ...         │
+│ ┃ └────┴────┴────┴────┘ ┃              │
+│ [👥][🙂][😠][🚪][🔧][🕺][🎵]           │  ← BOTTOM TAB BAR (7 tabs)
+└────────────────────────────────────────┘  ← gesture nav area (insets respected)
+        • ○ ○   page indicator (only if > 1 page)
+```
+
+(Emoji are placeholders for original pixel icons.)
+
+- **Grid:** fixed 4 x 7 per page (brand). Users can add pages (swipe horizontally).
+- **Slots:** empty slots show nothing (like an empty inventory). Labels off by default;
+  setting: Off / On / On long-press.
+- **Widgets:** occupy rectangular spans (1x1 up to 4x7). Resize handles snap to cells.
+  The widget area gets a recessed "slot" background so foreign widgets still look framed.
+- **Pouch (folder):** an item that opens a small 4 x N overlay grid.
+- **Badges:** opt-in notification counts shown as the item stack number in the
+  top-left corner in `badge.count` yellow.
+
+### 3.2 Tab bars and panels
+
+- Two bars, 7 tabs each = **14 configurable tabs**.
+- Each tab is one of: **Panel** (switch the content inside the stone frame), **App**
+  (launch), **Action** (system action), or **Empty**.
+- The selected panel tab glows `accent.ember`.
+
+Built-in panels (all original concepts):
+
+| Panel | What it shows | Default tab |
+| --- | --- | --- |
+| Inventory | The 4x7 home grid | Top, centre |
+| Spellbook | A–Z app drawer with search, as a grid of "spells" | Top |
+| Stats | Battery, storage, screen time, steps (if available) shown as "skill levels" | Top |
+| Companions | Starred contacts as shortcuts (opt-in, uses the system contacts provider) | Bottom left |
+| Quests | Calendar agenda / tasks widget slot | Top |
+| Music | Now-playing controls (needs notification access, opt-in) | Bottom right |
+| Options | Launcher settings | Bottom |
+
+Actions: Open notifications, Quick settings, Search, Launcher settings, Wallpaper
+picker, Lock-screen calibration, Toggle labels.
+
+### 3.3 Long-press context menu ("right-click menu")
+
+A small parchment menu at the touch point, styled like an old MMO right-click menu,
+first item in gold:
+
+`Open` · `Move` · `Change icon` · `Examine` (app info) · `Shortcuts ▸` (app shortcuts) ·
+`Remove` · `Uninstall` (red) · `Cancel`
+
+Drag starts after a long-press + move, so the menu and drag don't fight.
+
+### 3.4 Icon picker
+
+- Opened from `Change icon` or Settings → Item icons.
+- Shows **Suggested** (icons tagged for this app's category), then all icons grouped
+  (Tools, Scrolls, Potions, Food, Weapons, Treasures, Creatures).
+- Options: `Use item icon` · `Use app's own icon` · `Retro-ize app icon` (pixel filter).
+- Live preview in a slot before applying.
+
+### 3.5 Lock screen: the Login Gate (wallpaper)
+
+```
+┌──────────────────────────────┐
+│         12:41                │ ← system clock (drawn by Android, not us)
+│  ┌──┐   STONE ARCH   ┌──┐    │
+│  │🔥│                │🔥│    │ ← animated pixel flames on braziers
+│  │  │   ┌────────┐   │  │    │
+│  │  │   │PLAY NOW│   │  │    │ ← plaque, user-calibrated to sit under
+│  │  │   │ (◉)    │   │  │    │   the system fingerprint icon (◉)
+│  └──┘   └────────┘   └──┘    │
+└──────────────────────────────┘
+```
+
+- Our own title art and name at the top (no third-party logo). Leave a safe zone for
+  the system clock (top ~30%) and notifications.
+- **Calibration:** Settings → Lock screen → "Align Play Now". The user drags the plaque
+  over a phone outline; presets for common devices; "Test it" tells them to lock the
+  phone and check. Stored per device in DataStore.
+- Phones without an in-display sensor: plaque at default lower-third position.
+- Static fallback is rendered from the same scene at the device's resolution.
+
+### 3.6 Onboarding (first run)
+
+1. Welcome gate ("Press Play" to begin).
+2. Set as Home app (system role dialog) with a one-line why.
+3. Choose a starting layout: **Classic** (themed icons + suggestions applied), **Mine**
+   (keep system icons), **Empty**.
+4. Optional: set lock-screen wallpaper + calibrate plaque.
+5. Optional permissions, each with a plain-language reason: notification access
+   (badges, music), contacts (Companions).
+
+Every step is skippable and reachable later from Settings.
+
+---
+
+## 4. Interactions
+
+| Gesture | Result |
+| --- | --- |
+| Tap item | Launch app (with a short "use" click sound if enabled) |
+| Long-press item | Context menu |
+| Long-press + drag | Move; drop on item = swap; drop on empty = move; drop on tab = assign to tab; drag to bottom "Drop" zone = remove |
+| Long-press empty slot | Add: App · Widget · Shortcut · Pouch |
+| Tap tab | Switch panel / launch / action |
+| Long-press tab | Customize tab |
+| Swipe up on inventory | Spellbook (app drawer) — configurable |
+| Swipe down | Notifications — configurable |
+| Swipe left/right | Pages |
+| Home button on Home | Return to Inventory panel, page 1 |
+
+Haptics: light click on slot snap, heavier on drop/remove. All interactions have an
+accessible non-gesture alternative (§6).
+
+---
+
+## 5. Settings catalogue
+
+Grouped as users would look for them. ★ = v1, ☆ = later.
+
+**Layout**
+- ★ Pages: add / remove / default page
+- ★ Labels: Off / On / On long-press
+- ★ Lock layout (prevent accidental moves)
+- ★ Swipe-up / swipe-down / double-tap actions
+- ★ Left-handed mode (mirror tab bars and drop zone)
+- ☆ Inventory panel opacity (show wallpaper through)
+
+**Tabs**
+- ★ Assign each of 14 tabs (panel / app / action / empty)
+- ★ Reset tabs to default
+- ☆ Hide top or bottom bar
+
+**Icons**
+- ★ Icon style: Item icons where available / System icons / Retro-ize all
+- ★ Per-app icon (icon picker)
+- ★ Auto-apply suggested icons to newly installed apps (on/off)
+- ☆ Import third-party icon pack
+
+**Look and sound**
+- ★ Sound effects on/off (default off; never in silent/vibrate)
+- ★ Haptics on/off
+- ★ Readable text (system font everywhere)
+- ★ Frame style: Granite / Sandstone / Dark slate (palette swaps)
+- ☆ Seasonal frames
+
+**Lock screen**
+- ★ Apply login-gate wallpaper (live / static)
+- ★ Align "Play Now" plaque
+- ★ Flame animation: On / Low power (8 fps) / Off
+- ★ Unlock transition on/off
+- ★ Title text on the gate (custom text, e.g., "Welcome, Mason")
+
+**Apps**
+- ★ Hidden apps
+- ★ Work profile apps: show in Spellbook with badge / separate tab
+- ★ Notification badges (requires notification access)
+
+**Backup**
+- ★ Export / import layout (JSON via system file picker)
+- ★ Android Auto Backup of layout + settings (no account needed)
+
+**About**
+- ★ Licences, credits, privacy statement ("no data leaves your phone"), version
+
+---
+
+## 6. Accessibility
+
+Target: **WCAG 2.2 AA** where it applies to mobile, plus Android accessibility guidance.
+
+| Area | Requirement |
+| --- | --- |
+| Screen readers | Every slot announces "*App name*, slot *n* of 28, page *p*"; empty slots "Empty slot *n*". Themed icon never replaces the *app's* name in announcements. |
+| Non-gesture alternatives | Custom accessibility actions on items: Move to slot…, Swap with…, Remove, Change icon, Open menu. Tabs: Customize. |
+| Touch targets | ≥ 48 x 48 dp. Tabs on narrow phones (360 dp / 7 ≈ 51 dp) pass; on smaller widths bars switch to 6 visible + overflow. |
+| Contrast | Text ≥ 4.5:1, large text and icons ≥ 3:1 against their actual background. |
+| Text scaling | Supports system font scale to 200%; pixel font swaps to system font at ≥ 1.3. Labels truncate with full name in content description. |
+| Motion | Honour "Remove animations" (`ANIMATOR_DURATION_SCALE == 0`): no flames animation, no unlock transition. Low-power flames option. |
+| Colour | Never use colour alone: selected tab also gets a frame inset; badges use numbers. |
+| Switch Access / keyboard | Logical focus order (top tabs → grid row-major → bottom tabs), visible focus ring in gold. |
+| Sound | All sounds optional, never the only feedback. |
+
+---
+
+## 7. Art and icon asset pipeline
+
+### 7.1 Each icon is an independent file
+
+```
+art/                                   # sources (not shipped)
+  icons/sealed_letter.aseprite
+  icons/hourglass.aseprite
+  provenance.csv                       # who drew it, date, tool, "original" attestation
+core/icons/src/main/assets/icons/      # shipped
+  catalog.json                         # metadata for all icons
+  sealed_letter.png                    # 32x32, one file per icon
+  hourglass.png
+  ...
+```
+
+`catalog.json` entry:
+
+```json
+{
+  "id": "sealed_letter",
+  "file": "sealed_letter.png",
+  "label": "Sealed letter",
+  "group": "scrolls",
+  "suggestFor": {
+    "intentCategories": ["android.intent.category.APP_MESSAGING"],
+    "packages": ["com.google.android.apps.messaging", "com.samsung.android.messaging"]
+  },
+  "version": 1
+}
+```
+
+- **To change an icon later:** replace `sealed_letter.png` (same id) and bump
+  `version`. Every user who picked it sees the new art; no code change, no data
+  migration.
+- **To add an icon:** drop a new PNG + catalog entry. CI validates both.
+- Saved overrides store the `id` string, never a resource int.
+- Suggestions resolve the user's default app for standard intent categories
+  (`APP_CONTACTS`, `APP_MESSAGING`, `APP_CALENDAR`, `APP_EMAIL`, `APP_BROWSER`,
+  `APP_MAPS`, `APP_GALLERY`, `APP_MUSIC`, `APP_CALCULATOR`, `APP_MARKET`, …) plus
+  package hints.
+
+### 7.2 Starter icon set (original concepts)
+
+| Phone function | Item concept |
+| --- | --- |
+| Contacts | Companions banner (our "friends" icon) |
+| Phone | Brass horn |
+| Messages | Sealed letter |
+| Email | Wax-sealed scroll |
+| Camera | Scrying lens |
+| Gallery | Framed painting |
+| Maps | Treasure map |
+| Clock | Hourglass |
+| Calendar | Almanac |
+| Settings | Hammer and wrench |
+| Browser | Crystal orb |
+| Music | Lute |
+| Store | Merchant's coin pouch |
+| Calculator | Abacus |
+| Weather | Weather vane |
+| Notes | Quill and parchment |
+| Files | Iron-bound chest |
+| Wallet | Coin purse |
+| Fitness | Leather boots |
+| Games | Bone dice |
+| Potions x4 | Generic coloured potion flasks for "favourites" |
+
+### 7.3 Flames
+
+Procedural "pixel fire" (a heat-propagation cellular automaton on a ~64 x 48 grid, a
+classic technique) mapped to the ember palette, composited over hand-drawn brazier
+sprites. Cheap to run, never repeats, adjustable fps.
+
+### 7.4 Sound
+
+Original or CC0 SFX only (click, item move, tab switch, gate open, fire crackle),
+each listed with source and licence in `art/provenance.csv`.
+
+---
+
+## 8. UX practices this project demonstrates
+
+| Practice | Artifact in this repo |
+| --- | --- |
+| Vision and principles | §1 of this doc |
+| Proto-personas, jobs-to-be-done | `docs/research/personas.md` (Phase 1) |
+| User interviews + synthesis | `docs/research/interviews.md` (affinity map summary) |
+| Journey map (install → set up → daily use) | `docs/research/journey.md` |
+| Low-fi → hi-fi wireframes | Figma link + exported PNGs in `design/wireframes/` |
+| Interactive prototype | Figma prototype + `prototype/` HTML |
+| Usability testing (task-based, think-aloud) | `docs/research/usability-round-{1,2}.md` |
+| Heuristic evaluation (Nielsen's 10) | `docs/research/heuristics.md` |
+| Design system + tokens | `design/tokens/`, `core:designsystem`, component catalogue previews |
+| Accessibility audit | `docs/research/a11y-audit.md` |
+| Content design / UX copy guide | §9 |
+| Design QA via screenshot tests | Roborazzi goldens per component and screen |
+
+## 9. Voice and copy
+
+- Short, warm, lightly playful. Item-flavoured verbs where they stay clear ("Examine"),
+  plain words where clarity matters (permissions, errors, settings).
+- Permission prompts: what, why, what happens if you say no. No guilt.
+- Errors say what happened and what to do: "Couldn't add that widget. The app didn't
+  allow it. Try another widget."
