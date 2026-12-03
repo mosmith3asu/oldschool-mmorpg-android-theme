@@ -56,6 +56,14 @@ The near-copy pass then added:
 - Tab plates with rounded corners and darker mottling; the selected tab has a dark red
   fill, a brighter red rim and the ink inset.
 
+The almost-identical pass (Mason, 2026-12-03) then added:
+
+- Tab icons redrawn with the reference subjects (same ids, so the launcher picks them up)
+  and default bars in the reference order (DESIGN.md §7.2).
+- Login panel reshaped toward the reference (104 x 60, box 72 x 31), no socket ring, our
+  own gold "Satchel" wordmark where the reference has its logo.
+- Heavier stone mottling on tab plates.
+
 All colours pass the existing contrast checks; every token change is additive, so the
 launcher only needs re-recorded screenshot goldens.
 
