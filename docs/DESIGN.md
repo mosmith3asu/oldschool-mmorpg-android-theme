@@ -205,10 +205,10 @@ prototype (`gate.js`, `GATE`) and the wallpaper:
 
 - No logo and no third-party title art. The custom gate title is the panel's yellow
   greeting. Leave the clock and notification area clear.
-- **Calibration:** Settings → Lock screen → "Align Play Now". The user drags the plaque
+- **Calibration:** Settings → Lock screen → "Align Play Now". The user drags the login panel
   over a phone outline (the panel moves; the scene stays); presets for common devices; "Test it" tells them to lock the
   phone and check. Stored per device in DataStore.
-- Phones without an in-display sensor: plaque at default lower-third position.
+- Phones without an in-display sensor: login panel at the default lower-third position.
 - Static fallback is rendered from the same scene at the device's resolution.
 
 ### 3.6 Onboarding (first run)
@@ -217,7 +217,7 @@ prototype (`gate.js`, `GATE`) and the wallpaper:
 2. Set as Home app (system role dialog) with a one-line why.
 3. Choose a starting layout: **Classic** (themed icons + suggestions applied), **Mine**
    (keep system icons), **Empty**.
-4. Optional: set lock-screen wallpaper + calibrate plaque.
+4. Optional: set lock-screen wallpaper + align the Play Now panel.
 5. Optional permissions, each with a plain-language reason: notification access
    (badges, music), contacts (Companions).
 
@@ -278,7 +278,7 @@ Grouped as users would look for them. ★ = v1, ☆ = later.
 
 **Lock screen**
 - ★ Apply login-gate wallpaper (live / static)
-- ★ Align "Play Now" plaque
+- ★ Align "Play Now" (moves the login panel)
 - ★ Flame animation: On / Low power (8 fps) / Off
 - ★ Unlock transition on/off
 - ★ Title text on the gate (custom text, e.g., "Welcome, Mason")

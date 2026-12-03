@@ -51,6 +51,9 @@ launcher only needs re-recorded screenshot goldens.
 ## Consequences
 
 - The app reads as the same genre at a glance while staying clear of ADR 0002.
+- The launcher's `TabButton` and `ItemMenu` pick up the new colours now (goldens
+  re-recorded in this PR); drawing the stone bevel, the "Choose option" header and the
+  orange item names in Compose is Phase 3 work on those components.
 - The Android wallpaper (Phase 4) must use the geometry in DESIGN.md §3.5 instead of the
   earlier arch-and-plaque layout.
 - If Mason prefers option 2, this ADR and ADR 0002 need a new decision first; it would
