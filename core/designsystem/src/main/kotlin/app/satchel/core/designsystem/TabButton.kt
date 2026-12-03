@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -41,9 +42,11 @@ fun TabButton(
     val iconArt = if (pixelArt && icon != null) icon.width else SatchelArt.TAB_ICON
     val iconSize = with(density) { (iconArt * scale).toDp() }
     val bevel = with(density) { (2 * scale).toFloat() }
+    // The plate can be under 48 dp on low-density phones; the touch target never is (DESIGN.md §6).
     Box(
         modifier = modifier
-            .size(plate)
+            .defaultMinSize(SatchelDimens.TouchMin, SatchelDimens.TouchMin)
+            .focusRing(colors.focusRing, colors.frameOutline)
             .combinedClickable(
                 role = Role.Tab,
                 onClick = onClick,
@@ -53,24 +56,30 @@ fun TabButton(
             .semantics {
                 contentDescription = label
                 this.selected = selected
-            }
-            .background(if (selected) colors.tabSelected else colors.tabPlate)
-            .drawBehind {
-                if (selected) {
-                    drawInset(bevel, colors.frameEdge, colors.frameShadow)
-                } else {
-                    drawBevel(bevel, colors.frameEdge, colors.frameShadow, colors.frameOutline)
-                }
             },
         contentAlignment = Alignment.Center
     ) {
-        if (icon != null) {
-            Image(
-                bitmap = icon,
-                contentDescription = null,
-                modifier = Modifier.size(iconSize),
-                filterQuality = if (pixelArt) FilterQuality.None else FilterQuality.Medium
-            )
+        Box(
+            modifier = Modifier
+                .size(plate)
+                .background(if (selected) colors.tabSelected else colors.tabPlate)
+                .drawBehind {
+                    if (selected) {
+                        drawInset(bevel, colors.frameEdge, colors.frameShadow)
+                    } else {
+                        drawBevel(bevel, colors.frameEdge, colors.frameShadow, colors.frameOutline)
+                    }
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            if (icon != null) {
+                Image(
+                    bitmap = icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(iconSize),
+                    filterQuality = if (pixelArt) FilterQuality.None else FilterQuality.Medium
+                )
+            }
         }
     }
 }

@@ -42,6 +42,7 @@ import app.satchel.core.designsystem.SlotIconImage
 import app.satchel.core.designsystem.StoneButton
 import app.satchel.core.designsystem.StoneFrame
 import app.satchel.core.designsystem.TitleText
+import app.satchel.core.designsystem.focusRing
 import app.satchel.core.model.ComponentKey
 import app.satchel.core.model.IconChoice
 import app.satchel.core.model.LauncherApp
@@ -144,6 +145,7 @@ private fun AppRow(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = SatchelDimens.TouchMin)
+            .focusRing(SatchelTheme.colors.focusRing, SatchelTheme.colors.frameOutline)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(vertical = SatchelDimens.Space1),
         verticalAlignment = Alignment.CenterVertically,
@@ -174,12 +176,11 @@ internal fun WidgetChooser(
                         Modifier
                             .fillMaxWidth()
                             .heightIn(min = SatchelDimens.TouchMin)
+                            .focusRing(SatchelTheme.colors.focusRing, SatchelTheme.colors.frameOutline)
                             .clickable(role = Role.Button) { onChoose(choice) }
                             .padding(vertical = SatchelDimens.Space2)
                     ) {
-                        BodyText(
-                            "${choice.label}  ·  ${stringResource(R.string.widget_size, choice.spanX, choice.spanY)}"
-                        )
+                        BodyText(stringResource(R.string.widget_choice, choice.label, choice.spanX, choice.spanY))
                         LabelText(choice.appLabel, color = SatchelTheme.colors.textMuted)
                     }
                 }

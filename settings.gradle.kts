@@ -44,4 +44,5 @@ include(":feature:settings")
 include(":feature:onboarding")
 include(":feature:gate")
 
-// :baselineprofile and :benchmark arrive in Phase 5 (docs/PLAN.md §6).
+// Baseline Profile generator + Macrobenchmarks (Phase 5, ADR 0013).
+include(":benchmarks")

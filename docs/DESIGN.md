@@ -287,8 +287,8 @@ Grouped as users would look for them. ★ = v1, ☆ = later.
 - ☆ Import third-party icon pack
 
 **Look and sound**
-- ★ Sound effects on/off (default off; never in silent/vibrate)
-- ★ Haptics on/off
+- ★ Sound effects on/off (default off; never in silent/vibrate) — done (Phase 5)
+- ★ Haptics on/off — done
 - ★ Readable text (system font everywhere)
 - ★ Frame style: Granite / Sandstone / Dark slate (palette swaps)
 - ☆ Seasonal frames
@@ -327,8 +327,10 @@ Target: **WCAG 2.2 AA** where it applies to mobile, plus Android accessibility g
 | Text scaling | Supports system font scale to 200%; pixel font swaps to system font at ≥ 1.3. Labels truncate with full name in content description. |
 | Motion | Honour "Remove animations" (`ANIMATOR_DURATION_SCALE == 0`): no flames animation, no unlock transition. Low-power flames option. |
 | Colour | Never use colour alone: selected tab also gets a frame inset; badges use numbers. |
-| Switch Access / keyboard | Logical focus order (top tabs → grid row-major → bottom tabs), visible focus ring in gold. |
+| Switch Access / keyboard | Logical focus order (top tabs → grid row-major → bottom tabs), visible focus ring in gold with a dark inner line (`Modifier.focusRing`) so it shows on light tab plates too. Slots: Enter opens, Menu or Shift+F10 opens the item menu. |
 | Sound | All sounds optional, never the only feedback. |
+
+Audit and manual test protocol: [research/a11y-audit.md](research/a11y-audit.md).
 
 ---
 
@@ -432,8 +434,11 @@ sprites. Cheap to run, never repeats, adjustable fps.
 
 ### 7.4 Sound
 
-Original or CC0 SFX only (click, item move, tab switch, gate open, fire crackle),
-each listed with source and licence in `art/provenance.csv`.
+Original or CC0 SFX only, each listed with source and licence in `art/provenance.csv`.
+v1 ships four sounds synthesized by `design/tools/sfx.py` (ADR 0014): `use` (app opened),
+`tab` (panel switched), `move` (item dropped in a slot) and `remove`. The lock screen
+stays silent, so "gate open" and "fire crackle" are dropped for v1. Haptics: long-press
+on menu open, a tick on slot snap, confirm on drop, reject on remove.
 
 ---
 
@@ -461,3 +466,16 @@ each listed with source and licence in `art/provenance.csv`.
 - Permission prompts: what, why, what happens if you say no. No guilt.
 - Errors say what happened and what to do: "Couldn't add that widget. The app didn't
   allow it. Try another widget."
+
+### 9.1 Localization
+
+- Every user-facing string lives in a module's `res/values/strings.xml`; no text is built
+  by concatenation, and placeholders carry a translator comment (`%1$s` app name, ...).
+- `:app` generates the per-app language list (`generateLocaleConfig`,
+  `res/resources.properties`), so Android 13+ shows each translation we add under
+  Settings → Apps → Language.
+- Debug builds include the pseudolocales en-XA (accented, ~30% longer) and ar-XB
+  (right-to-left). Check new screens in both: labels must truncate cleanly and the
+  layout must mirror (left-handed mode is separate from RTL).
+- Not translated: our product name in the gate wordmark. The gate's pixel font covers
+  Latin letters only (a11y-audit.md A14).

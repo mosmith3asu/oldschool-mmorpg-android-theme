@@ -128,8 +128,7 @@ decoration at a default spot.
 :feature:settings            Settings screens, backup/restore, lock-screen calibration
 :feature:onboarding          First run: set as Home, pick preset, wallpaper setup
 :feature:gate                Lock screen setup: Align Play Now, presets, apply live or still (ADR 0011)
-:baselineprofile             Baseline Profile generator
-:benchmark                   Macrobenchmark (startup, scroll, drag jank)
+:benchmarks                  Baseline Profile generator + Macrobenchmark (startup, scroll, drag jank; ADR 0013)
 ```
 
 Why modules: faster builds, enforced boundaries (features can't touch each other's
@@ -245,6 +244,8 @@ Nightly / on `main`:
 6. Instrumented tests on Gradle Managed Devices (API 29, 34, latest)
 7. Macrobenchmark on a managed device, results stored as an artifact for trend checks
 8. Baseline Profile regeneration check
+   (7 and 8: `.github/workflows/performance.yml`, weekly, on demand, or the
+   `run-benchmarks` PR label; ADR 0013)
 
 On tag `v*`: build signed AAB → upload to Play **internal** track. Promotion to closed
 / production stays manual.
@@ -340,10 +341,17 @@ Architecture choices: [ADR 0011](adr/0011-login-gate-wallpaper-implementation.md
 
 ### Phase 5 — Polish, accessibility, performance (M)
 
-- [ ] Accessibility audit + fixes (DESIGN.md §6), TalkBack and Switch Access passes
-- [ ] Baseline Profile, startup < 500 ms warm on mid-range device, 0 janky frames in drag benchmark target
-- [ ] Sound effects (original), haptics, string externalization for localization
-- [ ] Usability test round 2 on the real app
+- [x] Accessibility audit + fixes (DESIGN.md §6): [a11y-audit.md](research/a11y-audit.md).
+      Code fixes and automated checks done; the manual TalkBack and Switch Access passes
+      on a phone are still to run (table at the end of the audit)
+- [x] Baseline Profile + Macrobenchmarks (`:benchmarks`, ADR 0013); emulator runs in
+      `performance.yml`. Still to check on a real mid-range phone: warm start < 500 ms,
+      0 janky frames in the drag benchmark
+- [x] Sound effects (original, synthesized; ADR 0014), haptics, both as Options toggles
+- [x] String externalization for localization: all UI text in resources, no concatenated
+      strings, per-app language config, pseudolocales in debug (DESIGN.md §9.1)
+- [ ] Usability test round 2 on the real app: script ready in
+      [usability-round-2.md](research/usability-round-2.md); sessions to run
 
 ### Phase 6 — Release (M, includes 14 days of closed testing)
 

@@ -14,6 +14,8 @@
 | [0010](0010-closer-to-reference-look.md) | Near-copy of the reference screens, drawn with our own art | Accepted |
 | [0011](0011-login-gate-wallpaper-implementation.md) | Login gate: one pure scene renderer for the live wallpaper, the still image and calibration | Proposed |
 | [0012](0012-icon-and-tab-customization.md) | Icon and tab customization: one icon rule, picks in Room, palette-driven retro filter, pure tab edits | Proposed |
+| [0013](0013-performance-tooling.md) | Performance tooling: Baseline Profile and Macrobenchmarks on a managed emulator | Proposed |
+| [0014](0014-sound-and-haptic-feedback.md) | Sound and haptic feedback: synthesized sounds, one feedback entry point, off by default | Proposed |
 
 New ADR: copy the newest file, bump the number, keep it short (Context, Options,
 Decision, Consequences).

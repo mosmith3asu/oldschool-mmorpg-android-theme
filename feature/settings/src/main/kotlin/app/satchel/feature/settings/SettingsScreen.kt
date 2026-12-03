@@ -162,6 +162,8 @@ private fun LookSection(settings: LauncherSettings, actions: SettingsActions) {
                 actions.setFrameStyle(id)
             })
         }
+        ToggleRow(stringResource(R.string.sound_effects), settings.soundEffects, actions::setSoundEffects)
+        LabelText(stringResource(R.string.sound_effects_hint), color = SatchelTheme.colors.textMuted)
         ToggleRow(stringResource(R.string.haptics), settings.haptics, actions::setHaptics)
     }
 }

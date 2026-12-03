@@ -23,6 +23,7 @@ fun StoneButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
         modifier =
         modifier
             .defaultMinSize(minWidth = SatchelDimens.TouchMin, minHeight = SatchelDimens.TouchMin)
+            .focusRing(colors.focusRing, colors.frameOutline)
             .clickable(role = Role.Button, onClick = onClick)
             .background(if (danger) colors.accentDanger else colors.frameBody)
             .drawBehind { drawBevel(4.dp.toPx(), colors.frameEdge, colors.frameShadow, colors.frameOutline) }
@@ -32,7 +33,7 @@ fun StoneButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
         BasicText(
             text = text,
             style = TextStyle(
-                color = colors.textParchment,
+                color = if (danger) colors.textOnDanger else colors.textParchment,
                 fontSize = SatchelDimens.FontBody,
                 textAlign = TextAlign.Center
             )

@@ -22,7 +22,7 @@ style:
     # Pixel-art drawing and design tokens are full of intentional literals.
     ignorePropertyDeclaration: true
     ignoreCompanionObjectPropertyDeclaration: true
-    excludes: ['**/test/**', '**/designsystem/**', '**/wallpaper/**']
+    excludes: ['**/test/**', '**/designsystem/**', '**/wallpaper/**', '**/benchmarks/**']
   UnusedPrivateMember:
     ignoreAnnotated: ['Preview']
 
@@ -31,4 +31,4 @@ Compose:
     active: true
   CompositionLocalAllowlist:
     active: true
-    allowedCompositionLocals: LocalSatchelColors,LocalPixelScale
+    allowedCompositionLocals: LocalSatchelColors,LocalPixelScale,LocalSatchelFeedback

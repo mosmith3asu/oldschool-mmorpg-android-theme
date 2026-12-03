@@ -29,7 +29,8 @@ class SettingsDataSource @Inject constructor(private val store: DataStore<Prefer
             iconStyle = IconStyle.entries.firstOrNull { it.name == prefs[ICON_STYLE] } ?: IconStyle.ITEMS,
             autoSuggestIcons = prefs[AUTO_SUGGEST_ICONS] ?: true,
             leftHanded = prefs[LEFT_HANDED] ?: false,
-            haptics = prefs[HAPTICS] ?: true
+            haptics = prefs[HAPTICS] ?: true,
+            soundEffects = prefs[SOUND_EFFECTS] ?: false
         )
     }
 
@@ -69,6 +70,10 @@ class SettingsDataSource @Inject constructor(private val store: DataStore<Prefer
         store.edit { it[HAPTICS] = value }
     }
 
+    suspend fun setSoundEffects(value: Boolean) {
+        store.edit { it[SOUND_EFFECTS] = value }
+    }
+
     /** True once the starter inventory and default tabs have been written. */
     suspend fun isSeeded(): Boolean = store.data.first()[SEEDED] ?: false
 
@@ -94,5 +99,6 @@ class SettingsDataSource @Inject constructor(private val store: DataStore<Prefer
         val AUTO_SUGGEST_ICONS = booleanPreferencesKey("auto_suggest_icons")
         val LEFT_HANDED = booleanPreferencesKey("left_handed")
         val HAPTICS = booleanPreferencesKey("haptics")
+        val SOUND_EFFECTS = booleanPreferencesKey("sound_effects")
     }
 }

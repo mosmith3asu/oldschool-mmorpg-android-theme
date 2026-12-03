@@ -54,6 +54,8 @@ class SettingsViewModel @Inject constructor(
 
     override fun setHaptics(value: Boolean) = update { settings.setHaptics(value) }
 
+    override fun setSoundEffects(value: Boolean) = update { settings.setSoundEffects(value) }
+
     override fun resetTabs() = update { tabs.resetToDefaults() }
 
     private companion object {

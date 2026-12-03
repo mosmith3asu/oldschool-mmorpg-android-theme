@@ -51,6 +51,7 @@ class SettingsDataSourceTest {
         source.setAutoSuggestIcons(false)
         source.setLeftHanded(true)
         source.setHaptics(false)
+        source.setSoundEffects(true)
         source.setDefaultPage(2)
         assertThat(source.settings.first()).isEqualTo(
             LauncherSettings(
@@ -58,6 +59,7 @@ class SettingsDataSourceTest {
                 autoSuggestIcons = false,
                 leftHanded = true,
                 haptics = false,
+                soundEffects = true,
                 defaultPage = 2
             )
         )

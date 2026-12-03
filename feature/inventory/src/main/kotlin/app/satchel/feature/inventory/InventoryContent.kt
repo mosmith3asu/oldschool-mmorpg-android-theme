@@ -20,17 +20,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.hapticfeedback.HapticFeedback
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import app.satchel.core.designsystem.BodyText
+import app.satchel.core.designsystem.LocalSatchelFeedback
 import app.satchel.core.designsystem.SatchelDimens
 import app.satchel.core.designsystem.SatchelTheme
 import app.satchel.core.designsystem.SlotIcon
@@ -58,9 +56,8 @@ fun InventoryContent(
     message: String? = null
 ) {
     val pager = rememberPagerState { state.pageCount }
-    val systemHaptics = LocalHapticFeedback.current
-    val haptics = if (state.haptics) systemHaptics else NoHaptics
-    val controller = remember(pager, haptics) { InventoryController(pager, haptics, actions) }
+    val feedback = LocalSatchelFeedback.current
+    val controller = remember(pager, feedback) { InventoryController(pager, feedback, actions) }
     controller.actions = actions
     controller.state = state
 
@@ -176,7 +173,7 @@ private fun BottomStrip(dragging: Boolean, page: Int, pageCount: Int, modifier: 
     val colors = SatchelTheme.colors
     if (dragging) {
         Box(modifier.background(colors.accentDanger), contentAlignment = Alignment.Center) {
-            BodyText(stringResource(R.string.drop_to_remove))
+            BodyText(stringResource(R.string.drop_to_remove), color = colors.textOnDanger)
         }
     } else {
         val description = stringResource(R.string.page_indicator, page + 1, pageCount)
@@ -197,11 +194,6 @@ private fun BottomStrip(dragging: Boolean, page: Int, pageCount: Int, modifier: 
             }
         }
     }
-}
-
-/** Used when the Haptics setting is off. */
-private object NoHaptics : HapticFeedback {
-    override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) = Unit
 }
 
 private val EdgeDp = 24.dp

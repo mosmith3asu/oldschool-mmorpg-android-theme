@@ -79,6 +79,10 @@
       "item": {
         "$value": "{ramp.ember.3}",
         "$description": "Item and app names inside menu options, e.g. 'Open Camera'."
+      },
+      "onDanger": {
+        "$value": "{ramp.bone.4}",
+        "$description": "Text on accent.danger fills (danger buttons, the drop-to-remove strip). Parchment only reaches 4.2:1 there."
       }
     },
     "accent": {

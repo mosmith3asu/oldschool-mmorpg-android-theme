@@ -56,6 +56,7 @@ fun ItemMenu(title: String, entries: List<MenuEntry>, modifier: Modifier = Modif
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = SatchelDimens.TouchMin)
+                    .focusRing(colors.focusRing, colors.frameOutline)
                     .clickable(role = Role.Button, onClick = entry.onClick)
                     .padding(horizontal = SatchelDimens.Space3, vertical = SatchelDimens.Space3),
                 style = TextStyle(

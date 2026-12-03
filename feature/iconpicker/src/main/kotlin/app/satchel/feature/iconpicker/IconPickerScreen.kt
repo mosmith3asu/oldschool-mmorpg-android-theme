@@ -37,6 +37,7 @@ import app.satchel.core.designsystem.SlotIcon
 import app.satchel.core.designsystem.SlotIconImage
 import app.satchel.core.designsystem.StoneButton
 import app.satchel.core.designsystem.TitleText
+import app.satchel.core.designsystem.focusRing
 import app.satchel.core.model.ComponentKey
 import app.satchel.core.model.IconChoice
 import app.satchel.core.model.IconId
@@ -145,7 +146,7 @@ private fun choiceDescription(state: IconPickerUiState): String {
         IconChoice.AppIcon -> stringResource(R.string.picker_shows_app)
         IconChoice.Retro -> stringResource(R.string.picker_shows_retro)
     }
-    return if (state.selected == null) "$text ${stringResource(R.string.picker_automatic_note)}" else text
+    return if (state.selected == null) stringResource(R.string.picker_shows_automatic, text) else text
 }
 
 private fun LazyGridScope.header(text: @Composable () -> String) {
@@ -168,6 +169,7 @@ private fun LazyGridScope.options(
                 .size(CellSize)
                 .background(if (isSelected) SatchelTheme.colors.slotHover else SatchelTheme.colors.inventorySlot)
                 .then(if (isSelected) Modifier.border(2.dp, SatchelTheme.colors.textGold) else Modifier)
+                .focusRing(SatchelTheme.colors.focusRing, SatchelTheme.colors.frameOutline)
                 .selectable(selected = isSelected, role = Role.RadioButton) { onSelect(IconChoice.Item(option.id)) }
                 .semantics { contentDescription = option.label },
             contentAlignment = Alignment.Center

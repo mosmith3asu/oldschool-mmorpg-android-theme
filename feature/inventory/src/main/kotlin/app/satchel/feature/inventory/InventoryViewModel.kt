@@ -74,8 +74,7 @@ class InventoryViewModel @Inject constructor(
             apps = apps,
             showLabels = prefs.showLabels,
             lockLayout = prefs.lockLayout,
-            defaultPage = prefs.defaultPage,
-            haptics = prefs.haptics
+            defaultPage = prefs.defaultPage
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), InventoryUiState())
 

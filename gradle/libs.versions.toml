@@ -14,6 +14,10 @@ lifecycle = "2.9.4"
 room = "2.8.4"
 datastore = "1.1.7"
 androidxHilt = "1.2.0"
+# Performance (Phase 5, ADR 0013)
+benchmark = "1.4.1"
+profileinstaller = "1.4.1"
+uiautomator = "2.3.0"
 # DI
 hilt = "2.57.2"
 # Testing
@@ -43,6 +47,9 @@ androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref =
 androidx-room-testing = { module = "androidx.room:room-testing", version.ref = "room" }
 androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore" }
 androidx-hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", version.ref = "androidxHilt" }
+androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "profileinstaller" }
+androidx-benchmark-macro-junit4 = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "benchmark" }
+androidx-test-uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "uiautomator" }
 
 androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 androidx-compose-foundation = { module = "androidx.compose.foundation:foundation" }
@@ -83,6 +90,8 @@ roborazzi-gradlePlugin = { module = "io.github.takahirom.roborazzi:roborazzi-gra
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
+android-test = { id = "com.android.test", version.ref = "agp" }
+androidx-baselineprofile = { id = "androidx.baselineprofile", version.ref = "benchmark" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
@@ -100,6 +109,7 @@ satchel-android-compose = { id = "satchel.android.compose" }
 satchel-android-feature = { id = "satchel.android.feature" }
 satchel-android-hilt = { id = "satchel.android.hilt" }
 satchel-android-room = { id = "satchel.android.room" }
+satchel-android-test = { id = "satchel.android.test" }
 satchel-design-tokens = { id = "satchel.design.tokens" }
 satchel-icon-assets = { id = "satchel.icon.assets" }
 satchel-jvm-library = { id = "satchel.jvm.library" }
