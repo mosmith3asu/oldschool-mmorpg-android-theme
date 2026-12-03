@@ -291,7 +291,9 @@ Each phase ends with a **vision review** (VALIDATION.md §5) where Mason signs o
       + 14 tab icons drawn ([art/icons/](../art/icons/))
 
 **Exit:** prototype passes usability targets (VALIDATION.md §4), tokens exported.
-Phase 1 vision review: [docs/reviews/phase-1.md](reviews/phase-1.md).
+Phase 1 vision review: [docs/reviews/phase-1.md](reviews/phase-1.md), signed off by Mason on
+2026-12-03 with the near-copy look (ADR 0010). Interviews, moodboard and usability round 1
+remain open and need participants.
 
 ### Phase 2 — Launcher MVP (L)
 
