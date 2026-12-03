@@ -51,7 +51,8 @@ class AccessibilitySmokeTest {
         repeat(MAX_PRESSES) {
             device.pressKeyCode(KeyEvent.KEYCODE_TAB)
             device.waitForIdle()
-            device.findObject(By.focused(true))?.contentDescription?.let { seen += it }
+            // The Compose host view is focused too and has no label, so look at every focused node.
+            device.findObjects(By.focused(true)).mapNotNullTo(seen) { it.contentDescription }
         }
         val (slots, others) = seen.partition { SLOT.matcher(it).find() }
         assertTrue("focus reached a slot: $seen", slots.isNotEmpty())
