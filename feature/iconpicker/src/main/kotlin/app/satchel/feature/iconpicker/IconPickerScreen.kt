@@ -93,7 +93,7 @@ fun IconPickerContent(
                 .weight(1f)
                 .fillMaxWidth()
         ) {
-            header(stringResource(R.string.picker_suggested))
+            header { stringResource(R.string.picker_suggested) }
             if (state.suggested.isEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     LabelText(stringResource(R.string.picker_no_suggestions), color = SatchelTheme.colors.textMuted)
@@ -101,7 +101,7 @@ fun IconPickerContent(
             }
             options(state.suggested, selectedItem, onSelect, keyPrefix = "suggested")
             state.groups.forEach { group ->
-                header(groupLabel(group.id))
+                header { groupLabel(group.id) }
                 options(group.icons, selectedItem, onSelect, keyPrefix = group.id)
             }
         }
@@ -148,9 +148,9 @@ private fun choiceDescription(state: IconPickerUiState): String {
     return if (state.selected == null) "$text ${stringResource(R.string.picker_automatic_note)}" else text
 }
 
-private fun LazyGridScope.header(text: String) {
+private fun LazyGridScope.header(text: @Composable () -> String) {
     item(span = { GridItemSpan(maxLineSpan) }) {
-        LabelText(text.uppercase(), modifier = Modifier.padding(top = SatchelDimens.Space2))
+        LabelText(text().uppercase(), modifier = Modifier.padding(top = SatchelDimens.Space2))
     }
 }
 
