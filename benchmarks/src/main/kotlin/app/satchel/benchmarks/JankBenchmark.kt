@@ -24,8 +24,15 @@ class JankBenchmark {
     @Test
     fun inventoryDrag() = frames(setup = { showInventory() }) { dragInventoryItem() }
 
+    /**
+     * Opens the app list and flings it. Opening is measured too: an emulator has too few
+     * apps to scroll, and a run with no frames fails instead of reporting zero jank.
+     */
     @Test
-    fun spellbookScroll() = frames(setup = { openSpellbook() }) { scrollSpellbook() }
+    fun spellbookScroll() = frames(setup = { showInventory() }) {
+        openSpellbook()
+        scrollSpellbook()
+    }
 
     @Test
     fun panelSwitch() = frames(setup = { showInventory() }) {

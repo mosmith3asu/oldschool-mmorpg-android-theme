@@ -1,6 +1,7 @@
 package app.satchel.feature.inventory
 
 import android.graphics.Rect
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -10,9 +11,12 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.satchel.core.designsystem.SatchelTheme
 import app.satchel.core.model.ComponentKey
@@ -32,7 +36,7 @@ import org.robolectric.annotation.Config
 @Config(qualifiers = "w360dp-h640dp-xxhdpi")
 class InventoryAccessibilityTest {
     @get:Rule
-    val composeRule = createComposeRule()
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private val phone = ComponentKey("pkg.phone", "Main", UserKey(0))
     private val calls = mutableListOf<String>()
@@ -140,5 +144,13 @@ class InventoryAccessibilityTest {
             .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Focused))
         composeRule.onNodeWithContentDescription("Empty slot 2, page 1")
             .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Focused))
+    }
+
+    /** Google's Accessibility Test Framework: labels, touch targets, traversal order (audit A16). */
+    @Test
+    fun inventoryPassesAccessibilityChecks() {
+        show()
+        composeRule.enableAccessibilityChecks()
+        composeRule.onRoot().tryPerformAccessibilityChecks()
     }
 }

@@ -14,16 +14,16 @@ import java.util.regex.Pattern
  */
 internal const val TARGET_PACKAGE = "app.satchel.launcher"
 
-private const val UI_TIMEOUT_MS = 5_000L
+internal const val UI_TIMEOUT_MS = 5_000L
 
 /** A swipe step is about 5 ms, so this holds the finger still past the 400 ms long-press timeout. */
 private const val LONG_PRESS_STEPS = 100
 
-private val INVENTORY_TAB = Pattern.compile("Inventory")
+internal val INVENTORY_TAB = Pattern.compile("Inventory")
 private val SPELLBOOK_TAB = Pattern.compile("Spellbook|Search apps")
 private val OPTIONS_TAB = Pattern.compile("Options")
 private val ITEM_ON_FIRST_PAGE = Pattern.compile("^(?!Missing app).+, slot \\d+ of 28, page 1$")
-private val EMPTY_ON_FIRST_PAGE = Pattern.compile("^Empty slot \\d+, page 1$")
+internal val EMPTY_ON_FIRST_PAGE = Pattern.compile("^Empty slot \\d+, page 1$")
 
 /** Starts (or brings back) the launcher and waits for the tab bars. */
 internal fun MacrobenchmarkScope.startLauncher() {

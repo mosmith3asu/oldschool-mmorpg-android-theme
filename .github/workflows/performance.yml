@@ -59,6 +59,8 @@ jobs:
             echo "Baseline Profile unchanged."
           else
             git commit -m "Regenerate Baseline Profile"
+            # The branch may have moved on while the emulator ran; only this step touches the profile.
+            git pull --rebase origin "${{ github.event.pull_request.head.ref }}"
             git push
           fi
 
@@ -69,6 +71,21 @@ jobs:
           -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.enabledRules=Macrobenchmark
           -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR
           --stacktrace
+
+      # Artifacts aren't always reachable from where results get reviewed, so the medians
+      # also go to the job log and the run summary.
+      - name: Summarise results
+        if: always()
+        run: |
+          find benchmarks/build -name '*benchmarkData.json' | while read -r f; do
+            jq -r 'def n: if . == null then "-" else (. * 10 | round / 10 | tostring) end;
+              .benchmarks[] |
+              "| \(.className | split(".") | last).\(.name) | " +
+              ([(.metrics // {} | to_entries[] | "\(.key) median \(.value.median | n)"),
+                (.sampledMetrics // {} | to_entries[] | "\(.key) P50 \(.value.P50 | n), P90 \(.value.P90 | n), P99 \(.value.P99 | n)")]
+               | join("; ")) + " |"' "$f"
+          done > results.md
+          { echo "### Benchmarks (emulator, trends only)"; echo; echo "| Test | Results |"; echo "| --- | --- |"; cat results.md; } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Upload results
         if: always()

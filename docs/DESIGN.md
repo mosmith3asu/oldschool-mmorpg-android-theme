@@ -478,4 +478,5 @@ on menu open, a tick on slot snap, confirm on drop, reject on remove.
   (right-to-left). Check new screens in both: labels must truncate cleanly and the
   layout must mirror (left-handed mode is separate from RTL).
 - Not translated: our product name in the gate wordmark. The gate's pixel font covers
-  Latin letters only (a11y-audit.md A14).
+  unaccented Latin letters only; a line with any other character is drawn in the system
+  font instead (a11y-audit.md A14).

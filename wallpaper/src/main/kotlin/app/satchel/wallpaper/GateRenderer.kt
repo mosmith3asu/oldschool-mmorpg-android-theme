@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
+import android.graphics.Typeface
 import androidx.core.graphics.createBitmap
 import app.satchel.wallpaper.scene.GatePalette
 import app.satchel.wallpaper.scene.GateScene
@@ -21,6 +22,11 @@ import app.satchel.wallpaper.scene.TextRun
 class GateRenderer(private val palette: GatePalette, private val seed: Int = GateScene.DEFAULT_SEED) {
     private val pixelPaint = Paint().apply { isFilterBitmap = false }
     private val textPaint = Paint()
+    private val systemPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = Typeface.DEFAULT_BOLD
+        textAlign = Paint.Align.CENTER
+    }
+    private val bounds = Rect()
     private val dest = Rect()
     private var scene: GateScene? = null
     private var bitmap: Bitmap? = null
@@ -93,6 +99,7 @@ class GateRenderer(private val palette: GatePalette, private val seed: Int = Gat
     }
 
     private fun drawText(canvas: Canvas, run: TextRun) {
+        if (!run.pixelFont) return drawSystemText(canvas, run)
         for (shadow in run.shadows.asReversed()) {
             textPaint.color = shadow.color
             PixelFont.forEachPixel(run.text) { x, y -> plot(canvas, run, x, y, shadow.offset) }
@@ -101,9 +108,34 @@ class GateRenderer(private val palette: GatePalette, private val seed: Int = Gat
         PixelFont.forEachPixel(run.text) { x, y -> plot(canvas, run, x, y, 0) }
     }
 
+    /**
+     * Text the pixel font can't draw (another script, accents) in the system font, so it
+     * reads correctly instead of as '?' (a11y audit A14). Same centre, cap height and shadows.
+     */
+    private fun drawSystemText(canvas: Canvas, run: TextRun) {
+        val capHeight = (PixelFont.CAP_HEIGHT * run.pixel).toFloat()
+        systemPaint.textSize = capHeight
+        systemPaint.getTextBounds(CAP_SAMPLE, 0, 1, bounds)
+        if (bounds.height() > 0) systemPaint.textSize = capHeight * capHeight / bounds.height()
+        val width = systemPaint.measureText(run.text)
+        if (width > run.maxWidth) systemPaint.textSize *= run.maxWidth / width
+        val x = run.centreX.toFloat()
+        val baseline = run.top + capHeight
+        for (shadow in run.shadows.asReversed()) {
+            systemPaint.color = shadow.color
+            canvas.drawText(run.text, x + shadow.offset, baseline + shadow.offset, systemPaint)
+        }
+        systemPaint.color = run.color
+        canvas.drawText(run.text, x, baseline, systemPaint)
+    }
+
     private fun plot(canvas: Canvas, run: TextRun, x: Int, y: Int, offset: Int) {
         val left = (run.left + x * run.pixel + offset).toFloat()
         val top = (run.top + y * run.pixel + offset).toFloat()
         canvas.drawRect(left, top, left + run.pixel, top + run.pixel, textPaint)
+    }
+
+    private companion object {
+        const val CAP_SAMPLE = "H"
     }
 }
