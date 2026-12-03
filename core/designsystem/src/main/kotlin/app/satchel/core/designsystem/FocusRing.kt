@@ -61,7 +61,12 @@ private class FocusRingNode(var ring: Color, var inner: Color, var width: Dp) :
         if (!focused) return
         val outer = width.toPx()
         val line = outer / 2
-        drawRect(ring, Offset(outer / 2, outer / 2), Size(size.width - outer, size.height - outer), style = Stroke(outer))
+        drawRect(
+            ring,
+            Offset(outer / 2, outer / 2),
+            Size(size.width - outer, size.height - outer),
+            style = Stroke(outer)
+        )
         drawRect(
             inner,
             Offset(outer + line / 2, outer + line / 2),

@@ -8,6 +8,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 
 /** Launcher settings. Thin wrapper so features don't depend on DataStore directly. */
+@Suppress("TooManyFunctions") // One setter per setting.
 @Singleton
 class SettingsRepository @Inject constructor(private val source: SettingsDataSource) {
     val settings: Flow<LauncherSettings> = source.settings

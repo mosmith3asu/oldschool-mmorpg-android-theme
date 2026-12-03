@@ -32,6 +32,7 @@ internal data class DragState(val item: InventoryItemUi, val position: Offset)
  * UI state of the inventory panel that isn't persisted: open menus, move mode, the item
  * being dragged and the grid geometry. Turns gestures into [InventoryActions].
  */
+@Suppress("TooManyFunctions") // One function per gesture or menu intent.
 @Stable
 internal class InventoryController(
     val pager: PagerState,
