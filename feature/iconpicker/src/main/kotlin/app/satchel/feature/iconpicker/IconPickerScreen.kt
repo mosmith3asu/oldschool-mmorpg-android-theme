@@ -146,7 +146,7 @@ private fun choiceDescription(state: IconPickerUiState): String {
         IconChoice.AppIcon -> stringResource(R.string.picker_shows_app)
         IconChoice.Retro -> stringResource(R.string.picker_shows_retro)
     }
-    return if (state.selected == null) stringResource(R.string.picker_automatic, text) else text
+    return if (state.selected == null) stringResource(R.string.picker_shows_automatic, text) else text
 }
 
 private fun LazyGridScope.header(text: @Composable () -> String) {
