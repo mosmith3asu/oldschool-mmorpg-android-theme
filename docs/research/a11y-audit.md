@@ -28,9 +28,9 @@ confusing · **Low** polish.
 | A11 | Sound | Sounds could have become the only feedback for drop and remove. | Low | By design: every cue pairs with a visible change; sounds default off and never play in silent or vibrate mode (ADR 0014). |
 | A12 | Text scaling | All text is in sp and labels truncate with the full name in the slot description. There is no pixel font in the launcher yet, so the "swap to system font at 1.3x" rule has nothing to swap. | Info | Re-check when a pixel font is chosen (pending decision). |
 | A13 | Motion | The gate wallpaper already draws one still frame when "Remove animations" is on, and Compose page animations follow the system animation scale. | Info | No change. |
-| A14 | Lock screen text | The gate's pixel font covers Latin letters only; a custom title in another script draws fallback glyphs. | Medium | Open: fall back to the system font for titles the pixel font can't draw (before translations ship). |
+| A14 | Lock screen text | The gate's pixel font covers Latin letters only; a custom title in another script draws fallback glyphs. | Medium | Fixed: a line with any character the pixel font lacks is drawn in the system font (bold, same centre, cap height and shadows, fitted to the panel). Test: `GateTextTest`. |
 | A15 | Narrow screens | §6 asks for 6 tabs + overflow below 336 dp. Seven 48 dp targets fit from 336 dp up, which covers current phones. | Low | Open, low priority. |
-| A16 | Automated checks | VALIDATION.md §6.1 lists ATF checks inside Compose tests. The new tests assert semantics directly instead. | Low | Open: try `enableAccessibilityChecks()` on Robolectric in a later PR. |
+| A16 | Automated checks | VALIDATION.md §6.1 lists ATF checks inside Compose tests. The first tests asserted semantics directly instead. | Low | Fixed: the Accessibility Test Framework (`enableAccessibilityChecks()`) runs on Robolectric over the design-system sample, the inventory and Options in every CI run. |
 
 ## Automated coverage added
 
@@ -43,8 +43,24 @@ confusing · **Low** polish.
   danger fills, and the focus ring on frames, menus and tab plates.
 - Design-system goldens re-recorded for the danger-button text colour and the 48 dp
   tab target (`DesignSystemSample*.png`).
+- `AccessibilityChecksTest` (design system), `InventoryAccessibilityTest` and
+  `SettingsAccessibilityChecksTest`: Google's Accessibility Test Framework on Robolectric
+  (labels, touch targets, traversal order). Contrast stays with `check_assets.py`, which
+  checks the token pairs directly.
 - The Macrobenchmarks find views by their spoken labels, so a renamed or missing
   description fails the performance run too (ADR 0013).
+
+## Emulator smoke run (no phone needed)
+
+TalkBack and Switch Access ship in Android Accessibility Suite from the Play Store, which
+the AOSP emulator images used in CI don't have. What can run there does, in
+`performance.yml` on the release build (`AccessibilitySmokeTest`):
+
+- every slot on page 1 exposes a spoken label to the accessibility tree (28 of 28);
+- keyboard focus (the path Switch Access also drives) reaches the tabs and the slots.
+
+The passes below still need a phone, because they check what is actually spoken and how
+scanning feels.
 
 ## Manual passes (run on a phone)
 

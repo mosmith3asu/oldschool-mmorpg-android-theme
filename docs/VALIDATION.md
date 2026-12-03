@@ -104,7 +104,7 @@ Outcome recorded in `docs/reviews/phase-N.md`.
 | Unit | Grid placement (collisions, spans, swaps), tab assignment, icon suggestion, settings serialization, Room migrations | JUnit, Turbine, Room testing |
 | Component / screen | Each design-system component and screen state | Compose UI test on Robolectric |
 | Screenshot | Components × {default, pressed, focused, disabled} × {font 1.0, 2.0} × {LTR, RTL}; key screens on phone and tablet sizes | Roborazzi |
-| Accessibility | Semantics tests (slot announcements, custom actions, 48 dp targets, focus); token contrast in `check_assets.py`; scripted TalkBack / Switch Access passes (manual, [a11y-audit.md](research/a11y-audit.md)) | Compose UI test, TalkBack |
+| Accessibility | Semantics tests (slot announcements, custom actions, 48 dp targets, focus); ATF checks (`enableAccessibilityChecks`) on the design system, inventory and Options; token contrast in `check_assets.py`; emulator smoke run of labels and keyboard focus (`AccessibilitySmokeTest`); scripted TalkBack / Switch Access passes (manual, [a11y-audit.md](research/a11y-audit.md)) | Compose UI test + ATF, UiAutomator, TalkBack |
 | Integration | Become Home, Home press returns to inventory, install/uninstall updates grid, widget bind + configure, work profile | UiAutomator on Gradle Managed Devices |
 | Performance | Cold/warm start, panel switch, drag jank, wallpaper frame time | Macrobenchmark + Baseline Profile in `:benchmarks` (`performance.yml`, ADR 0013), JankStats |
 

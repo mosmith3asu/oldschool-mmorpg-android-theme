@@ -9,7 +9,8 @@ import org.gradle.kotlin.dsl.dependencies
 
 /**
  * Roborazzi screenshot tests on Robolectric. Golden images live in
- * `src/test/screenshots` and are committed; CI runs `verifyRoborazziDebug`.
+ * `src/test/screenshots` and are committed; CI runs `verifyRoborazziDebug`. Also brings the
+ * Accessibility Test Framework checks for Compose (`enableAccessibilityChecks`).
  */
 class ScreenshotConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
@@ -22,6 +23,7 @@ class ScreenshotConventionPlugin : Plugin<Project> {
             add("testImplementation", libs.lib("androidx-test-core"))
             add("testImplementation", libs.lib("androidx-test-ext-junit"))
             add("testImplementation", libs.lib("androidx-compose-ui-test-junit4"))
+            add("testImplementation", libs.lib("androidx-compose-ui-test-junit4-accessibility"))
             add("debugImplementation", libs.lib("androidx-compose-ui-test-manifest"))
             add("testImplementation", libs.lib("roborazzi"))
             add("testImplementation", libs.lib("roborazzi-compose"))

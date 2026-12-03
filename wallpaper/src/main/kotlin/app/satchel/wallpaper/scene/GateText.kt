@@ -8,6 +8,9 @@ data class TextShadow(val color: Int, val offset: Int)
 /**
  * One line of pixel-font text placed in device pixels. [pixel] is the size of one font pixel.
  * [shadows] go nearest first and are drawn farthest first, like the prototype's text shadows.
+ * When [pixelFont] is false the text has characters [PixelFont] can't draw (another script,
+ * accents), so the renderer draws it in the system font instead, centred on the same spot,
+ * with the same cap height and no wider than [maxWidth].
  */
 data class TextRun(
     val text: String,
@@ -15,8 +18,13 @@ data class TextRun(
     val top: Int,
     val pixel: Int,
     val color: Int,
-    val shadows: List<TextShadow>
-)
+    val shadows: List<TextShadow>,
+    val pixelFont: Boolean = true,
+    val maxWidth: Int = Int.MAX_VALUE
+) {
+    /** Horizontal centre in device px. */
+    val centreX: Int get() = left + PixelFont.measure(text) * pixel / 2
+}
 
 /**
  * The gate's words, already localised by the caller. [swipeUp] shows under Play Now on phones
@@ -44,7 +52,9 @@ object GateText {
                 top = (top * scale).roundToInt(),
                 pixel = pixel,
                 color = color,
-                shadows = panelShadow
+                shadows = panelShadow,
+                pixelFont = PixelFont.canDraw(clean),
+                maxWidth = panelWidth
             )
         }
         return listOfNotNull(
@@ -70,7 +80,9 @@ object GateText {
             shadows = listOf(
                 TextShadow(palette.gold[0], offset(scale, WORDMARK_SHADOW)),
                 TextShadow(palette.ink, offset(scale, 2 * WORDMARK_SHADOW))
-            )
+            ),
+            pixelFont = PixelFont.canDraw(clean),
+            maxWidth = maxWidth
         )
     }
 

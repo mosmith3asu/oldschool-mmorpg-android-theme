@@ -93,6 +93,9 @@ object PixelFont {
 
     fun hasGlyph(c: Char): Boolean = c == ' ' || c in GLYPHS
 
+    /** True if every character of [text] has its own glyph, so nothing would draw as '?'. */
+    fun canDraw(text: String): Boolean = text.all(::hasGlyph)
+
     private fun glyph(c: Char): List<String> = GLYPHS[c] ?: fallback
 
     /** Width in font pixels, without trailing gap. */

@@ -38,7 +38,10 @@ Option 3.
 - `.github/workflows/performance.yml` runs on a Pixel 6 API 33 managed emulator: weekly on
   main, on demand, and when the `run-benchmarks` label is added to a PR. On a PR it commits
   a changed profile back to the branch, like `record-screenshots`. Results are uploaded as
-  an artifact for trends.
+  an artifact for trends, and the medians are also printed to the job log and run summary.
+- The same run includes `AccessibilitySmokeTest` (plain UiAutomator, no benchmark rule):
+  every slot on page 1 has a spoken label, and keyboard focus reaches tabs and slots on the
+  release build. It skips itself while the profile is generated.
 
 ## Consequences
 
@@ -48,5 +51,8 @@ Option 3.
   `./gradlew :benchmarks:connectedBenchmarkReleaseAndroidTest`.
 - The release build (R8) is now exercised by the benchmark build type, which catches
   missing keep rules before the first Play upload.
+- First run (2026-12-03): the profile generated fine; the Spellbook scroll benchmark
+  recorded no frames because the emulator has too few apps to scroll, so it now measures
+  opening the Spellbook too. The managed device names its ABI (`x86_64`).
 - Versions: benchmark 1.4.1, profileinstaller 1.4.1, uiautomator 2.3.0 (newer lines
   exist; Dependabot proposes them once AGP moves on).

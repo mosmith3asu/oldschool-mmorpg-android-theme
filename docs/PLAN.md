@@ -342,8 +342,8 @@ Architecture choices: [ADR 0011](adr/0011-login-gate-wallpaper-implementation.md
 ### Phase 5 — Polish, accessibility, performance (M)
 
 - [x] Accessibility audit + fixes (DESIGN.md §6): [a11y-audit.md](research/a11y-audit.md).
-      Code fixes and automated checks done; the manual TalkBack and Switch Access passes
-      on a phone are still to run (table at the end of the audit)
+      Code fixes, ATF checks in CI and an emulator smoke run done; the manual TalkBack and
+      Switch Access passes on a phone are still to run (table at the end of the audit)
 - [x] Baseline Profile + Macrobenchmarks (`:benchmarks`, ADR 0013); emulator runs in
       `performance.yml`. Still to check on a real mid-range phone: warm start < 500 ms,
       0 janky frames in the drag benchmark
