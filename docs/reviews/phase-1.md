@@ -1,6 +1,6 @@
 # Phase 1 vision review
 
-Status: **waiting for Mason's sign-off** · Prepared: 2026-12-03 · Format: VALIDATION.md §5
+Status: **signed off by Mason, 2026-12-03** (proceed with changes) · Prepared: 2026-12-03 · Format: VALIDATION.md §5
 
 Open the prototype ([published preview](https://claude.ai/artifact/V8KAJMoyYxMs8FjF5riBJr), private to Mason's account, or
 `design/wireframes/prototype/index.html`), ideally on your own phone, and walk through:
@@ -59,7 +59,13 @@ the moodboard, and a Figma copy of the prototype.
 ## 5. Outcome
 
 - [ ] Proceed to Phase 2 as is
-- [ ] Proceed with changes: ...
+- [x] Proceed with changes: the near-copy look of the reference screens (ADR 0002
+      amendment, ADR 0010): stone pillars, reference tab icons and order, "Choose Option"
+      menu, brick-hall Login Gate with a slate login panel and our own wordmark.
 - [ ] Rework before Phase 2
 
-Signed off by: ________ · Date: ________
+Mason's words on the final preview: "That looks good." ADR 0008 is accepted with it.
+Still open from §3, to settle in usability round 1: drop-on-app behaviour (swap or pouch),
+the labels default, and which hero icons to redraw by hand.
+
+Signed off by: Mason · Date: 2026-12-03

@@ -1,6 +1,6 @@
 # 0008. Design tokens as DTCG JSON; icon sources as code, exported to art/icons
 
-- Status: Proposed (Phase 1; accept at the Phase 1 vision review)
+- Status: Accepted (Phase 1 vision review, signed off by Mason 2026-12-03)
 - Date: 2026-12-03
 
 ## Context
