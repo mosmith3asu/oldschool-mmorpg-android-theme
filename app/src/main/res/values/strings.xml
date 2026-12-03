@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Project Satchel</string>
+    <string name="foundations_title">Project Satchel</string>
+    <string name="foundations_body">Phase 0 build. The launcher arrives in Phase 2. For now you can try the lock-screen wallpaper spike.</string>
+    <string name="set_wallpaper">Set login gate wallpaper</string>
+</resources>

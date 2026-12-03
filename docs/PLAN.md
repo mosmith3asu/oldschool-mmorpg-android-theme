@@ -256,8 +256,11 @@ Each phase ends with a **vision review** (VALIDATION.md §5) where Mason signs o
 
 ### Phase 0 — Foundations and spikes (S–M)
 
-- [ ] Repo, branch protection, PR template, CI skeleton, version catalog, convention plugins
-- [ ] **Lock-screen spike** on a Pixel (Android 14+) and a Samsung with in-display
+- [x] Repo, PR template, CI skeleton, version catalog, convention plugins, module layout
+      ([ADR 0007](adr/0007-build-toolchain-baseline.md))
+- [ ] Branch protection on `main` (require the CI check) — repo setting, Mason
+- [ ] **Lock-screen spike** (manual, protocol in [spikes/lock-screen.md](spikes/lock-screen.md);
+      spike wallpaper ships in the debug APK) on a Pixel (Android 14+) and a Samsung with in-display
       fingerprint: can our live wallpaper be applied to the lock screen only? Does the
       engine know which surface it's on (`WallpaperService.Engine#getWallpaperFlags`,
       API 34+)? How do the clock, notifications and AOD overlap? Record results in ADR 0003.
