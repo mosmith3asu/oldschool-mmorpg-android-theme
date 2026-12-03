@@ -34,22 +34,20 @@ class JankBenchmark {
         showInventory()
     }
 
-    private fun frames(
-        setup: MacrobenchmarkScope.() -> Unit,
-        measure: MacrobenchmarkScope.() -> Unit
-    ) = rule.measureRepeated(
-        packageName = TARGET_PACKAGE,
-        metrics = listOf(FrameTimingMetric()),
-        compilationMode = CompilationMode.Partial(BaselineProfileMode.UseIfAvailable),
-        startupMode = StartupMode.WARM,
-        iterations = ITERATIONS,
-        setupBlock = {
-            pressHome()
-            startLauncher()
-            setup()
-        },
-        measureBlock = measure
-    )
+    private fun frames(setup: MacrobenchmarkScope.() -> Unit, measure: MacrobenchmarkScope.() -> Unit) =
+        rule.measureRepeated(
+            packageName = TARGET_PACKAGE,
+            metrics = listOf(FrameTimingMetric()),
+            compilationMode = CompilationMode.Partial(BaselineProfileMode.UseIfAvailable),
+            startupMode = StartupMode.WARM,
+            iterations = ITERATIONS,
+            setupBlock = {
+                pressHome()
+                startLauncher()
+                setup()
+            },
+            measureBlock = measure
+        )
 
     private companion object {
         const val ITERATIONS = 5
