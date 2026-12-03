@@ -26,24 +26,34 @@ class SettingsDataSource @Inject constructor(private val store: DataStore<Prefer
         )
     }
 
-    suspend fun setShowLabels(value: Boolean) = store.edit { it[SHOW_LABELS] = value }
+    suspend fun setShowLabels(value: Boolean) {
+        store.edit { it[SHOW_LABELS] = value }
+    }
 
-    suspend fun setLockLayout(value: Boolean) = store.edit { it[LOCK_LAYOUT] = value }
+    suspend fun setLockLayout(value: Boolean) {
+        store.edit { it[LOCK_LAYOUT] = value }
+    }
 
-    suspend fun setFrameStyle(value: String) = store.edit { it[FRAME_STYLE] = value }
+    suspend fun setFrameStyle(value: String) {
+        store.edit { it[FRAME_STYLE] = value }
+    }
 
-    suspend fun setPageCount(value: Int) = store.edit {
-        it[PAGE_COUNT] = value.coerceIn(1, LauncherSettings.MAX_PAGES)
+    suspend fun setPageCount(value: Int) {
+        store.edit { it[PAGE_COUNT] = value.coerceIn(1, LauncherSettings.MAX_PAGES) }
     }
 
     /** True once the starter inventory and default tabs have been written. */
     suspend fun isSeeded(): Boolean = store.data.first()[SEEDED] ?: false
 
-    suspend fun markSeeded() = store.edit { it[SEEDED] = true }
+    suspend fun markSeeded() {
+        store.edit { it[SEEDED] = true }
+    }
 
     val homePromptDismissed: Flow<Boolean> = store.data.map { it[HOME_PROMPT_DISMISSED] ?: false }
 
-    suspend fun dismissHomePrompt() = store.edit { it[HOME_PROMPT_DISMISSED] = true }
+    suspend fun dismissHomePrompt() {
+        store.edit { it[HOME_PROMPT_DISMISSED] = true }
+    }
 
     private companion object {
         val SHOW_LABELS = booleanPreferencesKey("show_labels")

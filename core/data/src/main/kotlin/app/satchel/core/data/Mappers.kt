@@ -19,11 +19,7 @@ internal fun HomeItemEntity.toModel(): HomeItem? {
     val pos = SlotPos(page, slotIndex)
     return when (type) {
         HomeItemEntity.TYPE_APP -> component()?.let { HomeItem.App(pos, it) }
-        HomeItemEntity.TYPE_SHORTCUT -> if (packageName != null && shortcutId != null && userSerial != null) {
-            HomeItem.Shortcut(pos, packageName, shortcutId, UserKey(userSerial))
-        } else {
-            null
-        }
+        HomeItemEntity.TYPE_SHORTCUT -> shortcut(pos)
         HomeItemEntity.TYPE_WIDGET -> appWidgetId?.let { id ->
             runCatching { HomeItem.Widget(pos, id, spanX, spanY) }.getOrNull()
         }
@@ -32,12 +28,16 @@ internal fun HomeItemEntity.toModel(): HomeItem? {
     }
 }
 
-private fun HomeItemEntity.component(): ComponentKey? =
-    if (packageName != null && className != null && userSerial != null) {
-        ComponentKey(packageName, className, UserKey(userSerial))
-    } else {
-        null
-    }
+private fun HomeItemEntity.component(): ComponentKey? = componentKey(packageName, className, userSerial)
+
+private fun HomeItemEntity.shortcut(pos: SlotPos): HomeItem.Shortcut? {
+    val pkg = packageName ?: return null
+    val id = shortcutId ?: return null
+    return userSerial?.let { HomeItem.Shortcut(pos, pkg, id, UserKey(it)) }
+}
+
+private fun componentKey(pkg: String?, cls: String?, serial: Long?): ComponentKey? =
+    if (pkg != null && cls != null && serial != null) ComponentKey(pkg, cls, UserKey(serial)) else null
 
 internal fun HomeItem.toEntity(): HomeItemEntity {
     val base = HomeItemEntity(page = pos.page, slotIndex = pos.index, type = HomeItemEntity.TYPE_APP)
@@ -71,11 +71,7 @@ internal fun TabEntity.toModel(): TabSlot? {
 private fun TabEntity.target(): TabTarget = when (kind) {
     TabEntity.KIND_PANEL -> PanelId.entries.firstOrNull { it.name == value }?.let(TabTarget::Panel)
     TabEntity.KIND_ACTION -> ActionId.entries.firstOrNull { it.name == value }?.let(TabTarget::Action)
-    TabEntity.KIND_APP -> if (packageName != null && className != null && userSerial != null) {
-        TabTarget.LaunchApp(ComponentKey(packageName, className, UserKey(userSerial)))
-    } else {
-        null
-    }
+    TabEntity.KIND_APP -> componentKey(packageName, className, userSerial)?.let(TabTarget::LaunchApp)
     else -> null
 } ?: TabTarget.Empty
 
