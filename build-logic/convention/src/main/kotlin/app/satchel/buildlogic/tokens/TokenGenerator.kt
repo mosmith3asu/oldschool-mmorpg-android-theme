@@ -114,6 +114,9 @@ object TokenGenerator {
             val value = token["\$value"]
             if (value is String && value.endsWith("ms")) {
                 appendLine("    const val ${constant(path)}_MS = ${value.removeSuffix("ms").trim()}")
+            } else if (value is Number) {
+                // e.g. motion.flames.fps-normal -> FLAMES_FPS_NORMAL
+                appendLine("    const val ${constant(path)} = ${value.toInt()}")
             }
         }
         appendLine("}")

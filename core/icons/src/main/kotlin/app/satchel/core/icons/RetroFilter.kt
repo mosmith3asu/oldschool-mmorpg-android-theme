@@ -1,7 +1,7 @@
 package app.satchel.core.icons
 
 /**
- * The optional "retro-ize" filter (DESIGN.md §3.4, ADR 0011): turns an app's own icon into
+ * The optional "retro-ize" filter (DESIGN.md §3.4, ADR 0012): turns an app's own icon into
  * something that sits with our pixel art. Pure Kotlin on ARGB ints so it is unit tested on
  * the JVM; [IconRepository] does the Bitmap scaling around it.
  *

@@ -9,7 +9,7 @@ except the icon PNGs and catalog in [`../art/icons/`](../art/icons/).
 
 | Path | What it is |
 | --- | --- |
-| [`tokens/`](tokens/) | Design tokens (W3C DTCG JSON). `base.json` = palette ramps, art sizes, spacing, type, motion. `theme.*.json` = semantic colours for the three frame styles (Granite, Sandstone, Dark slate). |
+| [`tokens/`](tokens/) | Design tokens (W3C DTCG JSON). `base.json` = palette ramps, art sizes, spacing, type, motion. `theme.*.json` = semantic colours for the three frame styles (Granite, Sandstone, Dark slate). Look and layout follow [ADR 0010](../docs/adr/0010-closer-to-reference-look.md). |
 | [`palette.gpl`](palette.gpl) | The art palette for Aseprite / LibreSprite / GIMP. Generated. |
 | [`icon-sheet.png`](icon-sheet.png) | Contact sheet of every icon at 4x. Generated. |
 | [`wireframes/prototype/`](wireframes/prototype/) | The clickable wireframe (static HTML, no build step). |
@@ -42,12 +42,13 @@ screen; tap **Prototype** at the top for the panel.
 
 ### What it covers
 
-- **Lock screen (Login Gate):** brick wall, pointed arch with raised portcullis, carved
-  title tablet with custom text, two fire bowls with procedural pixel flames (12 fps, 8 fps
-  low power, or off), the Play Now plaque with a socket ring for the fingerprint icon, and
-  a simulated system clock, notification and fingerprint icon. Unlock transition respects
+- **Lock screen (Login Gate):** grey brick hall, two fluted columns framing an arched
+  passage onto misty light, iron braziers on twisted stands with procedural pixel flames
+  (12 fps, 8 fps low power, or off), and a slate login panel: the custom gate title as its
+  greeting, then a framed Play Now box with a socket ring for the fingerprint icon. Plus a
+  simulated system clock, notification and fingerprint icon. Unlock transition respects
   reduced motion.
-- **Align Play Now:** drag the plaque, nudge 1 dp with buttons or arrow keys (8 dp with
+- **Align Play Now:** drag the login panel, nudge 1 dp with buttons or arrow keys (8 dp with
   Shift), pick a device preset, live readout ("Lined up, 2 dp from the sensor", target
   ±4 dp), Test it, Save.
 - **Home (Inventory):** 4 x 7 grid with pages, tap to open, long-press menu (Open, Move,

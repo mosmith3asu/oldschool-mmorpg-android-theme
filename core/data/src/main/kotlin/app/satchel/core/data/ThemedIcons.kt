@@ -42,7 +42,7 @@ data class IconChoices(
 
 /**
  * Turns apps into the icons the launcher draws: item icons (catalog), the app's own icon,
- * or the retro-ized app icon (ADR 0011). Shared by the inventory, tabs and icon picker.
+ * or the retro-ized app icon (ADR 0012). Shared by the inventory, tabs and icon picker.
  */
 @Singleton
 class ThemedIcons @Inject constructor(

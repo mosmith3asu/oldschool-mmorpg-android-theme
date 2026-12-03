@@ -13,6 +13,11 @@ Columns: 5
  84  90  99	granite.2
 121 128 138	granite.3
 163 170 179	granite.4
+ 38  40  35	fieldstone.0
+ 61  66  60	fieldstone.1
+ 87  94  87	fieldstone.2
+120 130 122	fieldstone.3
+158 176 165	fieldstone.4
  74  58  36	sand.0
 110  88  56	sand.1
 147 120  79	sand.2

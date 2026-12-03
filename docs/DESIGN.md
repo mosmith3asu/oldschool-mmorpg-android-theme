@@ -53,7 +53,9 @@ and weaken none?*
 | `slot.hover` | `#5A4E3C` | Pressed / drag-target slot |
 | `text.gold` | `#FFD34D` | Primary label text on dark |
 | `text.parchment` | `#F2E6C9` | Body text |
-| `accent.ember` | `#FF7A1A` | Flames, selected tab glow |
+| `accent.ember` | `#FF7A1A` | Flames |
+| `tab.selected` | `#4A100C` | Selected tab fill (dark red), drawn pressed in |
+| `text.item` | `#FFB347` | Item names in the right-click menu |
 | `accent.danger` | `#C8352C` | Destructive actions (Remove/Uninstall) |
 | `badge.count` | `#FFFF00` | Stack-count badge number |
 
@@ -62,15 +64,19 @@ All text/background pairs must meet WCAG AA contrast (VALIDATION.md §3). Tokens
 
 Phase 1 turned these into a full token set ([ADR 0008](adr/0008-design-tokens-and-icon-sources.md)):
 
-- `base.json` holds the **art palette** as 17 ramps (ink, stone, granite, sand, leather,
-  wood, hide, parchment, bone, gold, iron, red, ember, green, blue, violet, teal), plus
+- `base.json` holds the **art palette** as 18 ramps (ink, stone, granite, fieldstone, sand,
+  leather, wood, hide, parchment, bone, gold, iron, red, ember, green, blue, violet, teal), plus
   art sizes, spacing, type and motion. Every sprite pixel must be one of these colours.
 - `theme.granite.json` (default), `theme.sandstone.json` and `theme.slate.json` map the
   semantic tokens above (`color.frame.*`, `color.text.*`, `color.menu.*`, ...) onto
   the ramps. These are the three **Frame style** options in Settings.
-- Destructive **text** uses `text.danger` (`red.3`, `#E8604A`) because `#C8352C` is only
+- Destructive **text** uses `text.danger` (`red.4`, `#F5A08A`) because `#C8352C` is only
   3.0:1 on the dark menu. `accent.danger` stays for filled buttons.
-- `design/tools/check_assets.py` checks 11 text pairs in all three frame styles (all pass AA).
+- `design/tools/check_assets.py` checks 13 colour pairs in all three frame styles (all pass
+  AA; `tab.selected` on `tab.plate` needs 3:1 as a non-text indicator).
+- Closer-to-reference pass (2026-12-03, [ADR 0010](adr/0010-closer-to-reference-look.md)):
+  stone-grey tab plates, dark red selected tab, a darker menu with an ink header, and the
+  `fieldstone` ramp for the login gate's brick hall.
 
 ### 2.2 Pixel grid
 
@@ -81,8 +87,9 @@ Phase 1 turned these into a full token set ([ADR 0008](adr/0008-design-tokens-an
 - Tab icons: **26 x 26 art pixels** on a **36 x 36** tab plate (was 33 x 36; square so a
   32 x 32 item icon fits on an App tab at 1:1). 7 plates = 252 art px, the width of the
   inventory frame.
-- Frames: 9-slice stone borders (corner tiles 8 x 8 art px), so they stretch to any
-  screen without distortion.
+- Frame: a fluted stone pillar on each side of the inventory (14 art px wide, tiled
+  vertically) with capitals and bases (18 x 10) at the ends, and a thin dark lintel top and
+  bottom. It stretches to any screen height without distortion.
 
 ### 2.3 Typography
 
@@ -130,7 +137,8 @@ Phase 1 turned these into a full token set ([ADR 0008](adr/0008-design-tokens-an
 - Two bars, 7 tabs each = **14 configurable tabs**.
 - Each tab is one of: **Panel** (switch the content inside the stone frame), **App**
   (launch), **Action** (system action), or **Empty**.
-- The selected panel tab glows `accent.ember`.
+- The selected panel tab is drawn pressed in with a dark red fill (`tab.selected`); the
+  inverted bevel is the non-colour cue.
 
 Built-in panels (all original concepts):
 
@@ -154,12 +162,12 @@ Lock-screen calibration arrives with Phase 4.
 
 ### 3.3 Long-press context menu ("right-click menu")
 
-A small dark menu with a parchment edge at the touch point, styled like an old MMO
-right-click menu, first item in gold (dark so gold and parchment text pass AA; a
-parchment background would fail with gold text):
+A small dark menu at the touch point, styled like an old MMO right-click menu: an ink
+header bar ("Choose option"), then each option as a verb followed by the item name in
+`text.item` orange, for example "Open **Camera**". Dark so every text colour passes AA:
 
-`Open` · `Move` · `Change icon` · `Examine` (app info) · `Shortcuts ▸` (app shortcuts, later) ·
-`Remove` · `Uninstall` (red) · `Cancel`
+`Open Camera` · `Move Camera` · `Change icon` · `Examine Camera` (app info) ·
+`Shortcuts ▸` (app shortcuts) · `Remove Camera` · `Uninstall Camera` (red) · `Cancel`
 
 Drag starts after a long-press + move, so the menu and drag don't fight.
 
@@ -174,28 +182,42 @@ Drag starts after a long-press + move, so the menu and drag don't fight.
 - Built (Phase 3): `Automatic` (back to the style setting + suggestion), `App's own icon`,
   `Retro-ize`, then Suggested and every item icon by group; `Apply` / `Cancel`. Settings →
   Icons → *Item icons per app* lists every app with its current icon.
-  Rules and storage: [ADR 0011](adr/0011-icon-and-tab-customization.md).
+  Rules and storage: [ADR 0012](adr/0012-icon-and-tab-customization.md).
 
 ### 3.5 Lock screen: the Login Gate (wallpaper)
 
 ```
 ┌──────────────────────────────┐
-│         12:41                │ ← system clock (drawn by Android, not us)
-│  ┌──┐   STONE ARCH   ┌──┐    │
-│  │🔥│                │🔥│    │ ← animated pixel flames on braziers
-│  │  │   ┌────────┐   │  │    │
-│  │  │   │PLAY NOW│   │  │    │ ← plaque, user-calibrated to sit under
-│  │  │   │ (◉)    │   │  │    │   the system fingerprint icon (◉)
-│  └──┘   └────────┘   └──┘    │
+│ brick │ ║col║ vault ║col║ │  │ ← system clock + notifications (top ~28%)
+│ hall  │ ║   ║ ╭───╮ ║   ║ │  │
+│  🔥   │ ║   ║ │ ░ │ ║   ║   🔥│ ← iron braziers on twisted stands, pixel flames
+│  ╤    │ ║   ║ │ ░ │ ║   ║   ╤ │   arched passage opening onto misty light
+│  │ ┌──────────────────────┐ │ │
+│  │ │ Welcome, adventurer  │ │ │ ← slate login panel; greeting = gate title
+│  │ │ ┌──────────────────┐ │ │ │
+│  │ │ │    Play Now      │ │ │ │ ← framed box; the system fingerprint icon (◉)
+│  ┴ │ │       (◉)        │ │ ┴ │   sits in its socket ring
+│    └──────────────────────┘   │
 └──────────────────────────────┘
 ```
 
-- Our own title art and name at the top (no third-party logo). Leave a safe zone for
-  the system clock (top ~30%) and notifications.
-- **Calibration:** Settings → Lock screen → "Align Play Now". The user drags the plaque
-  over a phone outline; presets for common devices; "Test it" tells them to lock the
+Geometry (on a canvas 120 art px wide; y as a fraction of screen height), shared by the
+prototype (`gate.js`, `GATE`) and the wallpaper:
+
+| Part | Where |
+| --- | --- |
+| Clock safe zone | y 0 to 0.28: nothing important drawn there |
+| Columns | x 20–40 and 80–100, full height, plinths 0.80 to the floor at 0.86 |
+| Arched passage | x 44–76, springline 0.47, round top; misty light at the far end (`fieldstone.3/4`) |
+| Braziers | bowls centred at x 10 and 110, bowl top 0.60, stands to the floor; fire grid 22 x 44 |
+| Login panel | 88 x 60 art px, sensor anchor at (44, 38) inside it; Play Now box 66 x 34 at (11, 16) |
+
+- No logo and no third-party title art. The custom gate title is the panel's yellow
+  greeting. Leave the clock and notification area clear.
+- **Calibration:** Settings → Lock screen → "Align Play Now". The user drags the login panel
+  over a phone outline (the panel moves; the scene stays); presets for common devices; "Test it" tells them to lock the
   phone and check. Stored per device in DataStore.
-- Phones without an in-display sensor: plaque at default lower-third position.
+- Phones without an in-display sensor: login panel at the default lower-third position.
 - Static fallback is rendered from the same scene at the device's resolution.
 
 ### 3.6 Onboarding (first run)
@@ -204,7 +226,7 @@ Drag starts after a long-press + move, so the menu and drag don't fight.
 2. Set as Home app (system role dialog) with a one-line why.
 3. Choose a starting layout: **Classic** (themed icons + suggestions applied), **Mine**
    (keep system icons), **Empty**.
-4. Optional: set lock-screen wallpaper + calibrate plaque.
+4. Optional: set lock-screen wallpaper + align the Play Now panel.
 5. Optional permissions, each with a plain-language reason: notification access
    (badges, music), contacts (Companions).
 
@@ -265,7 +287,7 @@ Grouped as users would look for them. ★ = v1, ☆ = later.
 
 **Lock screen**
 - ★ Apply login-gate wallpaper (live / static)
-- ★ Align "Play Now" plaque
+- ★ Align "Play Now" (moves the login panel)
 - ★ Flame animation: On / Low power (8 fps) / Off
 - ★ Unlock transition on/off
 - ★ Title text on the gate (custom text, e.g., "Welcome, Mason")

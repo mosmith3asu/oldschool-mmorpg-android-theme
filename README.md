@@ -37,7 +37,9 @@ a lock-screen wallpaper spike. Phase 1 (UX discovery and design) has design toke
 original pixel icons and a clickable wireframe of the home and lock screens in
 [design/](design/README.md). Phase 2 (launcher MVP) makes the app a Home screen: the 4x7
 inventory with pages, drag and drop and widgets, two tab bars, the Spellbook app drawer
-and Options ([ADR 0009](docs/adr/0009-launcher-mvp-architecture.md)). See
+and Options ([ADR 0009](docs/adr/0009-launcher-mvp-architecture.md)). Phase 4 adds the animated
+login-gate lock screen with Play Now calibration and a still-image fallback
+([ADR 0011](docs/adr/0011-login-gate-wallpaper-implementation.md)). See
 [docs/PLAN.md](docs/PLAN.md), section "Phases".
 
 ## Build
@@ -58,7 +60,7 @@ Requires JDK 17+ (CI uses 21) and the Android SDK (Android Studio sets this up).
 | Module | Purpose |
 | --- | --- |
 | `:app` | Application, `HomeActivity` (the launcher), panel host, Hilt root |
-| `:wallpaper` | Login-gate live wallpaper (Phase 0 spike, full scene in Phase 4) |
+| `:wallpaper` | Login-gate scene renderer, live wallpaper, still lock-screen image and gate settings ([ADR 0011](docs/adr/0011-login-gate-wallpaper-implementation.md)) |
 | `:core:model` | Pure Kotlin models and inventory placement rules (`InventoryGrid`) |
 | `:core:designsystem` | Generated design tokens (`generateDesignTokens`) and stone UI components, screenshot-tested |
 | `:core:data` | Apps (`LauncherApps`, work profile), layout, tabs and settings repositories |
@@ -67,6 +69,7 @@ Requires JDK 17+ (CI uses 21) and the Android SDK (Android Studio sets this up).
 | `:core:testing` | Shared test rules and fakes |
 | `:feature:inventory`, `:feature:tabs`, `:feature:panels`, `:feature:settings`, `:feature:onboarding` | Inventory grid and widgets, tab bars, Spellbook, Options, set-as-Home prompt |
 | `:feature:iconpicker` | Icon picker (Phase 3) |
+| `:feature:gate` | Lock screen setup: Align Play Now, presets, flames, apply live or still |
 
 Shared Gradle config lives in `build-logic/` convention plugins; versions in
 `gradle/libs.versions.toml` ([ADR 0007](docs/adr/0007-build-toolchain-baseline.md)).

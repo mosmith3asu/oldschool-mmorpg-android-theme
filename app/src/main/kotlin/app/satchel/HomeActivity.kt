@@ -1,10 +1,7 @@
 package app.satchel
 
 import android.annotation.SuppressLint
-import android.app.WallpaperManager
 import android.app.role.RoleManager
-import android.content.ActivityNotFoundException
-import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
@@ -17,9 +14,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import app.satchel.feature.gate.GateSetupActivity
 import app.satchel.feature.inventory.widget.WidgetHost
 import app.satchel.feature.settings.SystemActions
-import app.satchel.wallpaper.LoginGateWallpaperService
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -96,7 +93,7 @@ class HomeActivity : ComponentActivity() {
     /**
      * Pulls down the notification shade or Quick Settings. There is no public API for this;
      * like other launchers we call `StatusBarManager` reflectively with EXPAND_STATUS_BAR, and
-     * do nothing if an OEM blocks it (ADR 0011).
+     * do nothing if an OEM blocks it (ADR 0012).
      */
     @SuppressLint("WrongConstant", "PrivateApi", "DiscouragedPrivateApi")
     private fun expandStatusBar(quickSettings: Boolean) {
@@ -107,16 +104,9 @@ class HomeActivity : ComponentActivity() {
         }
     }
 
-    @Suppress("SwallowedException") // Falls back to the generic picker on OEMs without the direct one.
+    /** Options → lock screen: align the Play Now plaque, then apply the gate (live or still). */
     private fun openWallpaperPicker() {
-        val component = ComponentName(this, LoginGateWallpaperService::class.java)
-        val direct = Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
-            .putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, component)
-        try {
-            startActivity(direct)
-        } catch (e: ActivityNotFoundException) {
-            startActivity(Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER))
-        }
+        startActivity(Intent(this, GateSetupActivity::class.java))
     }
 
     private companion object {

@@ -1,4 +1,4 @@
-/* Runtime pixel sprites for the prototype: stone frame 9-slice, tab plates,
+/* Runtime pixel sprites for the prototype: stone pillars and capitals, tab plates,
    slot wells, textures, the Play Now plaque, and stand-in "system" app icons.
    Every colour comes from the design tokens (generated/tokens.css). */
 (function () {
@@ -38,56 +38,91 @@
     return {
       shadow: k("frame-shadow"), body: k("frame-body"), hi: k("frame-highlight"), edge: k("frame-edge"),
       ink: k("frame-outline"), bg: k("inventory-bg"), slot: k("inventory-slot"), hover: k("slot-hover"),
-      plate: k("tab-plate"), ember: k("tab-selected"), gold: k("text-gold"),
+      plate: k("tab-plate"), plateHi: k("tab-highlight"), plateSh: k("tab-shadow"), sel: k("tab-selected"),
+      selHi: css(el, "--ramp-red-1"), gold: k("text-gold"),
     };
   }
 
-  /* 24x24 stone border for border-image (slice 8). Outer ink line, lit bevel,
-     chipped stone noise, inner recessed lip, studs in the corners. */
+  /* 40x40 border-image (slice 4 14) for the inventory: a fluted stone pillar on
+     each side and a thin dark lintel top and bottom. The pillar capitals and
+     bases are separate sprites (capital()) laid over the corners. */
+  const PILLAR = 14;
   function frame(c) {
-    const [cv, g] = canvas(24, 24);
+    const W = 40, H = 40;
+    const [cv, g] = canvas(W, H);
     const r = rng(7);
-    px(g, 0, 0, c.body, 24, 24);
-    for (let i = 0; i < 70; i++) {
-      const x = Math.floor(r() * 24), y = Math.floor(r() * 24);
-      px(g, x, y, r() < 0.5 ? c.hi : c.shadow);
-    }
-    // outer outline and bevel
-    px(g, 0, 0, c.ink, 24, 1); px(g, 0, 23, c.ink, 24, 1); px(g, 0, 0, c.ink, 1, 24); px(g, 23, 0, c.ink, 1, 24);
-    px(g, 1, 1, c.edge, 22, 1); px(g, 1, 1, c.edge, 1, 22);
-    px(g, 1, 22, c.shadow, 22, 1); px(g, 22, 1, c.shadow, 1, 22);
-    // inner recessed lip (inverted bevel) around the 8..15 centre
-    px(g, 6, 6, c.shadow, 12, 1); px(g, 6, 6, c.shadow, 1, 12);
-    px(g, 6, 17, c.hi, 12, 1); px(g, 17, 6, c.hi, 1, 12);
-    px(g, 7, 7, c.ink, 10, 1); px(g, 7, 7, c.ink, 1, 10); px(g, 7, 16, c.ink, 10, 1); px(g, 16, 7, c.ink, 1, 10);
-    // corner studs
-    [[2, 2], [19, 2], [2, 19], [19, 19]].forEach(([x, y]) => {
-      px(g, x, y, c.ink, 3, 3);
-      px(g, x, y, c.edge, 2, 2);
-      px(g, x, y, c.gold, 1, 1);
+    px(g, 0, 0, c.bg, W, H);
+    // lintels
+    [0, H - 4].forEach((y) => {
+      px(g, 0, y, c.ink, W, 4);
+      px(g, 0, y + 1, c.shadow, W, 2);
+      px(g, 0, y === 0 ? y + 1 : y + 2, c.body, W, 1);
     });
-    g.clearRect(8, 8, 8, 8);
+    // pillars: outer gap, ink edge, a shaft lit from the left with three flutes
+    const shaft = [c.hi, c.plateHi, c.plate, c.hi, c.plate, c.edge, c.body, c.hi, c.body, c.shadow];
+    const pillar = (x0, mirror) => {
+      for (let i = 0; i < PILLAR; i++) {
+        const x = mirror ? x0 + PILLAR - 1 - i : x0 + i;
+        let col;
+        if (i < 2) col = c.shadow;
+        else if (i === 2 || i === PILLAR - 1) col = c.ink;
+        else col = shaft[i - 3];
+        px(g, x, 4, col, 1, H - 8);
+      }
+      // a faint joint between drums, and a little wear
+      const sx = mirror ? x0 + 1 : x0 + 3;
+      px(g, sx, 20, c.body, PILLAR - 4, 1);
+      for (let i = 0; i < 8; i++) {
+        const yy = 5 + Math.floor(r() * (H - 10)), xx = sx + Math.floor(r() * (PILLAR - 4));
+        if (yy !== 20) px(g, xx, yy, r() < 0.5 ? c.hi : c.body);
+      }
+    };
+    pillar(0, false);
+    pillar(W - PILLAR, true);
+    g.clearRect(PILLAR, 4, W - 2 * PILLAR, H - 8);
     return cv.toDataURL();
   }
 
-  /* 36x36 tab plate. Selected = pressed in (inverted bevel) plus an ember rim. */
+  /* 18x10 pillar capital (bottom = false) or base (bottom = true), placed over
+     the top and bottom ends of each pillar. */
+  function capital(c, bottom) {
+    const [cv, g] = canvas(18, 10);
+    const rows = [
+      [0, 18, c.ink], [1, 16, c.plateHi], [1, 16, c.plate], [1, 16, c.hi], [0, 18, c.ink],
+      [2, 14, c.plateHi], [2, 14, c.edge], [2, 14, c.body], [1, 16, c.ink], [3, 12, c.ink],
+    ];
+    rows.forEach(([x, w, col], i) => {
+      const y = bottom ? 9 - i : i;
+      px(g, x, y, col, w, 1);
+      if (col !== c.ink) { px(g, x, y, c.ink, 1, 1); px(g, x + w - 1, y, c.ink, 1, 1); }
+    });
+    return cv.toDataURL();
+  }
+
+  /* 36x36 tab plate: dressed stone with clipped corners and a lit bevel.
+     Selected = pressed in (inverted bevel) with a dark red fill. */
   function plate(c, selected) {
     const [cv, g] = canvas(36, 36);
     const r = rng(selected ? 11 : 3);
+    const fill = selected ? c.sel : c.plate;
     px(g, 0, 0, c.ink, 36, 36);
-    px(g, 1, 1, selected ? c.shadow : c.plate, 34, 34);
-    for (let i = 0; i < 40; i++) {
-      const x = 2 + Math.floor(r() * 32), y = 2 + Math.floor(r() * 32);
-      px(g, x, y, r() < 0.5 ? c.body : c.shadow);
+    px(g, 1, 1, fill, 34, 34);
+    for (let i = 0; i < 46; i++) {
+      const x = 3 + Math.floor(r() * 30), y = 3 + Math.floor(r() * 30);
+      px(g, x, y, selected ? c.selHi : r() < 0.55 ? c.edge : c.hi);
     }
     if (selected) {
       px(g, 1, 1, c.ink, 34, 2); px(g, 1, 1, c.ink, 2, 34);
-      px(g, 3, 3, c.ember, 30, 1); px(g, 3, 3, c.ember, 1, 30); px(g, 3, 32, c.ember, 30, 1); px(g, 32, 3, c.ember, 1, 30);
-      px(g, 1, 34, c.hi, 34, 1); px(g, 34, 1, c.hi, 1, 34);
+      px(g, 3, 3, c.selHi, 31, 1); px(g, 3, 3, c.selHi, 1, 31);
+      px(g, 1, 34, c.plateHi, 34, 1); px(g, 34, 1, c.plateHi, 1, 34);
     } else {
-      px(g, 1, 1, c.edge, 34, 1); px(g, 1, 1, c.edge, 1, 34);
-      px(g, 1, 34, c.shadow, 34, 1); px(g, 34, 1, c.shadow, 1, 34);
+      px(g, 1, 1, c.plateHi, 34, 2); px(g, 1, 1, c.plateHi, 2, 34);
+      px(g, 1, 33, c.plateSh, 34, 2); px(g, 33, 1, c.plateSh, 2, 34);
     }
+    // clipped corners
+    [[0, 0], [34, 0], [0, 34], [34, 34]].forEach(([x, y]) => g.clearRect(x, y, 2, 2));
+    [[1, 1], [34, 1], [1, 34], [34, 34]].forEach(([x, y]) => px(g, x, y, c.ink));
+    [[2, 0], [0, 2], [33, 0], [35, 2], [0, 33], [2, 35], [35, 33], [33, 35]].forEach(([x, y]) => px(g, x, y, c.ink));
     return cv.toDataURL();
   }
 
@@ -105,33 +140,57 @@
     const [cv, g] = canvas(16, 16);
     const r = rng(23);
     px(g, 0, 0, c.bg, 16, 16);
-    for (let i = 0; i < 18; i++) px(g, Math.floor(r() * 16), Math.floor(r() * 16), r() < 0.6 ? c.slot : c.hover);
+    for (let i = 0; i < 6; i++) px(g, Math.floor(r() * 16), Math.floor(r() * 16), r() < 0.5 ? c.slot : c.hover);
     return cv.toDataURL();
   }
 
-  /* Wooden Play Now plaque, 64x40. A socket ring at (32,27) marks where the
-     system fingerprint icon should sit. */
+  /* Slate login panel, 88x60 (window.Gate.GATE.panel): rounded marbled slate
+     with a framed Play Now box. A socket ring at the panel anchor marks where
+     the system fingerprint icon should sit. */
   function plaque(root) {
     const v = (n) => css(root, "--ramp-" + n);
-    const [cv, g] = canvas(64, 40);
+    const P = window.Gate.GATE.panel;
+    const W = P.w, H = P.h, B = P.box;
+    const [cv, g] = canvas(W, H);
     const r = rng(5);
-    px(g, 0, 0, v("ink-0"), 64, 40);
-    px(g, 1, 1, v("wood-2"), 62, 38);
-    for (let y = 1; y < 39; y += 6) px(g, 1, y + 5, v("wood-1"), 62, 1); // planks
-    for (let i = 0; i < 90; i++) px(g, 1 + Math.floor(r() * 62), 1 + Math.floor(r() * 38), r() < 0.5 ? v("wood-3") : v("wood-1"));
-    px(g, 1, 1, v("wood-4"), 62, 1); px(g, 1, 1, v("wood-4"), 1, 38);
-    px(g, 1, 38, v("wood-0"), 62, 1); px(g, 62, 1, v("wood-0"), 1, 38);
-    // iron corner brackets
-    [[1, 1], [56, 1], [1, 32], [56, 32]].forEach(([x, y]) => {
-      px(g, x, y, v("iron-1"), 7, 7); px(g, x + 1, y + 1, v("iron-3"), 5, 5); px(g, x + 3, y + 3, v("ink-0"), 1, 1);
-    });
+    // two octaves of value noise for the marbling
+    const grid = (gw, gh) => Array.from({ length: (gw + 1) * (gh + 1) }, () => r());
+    const n1 = grid(8, 6), n2 = grid(18, 12);
+    const sample = (n, gw, gh, x, y) => {
+      const fx = (x / W) * gw, fy = (y / H) * gh, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0;
+      const at = (i, j) => n[(y0 + j) * (gw + 1) + x0 + i];
+      return (at(0, 0) * (1 - tx) + at(1, 0) * tx) * (1 - ty) + (at(0, 1) * (1 - tx) + at(1, 1) * tx) * ty;
+    };
+    const rad = 5;
+    const inside = (x, y, inset) => {
+      const cx = Math.min(Math.max(x + 0.5, rad + inset), W - rad - inset), cy = Math.min(Math.max(y + 0.5, rad + inset), H - rad - inset);
+      return Math.hypot(x + 0.5 - cx, y + 0.5 - cy) <= rad - inset + 0.01 * inset && x >= inset && y >= inset && x < W - inset && y < H - inset;
+    };
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (!inside(x, y, 0)) continue;
+      let c;
+      if (!inside(x, y, 1)) c = "ink-0";
+      else if (!inside(x, y, 2)) c = "ink-0";
+      else if (!inside(x, y, 3)) c = x + y < W * 0.4 + H * 0.4 && (y < 4 || x < 4) ? "granite-4" : y > H - 5 || x > W - 5 ? "granite-0" : "granite-3";
+      else {
+        const m = sample(n1, 8, 6, x, y) * 0.65 + sample(n2, 18, 12, x, y) * 0.35;
+        const vein = Math.abs(sample(n2, 18, 12, x, y) - 0.5) < 0.025;
+        c = vein ? "granite-1" : m > 0.62 ? "granite-3" : m < 0.4 ? "granite-1" : "granite-2";
+      }
+      px(g, x, y, v(c));
+    }
+    // Play Now box: ink frame, dark inset, faint speckle
+    px(g, B.x, B.y, v("ink-0"), B.w, B.h);
+    px(g, B.x + 2, B.y + 2, v("granite-1"), B.w - 4, B.h - 4);
+    px(g, B.x + 2, B.y + 2, v("granite-0"), B.w - 4, 1); px(g, B.x + 2, B.y + 2, v("granite-0"), 1, B.h - 4);
+    px(g, B.x + 1, B.y + B.h - 1, v("granite-3"), B.w - 1, 1); px(g, B.x + B.w - 1, B.y + 1, v("granite-3"), 1, B.h - 1);
+    for (let i = 0; i < 40; i++) px(g, B.x + 3 + Math.floor(r() * (B.w - 6)), B.y + 3 + Math.floor(r() * (B.h - 6)), v("granite-2"));
     // socket ring
-    const cx = 32, cy = 27;
-    for (let y = 0; y < 40; y++) for (let x = 0; x < 64; x++) {
+    const cx = P.ax, cy = P.ay;
+    for (let y = cy - 9; y <= cy + 9; y++) for (let x = cx - 9; x <= cx + 9; x++) {
       const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
-      if (d <= 9 && d > 7.6) px(g, x, y, y < cy ? v("gold-1") : v("gold-3"));
-      else if (d <= 7.6 && d > 6.6) px(g, x, y, v("ink-0"));
-      else if (d <= 6.6) px(g, x, y, v("wood-0"));
+      if (d <= 8.6 && d > 7.4) px(g, x, y, v(y < cy ? "granite-0" : "granite-3"));
+      else if (d <= 7.4) px(g, x, y, v("granite-1"));
     }
     return cv.toDataURL();
   }
@@ -207,7 +266,7 @@
     if (paletteMemo) return paletteMemo;
     const st = getComputedStyle(root);
     const out = [];
-    for (const ramp of ["stone", "granite", "sand", "leather", "wood", "hide", "parchment", "bone", "gold", "iron", "red", "ember", "green", "blue", "violet", "teal"]) {
+    for (const ramp of ["stone", "granite", "fieldstone", "sand", "leather", "wood", "hide", "parchment", "bone", "gold", "iron", "red", "ember", "green", "blue", "violet", "teal"]) {
       for (let i = 0; i < 5; i++) {
         const v = st.getPropertyValue(`--ramp-${ramp}-${i}`).trim();
         if (v) out.push(v);
@@ -242,5 +301,5 @@
     g.closePath();
   }
 
-  window.Sprites = { themeColors, frame, plate, well, texture, plaque, ownIcon, retroIcon, hexToRgb, rng, css };
+  window.Sprites = { themeColors, frame, capital, plate, well, texture, plaque, ownIcon, retroIcon, hexToRgb, rng, css };
 })();

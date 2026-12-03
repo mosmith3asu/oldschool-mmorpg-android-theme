@@ -1,4 +1,4 @@
-# 0011. Icon and tab customization (Phase 3)
+# 0012. Icon and tab customization (Phase 3)
 
 - Status: Proposed (accept at the Phase 3 review)
 - Date: 2026-12-03

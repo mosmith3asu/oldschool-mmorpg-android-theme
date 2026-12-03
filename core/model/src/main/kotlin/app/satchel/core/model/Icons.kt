@@ -42,7 +42,7 @@ enum class IconStyle {
     APP_ICONS
 }
 
-/** How the launcher decides which icon an app gets (ADR 0011). */
+/** How the launcher decides which icon an app gets (ADR 0012). */
 object IconRules {
     /**
      * 1. A per-app [override] always wins.

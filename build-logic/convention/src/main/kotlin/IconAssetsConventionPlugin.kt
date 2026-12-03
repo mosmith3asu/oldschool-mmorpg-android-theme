@@ -20,7 +20,7 @@ import org.gradle.kotlin.dsl.register
  * Ships the icon PNGs and `catalog.json` from `art/icons/` as assets under `icons/`
  * (ADR 0005, amended by ADR 0008). Only the PNGs and the catalog are copied; the Python
  * sources next to them stay out of the APK. The art palette (`design/palette.gpl`) ships
- * too, for the retro-ize filter (ADR 0011).
+ * too, for the retro-ize filter (ADR 0012).
  */
 class IconAssetsConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
