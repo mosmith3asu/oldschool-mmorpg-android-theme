@@ -38,7 +38,7 @@ reasoning behind big choices in [adr/](adr/).
 
 ---
 
-## 2. Decision needed first: original art vs. RuneScape assets
+## 2. Decided: original art, not RuneScape assets
 
 The reference screenshots are Old School RuneScape (OSRS). Its name, logo, icons, sprites,
 fonts and login art belong to Jagex. Jagex's
@@ -55,7 +55,7 @@ permission (Intellectual Property and Impersonation policies).
 | B. Ask Jagex for a commercial licence | Real OSRS look. | Very unlikely to be granted for a solo $0.99 app; months of delay. |
 | C. Ship OSRS assets anyway | Exact look. | Takedown, Play account strike or termination, possible legal claim. Not an option for a paid app. |
 
-**Plan assumes Option A.** It's recorded in
+**Decided: Option A** (confirmed by Mason 2026-12-03). It is recorded in
 [ADR 0002](adr/0002-original-art-no-third-party-ip.md). Practical consequences:
 
 - Public name, icon, screenshots and store text must not say "RuneScape", "OSRS",

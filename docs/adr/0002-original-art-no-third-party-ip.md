@@ -1,6 +1,6 @@
 # 0002. Ship original art; no Jagex / RuneScape intellectual property
 
-- Status: **Proposed — needs Mason's confirmation**
+- Status: Accepted (confirmed by Mason, 2026-12-03)
 - Date: 2026-12-03
 
 ## Context
