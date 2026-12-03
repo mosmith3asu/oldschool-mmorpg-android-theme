@@ -35,7 +35,9 @@ testing).
 Phase 0 (foundations) is done: the project builds, CI is green, and the debug APK contains
 a lock-screen wallpaper spike. Phase 1 (UX discovery and design) has design tokens, 45
 original pixel icons and a clickable wireframe of the home and lock screens in
-[design/](design/README.md). The launcher itself arrives in Phase 2. See
+[design/](design/README.md). Phase 2 (launcher MVP) makes the app a Home screen: the 4x7
+inventory with pages, drag and drop and widgets, two tab bars, the Spellbook app drawer
+and Options ([ADR 0009](docs/adr/0009-launcher-mvp-architecture.md)). See
 [docs/PLAN.md](docs/PLAN.md), section "Phases".
 
 ## Build
@@ -55,13 +57,16 @@ Requires JDK 17+ (CI uses 21) and the Android SDK (Android Studio sets this up).
 
 | Module | Purpose |
 | --- | --- |
-| `:app` | Application, entry activity, Hilt root |
+| `:app` | Application, `HomeActivity` (the launcher), panel host, Hilt root |
 | `:wallpaper` | Login-gate live wallpaper (Phase 0 spike, full scene in Phase 4) |
-| `:core:model` | Pure Kotlin models: inventory slots, tabs, icon ids |
-| `:core:designsystem` | Tokens and stone UI components, screenshot-tested |
+| `:core:model` | Pure Kotlin models and inventory placement rules (`InventoryGrid`) |
+| `:core:designsystem` | Generated design tokens (`generateDesignTokens`) and stone UI components, screenshot-tested |
+| `:core:data` | Apps (`LauncherApps`, work profile), layout, tabs and settings repositories |
+| `:core:database`, `:core:datastore` | Room (layout, tabs) and DataStore (settings) |
+| `:core:icons` | Icon catalog and PNGs shipped from `art/icons` |
 | `:core:testing` | Shared test rules and fakes |
-| `:core:data`, `:core:database`, `:core:datastore`, `:core:icons` | Empty until Phases 2–3 |
-| `:feature:*` | Inventory, tabs, panels, icon picker, settings, onboarding (empty until Phase 2) |
+| `:feature:inventory`, `:feature:tabs`, `:feature:panels`, `:feature:settings`, `:feature:onboarding` | Inventory grid and widgets, tab bars, Spellbook, Options, set-as-Home prompt |
+| `:feature:iconpicker` | Icon picker (Phase 3) |
 
 Shared Gradle config lives in `build-logic/` convention plugins; versions in
 `gradle/libs.versions.toml` ([ADR 0007](docs/adr/0007-build-toolchain-baseline.md)).

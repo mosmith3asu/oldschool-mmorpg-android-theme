@@ -12,23 +12,30 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
-/** A raised stone button with a 48dp minimum touch target. */
+/** A raised stone button with a 48dp minimum touch target. [danger] uses the destructive fill. */
 @Composable
-fun StoneButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun StoneButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, danger: Boolean = false) {
     val colors = SatchelTheme.colors
     Box(
         modifier =
         modifier
-            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+            .defaultMinSize(minWidth = SatchelDimens.TouchMin, minHeight = SatchelDimens.TouchMin)
             .clickable(role = Role.Button, onClick = onClick)
-            .background(colors.stone)
-            .drawBehind { drawBevel(4.dp.toPx(), colors.stoneLight, colors.stoneDark, colors.mortar) }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .background(if (danger) colors.accentDanger else colors.frameBody)
+            .drawBehind { drawBevel(4.dp.toPx(), colors.frameEdge, colors.frameShadow, colors.frameOutline) }
+            .padding(horizontal = SatchelDimens.Space4, vertical = SatchelDimens.Space3),
         contentAlignment = Alignment.Center
     ) {
-        BasicText(text = text, style = TextStyle(color = colors.parchment, fontSize = 16.sp))
+        BasicText(
+            text = text,
+            style = TextStyle(
+                color = colors.textParchment,
+                fontSize = SatchelDimens.FontBody,
+                textAlign = TextAlign.Center
+            )
+        )
     }
 }

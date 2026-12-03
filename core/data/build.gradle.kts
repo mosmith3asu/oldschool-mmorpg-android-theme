@@ -1,9 +1,14 @@
-// Repositories: apps (LauncherApps), layout (Room), settings (DataStore), icons. Phase 2.
+// Repositories: apps (LauncherApps), layout + tabs (Room), settings (DataStore).
 plugins {
     alias(libs.plugins.satchel.android.library)
+    alias(libs.plugins.satchel.android.hilt)
 }
 
 dependencies {
     api(projects.core.model)
-    implementation(libs.kotlinx.coroutines.core)
+    api(projects.core.datastore)
+    implementation(projects.core.database)
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.kotlinx.coroutines.android)
+    testImplementation(projects.core.testing)
 }

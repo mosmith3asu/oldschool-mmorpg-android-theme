@@ -1,8 +1,12 @@
-// Proto DataStore + serializers for settings. Phase 2.
+// Preferences DataStore for launcher settings and first-run flags.
 plugins {
     alias(libs.plugins.satchel.android.library)
+    alias(libs.plugins.satchel.android.hilt)
 }
 
 dependencies {
-    implementation(projects.core.model)
+    api(projects.core.model)
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.kotlinx.coroutines.core)
+    testImplementation(libs.kotlinx.coroutines.test)
 }

@@ -6,9 +6,13 @@ naming:
     # Composable functions are PascalCase.
     ignoreAnnotated: ['Composable']
   TopLevelPropertyNaming:
-    constantPattern: '[A-Z][A-Za-z0-9]*'
+    # PascalCase for Compose values (Dp, Color), SCREAMING_SNAKE for const val (ktlint).
+    constantPattern: '[A-Z][_A-Za-z0-9]*'
 
 complexity:
+  TooManyFunctions:
+    # Interface implementations (e.g. gesture callbacks) don't add design surface.
+    ignoreOverridden: true
   LongParameterList:
     # Stateless composables take state + several lambdas by design (UDF).
     ignoreAnnotated: ['Composable']

@@ -1,8 +1,15 @@
-// Icon catalog loader (assets/icons/catalog.json) and suggestion engine (ADR 0005). Phase 3.
+// Icon catalog loader (assets/icons/catalog.json, shipped from art/icons) - ADR 0005, 0008.
 plugins {
     alias(libs.plugins.satchel.android.library)
+    alias(libs.plugins.satchel.android.hilt)
+    alias(libs.plugins.satchel.icon.assets)
 }
 
 dependencies {
-    implementation(projects.core.model)
+    api(projects.core.model)
+    implementation(libs.kotlinx.coroutines.core)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.test.ext.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
 }
