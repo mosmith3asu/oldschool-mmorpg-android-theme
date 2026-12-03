@@ -35,6 +35,8 @@ A short "gate opens" transition in the launcher after unlock is an optional flou
 
 ## Open questions for the Phase 0 spike
 
+Run the manual protocol in [docs/spikes/lock-screen.md](../spikes/lock-screen.md).
+
 - Which devices let a third-party live wallpaper go on the **lock screen only**
   (Pixel's picker on Android 14+ offers home/lock/both; Samsung and others vary)?
   Our launcher draws its own opaque or semi-opaque inventory, so "both" is acceptable.

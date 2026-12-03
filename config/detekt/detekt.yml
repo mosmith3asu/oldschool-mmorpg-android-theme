@@ -1,0 +1,30 @@
+# Builds on detekt's default config (buildUponDefaultConfig = true).
+# Only overrides live here.
+
+naming:
+  FunctionNaming:
+    # Composable functions are PascalCase.
+    ignoreAnnotated: ['Composable']
+  TopLevelPropertyNaming:
+    constantPattern: '[A-Z][A-Za-z0-9]*'
+
+complexity:
+  LongParameterList:
+    # Stateless composables take state + several lambdas by design (UDF).
+    ignoreAnnotated: ['Composable']
+
+style:
+  MagicNumber:
+    # Pixel-art drawing and design tokens are full of intentional literals.
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+    excludes: ['**/test/**', '**/designsystem/**', '**/wallpaper/**']
+  UnusedPrivateMember:
+    ignoreAnnotated: ['Preview']
+
+Compose:
+  ModifierMissing:
+    active: true
+  CompositionLocalAllowlist:
+    active: true
+    allowedCompositionLocals: LocalSatchelColors,LocalPixelScale

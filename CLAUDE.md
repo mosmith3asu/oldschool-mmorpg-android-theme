@@ -8,3 +8,6 @@
 - Icons: one PNG per icon + `catalog.json`, persisted by string id (ADR 0005).
 - No `INTERNET` permission, no analytics SDKs (ADR 0006).
 - Record new significant decisions as ADRs. Keep docs in sync with code.
+- Build config: convention plugins in `build-logic/`, versions only in
+  `gradle/libs.versions.toml`. Features must not depend on other features.
+- Before pushing: `./gradlew spotlessApply detekt lintDebug testDebugUnitTest verifyRoborazziDebug`.
