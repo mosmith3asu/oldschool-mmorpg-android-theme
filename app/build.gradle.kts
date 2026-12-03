@@ -37,6 +37,7 @@ dependencies {
     implementation(projects.feature.panels)
     implementation(projects.feature.settings)
     implementation(projects.feature.onboarding)
+    implementation(projects.feature.iconpicker)
     implementation(projects.feature.gate)
     implementation(projects.wallpaper)
     implementation(libs.androidx.core.ktx)

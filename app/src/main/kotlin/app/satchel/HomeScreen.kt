@@ -26,7 +26,11 @@ import app.satchel.core.designsystem.StoneFrame
 import app.satchel.core.designsystem.pixelScaleFor
 import app.satchel.core.model.ActionId
 import app.satchel.core.model.Bar
+import app.satchel.core.model.ComponentKey
 import app.satchel.core.model.PanelId
+import app.satchel.core.model.TabSlot
+import app.satchel.feature.iconpicker.IconPickerScreen
+import app.satchel.feature.iconpicker.ItemIconsScreen
 import app.satchel.feature.inventory.InventoryScreen
 import app.satchel.feature.onboarding.SetHomePrompt
 import app.satchel.feature.panels.ComingSoonPanel
@@ -34,28 +38,38 @@ import app.satchel.feature.panels.SpellbookScreen
 import app.satchel.feature.settings.SettingsScreen
 import app.satchel.feature.settings.SystemActions
 import app.satchel.feature.tabs.TabBar
+import app.satchel.feature.tabs.TabCustomizeScreen
+import app.satchel.feature.tabs.TabRef
 import app.satchel.feature.tabs.panelLabel
 
 /**
  * The launcher shell: top tab bar, the selected panel inside a stone frame, bottom tab bar.
  * [homePresses] increases each time Home is pressed while the launcher is already showing.
  */
+@Suppress("LongMethod") // The shell wires the features together; panels and overlays are split out below.
 @Composable
 fun HomeScreen(
     homePresses: Int,
     system: SystemActions,
+    host: HostActions,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val frameStyle by viewModel.frameStyle.collectAsStateWithLifecycle()
     val promptDismissed by viewModel.homePromptDismissed.collectAsStateWithLifecycle()
     var panel by rememberSaveable { mutableStateOf(PanelId.INVENTORY) }
+    var overlay by remember { mutableStateOf<HomeOverlay?>(null) }
     var searchRequests by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(homePresses) {
-        if (homePresses > 0) panel = PanelId.INVENTORY
+        if (homePresses > 0) {
+            overlay = null
+            panel = PanelId.INVENTORY
+        }
     }
-    BackHandler(enabled = panel != PanelId.INVENTORY) { panel = PanelId.INVENTORY }
+    BackHandler(enabled = overlay != null || panel != PanelId.INVENTORY) {
+        if (overlay != null) overlay = null else panel = PanelId.INVENTORY
+    }
 
     val onAction: (ActionId) -> Unit = { action ->
         when (action) {
@@ -64,9 +78,16 @@ fun HomeScreen(
                 searchRequests++
             }
             ActionId.SETTINGS -> panel = PanelId.SETTINGS
-            ActionId.NOTIFICATIONS -> Unit // Needs a system API we don't use yet (Phase 3).
+            else -> runHostAction(action, host, viewModel)
         }
     }
+    val onCustomize: (TabSlot) -> Unit = { overlay = HomeOverlay.CustomizeTab(TabRef(it.bar, it.index)) }
+    val systemWithScreens = system.copy(
+        onOpenItemIcons = { overlay = HomeOverlay.ItemIcons },
+        onCustomizeTabs = { overlay = HomeOverlay.CustomizeTab(null) }
+    )
+    val close: () -> Unit = { overlay = null }
+    val onPanelSelect: (PanelId) -> Unit = { panel = it }
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         SatchelTheme(colors = SatchelTheme.colorsFor(frameStyle), pixelScale = pixelScaleFor(constraints.maxWidth)) {
@@ -77,7 +98,7 @@ fun HomeScreen(
                     .padding(horizontal = SatchelDimens.Space1),
                 verticalArrangement = Arrangement.spacedBy(SatchelDimens.Space1)
             ) {
-                TabBar(Bar.TOP, selectedPanel = panel, onPanelSelect = { panel = it }, onAction = onAction)
+                TabBar(Bar.TOP, panel, onPanelSelect, onAction, onCustomize)
                 if (!system.isDefaultHome && !promptDismissed) {
                     SetHomePrompt(onSetHome = system.onSetHome, onDismiss = { viewModel.dismissHomePrompt() })
                 }
@@ -87,15 +108,58 @@ fun HomeScreen(
                         .fillMaxWidth(),
                     background = SatchelTheme.colors.inventoryBg
                 ) {
-                    when (panel) {
-                        PanelId.INVENTORY -> InventoryScreen(resetSignal = homePresses)
-                        PanelId.SPELLBOOK -> SpellbookScreen(focusSearch = searchRequests)
-                        PanelId.SETTINGS -> SettingsScreen(system = system)
-                        else -> ComingSoonPanel(title = stringResource(panelLabel(panel)))
+                    val current = overlay
+                    if (current != null) {
+                        OverlayContent(current, onClose = close)
+                    } else {
+                        PanelContent(
+                            panel = panel,
+                            homePresses = homePresses,
+                            searchRequests = searchRequests,
+                            system = systemWithScreens,
+                            onChangeIcon = { overlay = HomeOverlay.ChangeIcon(it) }
+                        )
                     }
                 }
-                TabBar(Bar.BOTTOM, selectedPanel = panel, onPanelSelect = { panel = it }, onAction = onAction)
+                TabBar(Bar.BOTTOM, panel, onPanelSelect, onAction, onCustomize)
             }
         }
+    }
+}
+
+/** Tab actions the activity or settings carry out. */
+private fun runHostAction(action: ActionId, host: HostActions, viewModel: HomeViewModel) {
+    when (action) {
+        ActionId.NOTIFICATIONS -> host.onExpandNotifications()
+        ActionId.QUICK_SETTINGS -> host.onExpandQuickSettings()
+        ActionId.WALLPAPER -> host.onPickWallpaper()
+        ActionId.TOGGLE_LABELS -> viewModel.toggleLabels()
+        ActionId.TOGGLE_LOCK_LAYOUT -> viewModel.toggleLockLayout()
+        ActionId.SEARCH, ActionId.SETTINGS -> Unit // Handled by the shell (they switch panels).
+    }
+}
+
+@Composable
+private fun OverlayContent(overlay: HomeOverlay, onClose: () -> Unit) {
+    when (overlay) {
+        is HomeOverlay.ChangeIcon -> IconPickerScreen(overlay.component, onClose = onClose)
+        HomeOverlay.ItemIcons -> ItemIconsScreen(onClose = onClose)
+        is HomeOverlay.CustomizeTab -> TabCustomizeScreen(overlay.tab, onClose = onClose)
+    }
+}
+
+@Composable
+private fun PanelContent(
+    panel: PanelId,
+    homePresses: Int,
+    searchRequests: Int,
+    system: SystemActions,
+    onChangeIcon: (ComponentKey) -> Unit
+) {
+    when (panel) {
+        PanelId.INVENTORY -> InventoryScreen(resetSignal = homePresses, onChangeIcon = onChangeIcon)
+        PanelId.SPELLBOOK -> SpellbookScreen(focusSearch = searchRequests)
+        PanelId.SETTINGS -> SettingsScreen(system = system)
+        else -> ComingSoonPanel(title = stringResource(panelLabel(panel)))
     }
 }

@@ -22,4 +22,7 @@ object DatabaseModule {
 
     @Provides
     fun tabDao(database: SatchelDatabase): TabDao = database.tabDao()
+
+    @Provides
+    fun iconOverrideDao(database: SatchelDatabase): IconOverrideDao = database.iconOverrideDao()
 }

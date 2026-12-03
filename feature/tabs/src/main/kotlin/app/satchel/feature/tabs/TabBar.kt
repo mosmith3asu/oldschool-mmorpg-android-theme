@@ -20,7 +20,8 @@ import app.satchel.core.model.TabTarget
 
 /**
  * One of the two 7-tab bars. Panel tabs report [onPanelSelect], action tabs [onAction];
- * app tabs launch the app directly.
+ * app tabs launch the app directly. Long-press (or the accessibility action) on any tab
+ * reports [onCustomize] (DESIGN.md §4).
  */
 @Composable
 fun TabBar(
@@ -28,6 +29,7 @@ fun TabBar(
     selectedPanel: PanelId,
     onPanelSelect: (PanelId) -> Unit,
     onAction: (ActionId) -> Unit,
+    onCustomize: (TabSlot) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TabsViewModel = hiltViewModel()
 ) {
@@ -35,45 +37,56 @@ fun TabBar(
     TabBarContent(
         tabs = if (bar == Bar.TOP) state.top else state.bottom,
         selectedPanel = selectedPanel,
-        onTabClick = { target ->
-            when (target) {
+        mirrored = state.leftHanded,
+        onTabClick = { slot ->
+            when (val target = slot.target) {
                 is TabTarget.Panel -> onPanelSelect(target.id)
                 is TabTarget.Action -> onAction(target.id)
                 is TabTarget.LaunchApp -> viewModel.launch(target.component)
-                TabTarget.Empty -> Unit
+                TabTarget.Empty -> onCustomize(slot) // An empty tab offers to fill it.
             }
         },
+        onTabLongClick = onCustomize,
         modifier = modifier
     )
 }
 
-/** Stateless bar, used by previews and screenshot tests. */
+/** Stateless bar, used by previews and screenshot tests. [mirrored] reverses the order (left-handed mode). */
 @Composable
 fun TabBarContent(
     tabs: List<TabUi>,
     selectedPanel: PanelId,
-    onTabClick: (TabTarget) -> Unit,
-    modifier: Modifier = Modifier
+    onTabClick: (TabSlot) -> Unit,
+    modifier: Modifier = Modifier,
+    mirrored: Boolean = false,
+    onTabLongClick: (TabSlot) -> Unit = {}
 ) {
+    val customize = stringResource(R.string.tab_customize)
     Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-        tabs.forEach { tab ->
+        (if (mirrored) tabs.asReversed() else tabs).forEach { tab ->
             val target = tab.slot.target
             TabButton(
                 icon = tab.icon,
                 label = tabLabel(tab),
                 selected = target is TabTarget.Panel && target.id == selectedPanel,
-                onClick = { onTabClick(target) },
-                pixelArt = tab.isPixelArt
+                onClick = { onTabClick(tab.slot) },
+                pixelArt = tab.isPixelArt,
+                onLongClick = { onTabLongClick(tab.slot) },
+                longClickLabel = customize
             )
         }
     }
 }
 
 @Composable
-private fun tabLabel(tab: TabUi): String = when (val target = tab.slot.target) {
+internal fun tabLabel(tab: TabUi): String = targetLabel(tab.slot.target, tab.appLabel)
+
+/** Name of a tab target for buttons and announcements. */
+@Composable
+internal fun targetLabel(target: TabTarget, appLabel: String?): String = when (target) {
     is TabTarget.Panel -> stringResource(panelLabel(target.id))
     is TabTarget.Action -> stringResource(actionLabel(target.id))
-    is TabTarget.LaunchApp -> tab.appLabel ?: stringResource(R.string.tab_app_missing)
+    is TabTarget.LaunchApp -> appLabel ?: stringResource(R.string.tab_app_missing)
     TabTarget.Empty -> stringResource(R.string.tab_empty)
 }
 
@@ -87,10 +100,14 @@ fun panelLabel(id: PanelId): Int = when (id) {
     PanelId.SETTINGS -> R.string.panel_options
 }
 
-private fun actionLabel(id: ActionId): Int = when (id) {
+internal fun actionLabel(id: ActionId): Int = when (id) {
     ActionId.NOTIFICATIONS -> R.string.action_notifications
     ActionId.SEARCH -> R.string.action_search
     ActionId.SETTINGS -> R.string.panel_options
+    ActionId.QUICK_SETTINGS -> R.string.action_quick_settings
+    ActionId.WALLPAPER -> R.string.action_wallpaper
+    ActionId.TOGGLE_LABELS -> R.string.action_toggle_labels
+    ActionId.TOGGLE_LOCK_LAYOUT -> R.string.action_toggle_lock
 }
 
 @Preview

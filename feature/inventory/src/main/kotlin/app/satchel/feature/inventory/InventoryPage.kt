@@ -1,6 +1,5 @@
 package app.satchel.feature.inventory
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,8 +13,6 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.FilterQuality
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -29,8 +26,11 @@ import androidx.compose.ui.unit.min
 import app.satchel.core.designsystem.LabelText
 import app.satchel.core.designsystem.SatchelArt
 import app.satchel.core.designsystem.SatchelTheme
+import app.satchel.core.designsystem.SlotIcon
+import app.satchel.core.designsystem.SlotIconImage
 import app.satchel.core.model.ComponentKey
 import app.satchel.core.model.HomeItem
+import app.satchel.core.model.IconChoice
 import app.satchel.core.model.Inventory
 import app.satchel.core.model.SlotPos
 import app.satchel.core.model.covers
@@ -56,7 +56,7 @@ internal fun InventoryPage(
     hidden: HomeItem?,
     highlight: SlotPos?,
     a11y: SlotA11y,
-    loadIcon: suspend (ComponentKey, Int) -> ImageBitmap?,
+    loadIcon: suspend (ComponentKey, IconChoice, Int) -> SlotIcon?,
     widgets: WidgetRenderer,
     onWidgetLongPress: (HomeItem.Widget) -> Unit,
     modifier: Modifier = Modifier
@@ -170,27 +170,22 @@ internal fun AppItem(
     component: ComponentKey,
     cell: CellSize,
     showLabels: Boolean,
-    loadIcon: suspend (ComponentKey, Int) -> ImageBitmap?,
+    loadIcon: suspend (ComponentKey, IconChoice, Int) -> SlotIcon?,
     modifier: Modifier = Modifier
 ) {
     val density = LocalDensity.current
     val scale = SatchelTheme.pixelScale
     val iconDp = min(with(density) { (SatchelArt.ITEM_ICON * scale).toDp() }, min(cell.width, cell.height) * ICON_FILL)
     val iconPx = with(density) { iconDp.roundToPx() }
-    val bitmap by produceState<ImageBitmap?>(null, component, iconPx, loadIcon) { value = loadIcon(component, iconPx) }
+    val icon by produceState<SlotIcon?>(null, component, ui.icon, iconPx, loadIcon) {
+        value = loadIcon(component, ui.icon, iconPx)
+    }
     Column(
         modifier = modifier.alpha(if (ui.app?.isPaused == true) PAUSED_ALPHA else 1f),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        bitmap?.let {
-            Image(
-                bitmap = it,
-                contentDescription = null,
-                modifier = Modifier.size(iconDp),
-                filterQuality = FilterQuality.Medium
-            )
-        }
+        icon?.let { SlotIconImage(it, iconDp) }
         if (showLabels) LabelText(ui.label)
     }
 }

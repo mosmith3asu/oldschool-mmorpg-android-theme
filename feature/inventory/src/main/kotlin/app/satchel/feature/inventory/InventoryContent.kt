@@ -20,7 +20,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -32,8 +33,10 @@ import androidx.compose.ui.unit.dp
 import app.satchel.core.designsystem.BodyText
 import app.satchel.core.designsystem.SatchelDimens
 import app.satchel.core.designsystem.SatchelTheme
+import app.satchel.core.designsystem.SlotIcon
 import app.satchel.core.model.ComponentKey
 import app.satchel.core.model.HomeItem
+import app.satchel.core.model.IconChoice
 import app.satchel.core.model.Inventory
 import app.satchel.feature.inventory.widget.WidgetChoice
 import kotlin.math.roundToInt
@@ -48,21 +51,25 @@ fun InventoryContent(
     state: InventoryUiState,
     resetSignal: Int,
     actions: InventoryActions,
-    loadIcon: suspend (ComponentKey, Int) -> ImageBitmap?,
+    loadIcon: suspend (ComponentKey, IconChoice, Int) -> SlotIcon?,
     loadWidgetChoices: (cellWidthPx: Int, cellHeightPx: Int) -> List<WidgetChoice>,
     widgets: WidgetRenderer,
     modifier: Modifier = Modifier,
     message: String? = null
 ) {
     val pager = rememberPagerState { state.pageCount }
-    val haptics = LocalHapticFeedback.current
+    val systemHaptics = LocalHapticFeedback.current
+    val haptics = if (state.haptics) systemHaptics else NoHaptics
     val controller = remember(pager, haptics) { InventoryController(pager, haptics, actions) }
     controller.actions = actions
     controller.state = state
 
-    LaunchedEffect(resetSignal) {
+    // Home press (and first load) returns to the default page.
+    LaunchedEffect(resetSignal, state.loaded) {
         controller.reset()
-        if (pager.pageCount > 0) pager.animateScrollToPage(0)
+        if (state.loaded && pager.pageCount > 0) {
+            pager.animateScrollToPage(state.defaultPage.coerceIn(0, pager.pageCount - 1))
+        }
     }
     BackHandler(enabled = controller.overlay != null || controller.moving != null) { controller.dismiss() }
     EdgePageFlip(controller)
@@ -112,7 +119,7 @@ private fun EdgePageFlip(controller: InventoryController) {
 @Composable
 private fun InventoryGrid(
     controller: InventoryController,
-    loadIcon: suspend (ComponentKey, Int) -> ImageBitmap?,
+    loadIcon: suspend (ComponentKey, IconChoice, Int) -> SlotIcon?,
     widgets: WidgetRenderer,
     modifier: Modifier = Modifier
 ) {
@@ -190,6 +197,11 @@ private fun BottomStrip(dragging: Boolean, page: Int, pageCount: Int, modifier: 
             }
         }
     }
+}
+
+/** Used when the Haptics setting is off. */
+private object NoHaptics : HapticFeedback {
+    override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) = Unit
 }
 
 private val EdgeDp = 24.dp

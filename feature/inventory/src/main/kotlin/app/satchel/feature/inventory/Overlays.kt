@@ -1,6 +1,5 @@
 package app.satchel.feature.inventory
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -25,8 +24,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.FilterQuality
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
@@ -40,10 +37,13 @@ import app.satchel.core.designsystem.SatchelDimens
 import app.satchel.core.designsystem.SatchelPalette
 import app.satchel.core.designsystem.SatchelTheme
 import app.satchel.core.designsystem.SearchField
+import app.satchel.core.designsystem.SlotIcon
+import app.satchel.core.designsystem.SlotIconImage
 import app.satchel.core.designsystem.StoneButton
 import app.satchel.core.designsystem.StoneFrame
 import app.satchel.core.designsystem.TitleText
 import app.satchel.core.model.ComponentKey
+import app.satchel.core.model.IconChoice
 import app.satchel.core.model.LauncherApp
 import app.satchel.feature.inventory.widget.WidgetChoice
 
@@ -107,7 +107,7 @@ internal fun ChooserPanel(
 @Composable
 internal fun AppChooser(
     apps: List<LauncherApp>,
-    loadIcon: suspend (ComponentKey, Int) -> ImageBitmap?,
+    loadIcon: suspend (ComponentKey, IconChoice, Int) -> SlotIcon?,
     onChoose: (ComponentKey) -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier
@@ -131,9 +131,15 @@ internal fun AppChooser(
 }
 
 @Composable
-private fun AppRow(app: LauncherApp, loadIcon: suspend (ComponentKey, Int) -> ImageBitmap?, onClick: () -> Unit) {
+private fun AppRow(
+    app: LauncherApp,
+    loadIcon: suspend (ComponentKey, IconChoice, Int) -> SlotIcon?,
+    onClick: () -> Unit
+) {
     val iconPx = with(LocalDensity.current) { RowIcon.roundToPx() }
-    val icon by produceState<ImageBitmap?>(null, app.component, loadIcon) { value = loadIcon(app.component, iconPx) }
+    val icon by produceState<SlotIcon?>(null, app.component, loadIcon) {
+        value = loadIcon(app.component, IconChoice.AppIcon, iconPx)
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -144,9 +150,7 @@ private fun AppRow(app: LauncherApp, loadIcon: suspend (ComponentKey, Int) -> Im
         horizontalArrangement = Arrangement.spacedBy(SatchelDimens.Space3)
     ) {
         Box(Modifier.size(RowIcon)) {
-            icon?.let {
-                Image(it, contentDescription = null, Modifier.fillMaxSize(), filterQuality = FilterQuality.Medium)
-            }
+            icon?.let { SlotIconImage(it, RowIcon) }
         }
         BodyText(app.label, modifier = Modifier.weight(1f))
         if (app.isWorkProfile) LabelText(stringResource(R.string.work_badge))

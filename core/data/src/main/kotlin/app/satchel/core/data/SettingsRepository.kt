@@ -1,6 +1,7 @@
 package app.satchel.core.data
 
 import app.satchel.core.datastore.SettingsDataSource
+import app.satchel.core.model.IconStyle
 import app.satchel.core.model.LauncherSettings
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -26,6 +27,26 @@ class SettingsRepository @Inject constructor(private val source: SettingsDataSou
 
     suspend fun setPageCount(value: Int) {
         source.setPageCount(value)
+    }
+
+    suspend fun setDefaultPage(value: Int) {
+        source.setDefaultPage(value)
+    }
+
+    suspend fun setIconStyle(value: IconStyle) {
+        source.setIconStyle(value)
+    }
+
+    suspend fun setAutoSuggestIcons(value: Boolean) {
+        source.setAutoSuggestIcons(value)
+    }
+
+    suspend fun setLeftHanded(value: Boolean) {
+        source.setLeftHanded(value)
+    }
+
+    suspend fun setHaptics(value: Boolean) {
+        source.setHaptics(value)
     }
 
     suspend fun dismissHomePrompt() {

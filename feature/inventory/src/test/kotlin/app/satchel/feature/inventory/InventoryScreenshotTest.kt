@@ -14,6 +14,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.satchel.core.designsystem.SatchelTheme
+import app.satchel.core.designsystem.SlotIcon
 import app.satchel.core.model.ComponentKey
 import app.satchel.core.model.HomeItem
 import app.satchel.core.model.LauncherApp
@@ -63,11 +64,11 @@ class InventoryScreenshotTest {
     )
 
     /** A flat square per app so the golden doesn't depend on installed icons. */
-    private fun fakeIcon(component: ComponentKey, size: Int): ImageBitmap {
+    private fun fakeIcon(component: ComponentKey, size: Int): SlotIcon {
         val bitmap = ImageBitmap(size, size)
         val color = Color(palette[component.packageName.removePrefix("pkg.").toInt() % palette.size])
         Canvas(bitmap).drawRect(0f, 0f, size.toFloat(), size.toFloat(), Paint().apply { this.color = color })
-        return bitmap
+        return SlotIcon(bitmap, pixelArt = false)
     }
 
     private val noActions = object : InventoryActions {
@@ -78,6 +79,8 @@ class InventoryScreenshotTest {
         override fun remove(item: HomeItem) = Unit
 
         override fun examine(component: ComponentKey) = Unit
+
+        override fun changeIcon(component: ComponentKey) = Unit
 
         override fun uninstall(component: ComponentKey) = Unit
 
@@ -108,7 +111,7 @@ class InventoryScreenshotTest {
                         state = state,
                         resetSignal = 0,
                         actions = noActions,
-                        loadIcon = { component, size -> fakeIcon(component, size) },
+                        loadIcon = { component, _, size -> fakeIcon(component, size) },
                         loadWidgetChoices = { _, _ -> emptyList() },
                         widgets = placeholderWidgets
                     )
