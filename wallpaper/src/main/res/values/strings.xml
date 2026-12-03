@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="wallpaper_label">Login Gate (spike)</string>
-    <string name="wallpaper_description">Torch-lit gate with a Play Now plaque. Phase 0 spike build.</string>
-    <string name="plaque_label">PLAY NOW</string>
+    <string name="wallpaper_label">Login Gate</string>
+    <string name="wallpaper_description">A torch-lit stone gate with a Play Now panel under your fingerprint sensor.</string>
+    <string name="plaque_label">Play Now</string>
+    <string name="gate_default_title">Welcome, adventurer</string>
+    <string name="gate_greeting">Touch the sensor to play</string>
+    <string name="gate_greeting_no_sensor">Unlock to play</string>
 </resources>

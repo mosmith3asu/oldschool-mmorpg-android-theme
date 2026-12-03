@@ -42,5 +42,6 @@ include(":feature:panels")
 include(":feature:iconpicker")
 include(":feature:settings")
 include(":feature:onboarding")
+include(":feature:gate")
 
 // :baselineprofile and :benchmark arrive in Phase 5 (docs/PLAN.md §6).

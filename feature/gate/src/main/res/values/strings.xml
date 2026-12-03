@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gate_setup_title">Lock screen</string>
+    <string name="align_title">Align Play Now</string>
+    <string name="align_help">Drag the gate\'s panel so the Play Now box sits where your fingerprint icon shows on the lock screen. Then lock your phone to check.</string>
+    <string name="your_phone">Your phone</string>
+    <string name="preset_udfps_low">In-display sensor, low (most phones)</string>
+    <string name="preset_udfps_mid">In-display sensor, higher</string>
+    <string name="preset_side">Side or back sensor, or face unlock</string>
+    <string name="preset_custom">My own position</string>
+    <string name="readout">Play Now box at %1$d%% down, %2$d%% across</string>
+    <string name="readout_guide">The dashed ring is a typical sensor spot for this group.</string>
+    <string name="nudge_up">Move up 1 dp</string>
+    <string name="nudge_down">Move down 1 dp</string>
+    <string name="nudge_left">Move left 1 dp</string>
+    <string name="nudge_right">Move right 1 dp</string>
+    <string name="flames">Flames</string>
+    <string name="flames_on">On</string>
+    <string name="flames_low">Low power</string>
+    <string name="flames_off">Off</string>
+    <string name="flames_reduced_motion">Your phone has animations removed, so the flames stay still.</string>
+    <string name="gate_title">Title on the gate</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="test_it">Test it</string>
+    <string name="test_hint">Saved. Lock your phone and wake the screen: the fingerprint icon should sit inside the Play Now box. Come back here to adjust.</string>
+    <string name="saved">Saved.</string>
+    <string name="apply_title">Put the gate on your lock screen</string>
+    <string name="apply_live">Use the animated gate</string>
+    <string name="apply_live_help">Opens Android\'s wallpaper preview. Choose the lock screen (or both) if your phone offers it.</string>
+    <string name="apply_still">Use a still image instead</string>
+    <string name="apply_still_help">For phones that can\'t show a live wallpaper on the lock screen. Sets one frame of the gate as the lock-screen picture.</string>
+    <string name="still_done">The gate is now your lock-screen picture.</string>
+    <string name="still_failed">Your phone didn\'t accept the picture. Try the animated gate instead.</string>
+    <string name="live_active">The animated gate is your current wallpaper.</string>
+    <string name="hide_controls">Hide controls</string>
+    <string name="show_controls">Show controls</string>
+    <string name="preview_description">Preview of the lock-screen gate. Drag to move the Play Now panel.</string>
+</resources>
