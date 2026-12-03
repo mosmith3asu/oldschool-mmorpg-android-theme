@@ -15,7 +15,7 @@ import kotlinx.coroutines.withContext
 
 /** Loads catalog icons from assets by their stable [IconId] (never a resource int, ADR 0005). */
 @Singleton
-class IconRepository @Inject constructor(@ApplicationContext private val context: Context) {
+class IconRepository @Inject constructor(@param:ApplicationContext private val context: Context) {
 
     private val cache = LruCache<IconId, Bitmap>(CACHE_ENTRIES)
 

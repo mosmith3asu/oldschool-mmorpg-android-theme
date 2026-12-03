@@ -34,7 +34,7 @@ data class SpellbookUiState(
 
 @HiltViewModel
 class SpellbookViewModel @Inject constructor(
-    @ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context,
     appsRepository: AppsRepository,
     private val launcher: AppLauncher,
     private val layout: LayoutRepository,

@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.SharedFlow
  * can open the inventory menu even though it handles its own touches.
  */
 @Singleton
-class WidgetHost @Inject constructor(@ApplicationContext private val context: Context) {
+class WidgetHost @Inject constructor(@param:ApplicationContext private val context: Context) {
     private val manager: AppWidgetManager = AppWidgetManager.getInstance(context)
     private val host = object : AppWidgetHost(context, HOST_ID) {
         override fun onCreateView(context: Context, appWidgetId: Int, appWidget: AppWidgetProviderInfo?) =

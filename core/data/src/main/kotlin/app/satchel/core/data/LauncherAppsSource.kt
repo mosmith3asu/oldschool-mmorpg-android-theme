@@ -47,7 +47,7 @@ import kotlinx.coroutines.withContext
  */
 @Singleton
 class LauncherAppsSource @Inject constructor(
-    @ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context,
     @ApplicationScope scope: CoroutineScope
 ) : AppsRepository,
     AppLauncher,
