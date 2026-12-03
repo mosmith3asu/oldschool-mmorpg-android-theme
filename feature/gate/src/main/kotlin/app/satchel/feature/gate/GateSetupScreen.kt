@@ -19,15 +19,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.satchel.core.designsystem.BodyText
@@ -103,6 +100,7 @@ fun GateSetupContent(
     BoxWithConstraints(modifier.fillMaxSize()) {
         val widthPx = constraints.maxWidth
         val heightPx = constraints.maxHeight
+        val controlsMaxHeight = maxHeight * CONTROLS_MAX_HEIGHT
         SatchelTheme(pixelScale = pixelScaleFor(widthPx)) {
             GatePreview(
                 settings = state.settings,
@@ -118,10 +116,9 @@ fun GateSetupContent(
                 verticalArrangement = Arrangement.spacedBy(SatchelDimens.Space2)
             ) {
                 if (controlsShown) {
-                    StoneFrame(Modifier.fillMaxWidth().heightIn(max = maxHeight * CONTROLS_MAX_HEIGHT)) {
+                    StoneFrame(Modifier.fillMaxWidth().heightIn(max = controlsMaxHeight)) {
                         Controls(state, liveActive, animate, actions, widthPx, heightPx, onHide = {
-                            controlsShown =
-                                false
+                            controlsShown = false
                         })
                     }
                 } else {
@@ -143,7 +140,6 @@ private fun Controls(
     onHide: () -> Unit
 ) {
     val settings = state.settings
-    val onePx = with(LocalDensity.current) { 1.dp.toPx() }
     Column(
         modifier = Modifier
             .verticalScroll(rememberScrollState())
@@ -158,24 +154,13 @@ private fun Controls(
 
         LabelText(stringResource(R.string.your_phone).uppercase())
         SensorPreset.entries.forEach { preset ->
-            Choice(stringResource(preset.label()), selected = settings.presetId == preset.id) {
-                actions.onPreset(preset)
-            }
+            Choice(
+                label = stringResource(preset.label()),
+                selected = settings.presetId == preset.id,
+                onSelect = { actions.onPreset(preset) }
+            )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(SatchelDimens.Space2)) {
-            Nudge("▲", stringResource(R.string.nudge_up), Modifier.weight(1f)) {
-                actions.onMoveBy(0f, -onePx / heightPx)
-            }
-            Nudge("▼", stringResource(R.string.nudge_down), Modifier.weight(1f)) {
-                actions.onMoveBy(0f, onePx / heightPx)
-            }
-            Nudge("◀", stringResource(R.string.nudge_left), Modifier.weight(1f)) {
-                actions.onMoveBy(-onePx / widthPx, 0f)
-            }
-            Nudge("▶", stringResource(R.string.nudge_right), Modifier.weight(1f)) {
-                actions.onMoveBy(onePx / widthPx, 0f)
-            }
-        }
+        NudgeRow(widthPx, heightPx, actions.onMoveBy)
         LabelText(
             stringResource(
                 R.string.readout,
@@ -259,11 +244,6 @@ private fun Message(message: GateMessage) {
         color = SatchelTheme.colors.textGold,
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
     )
-}
-
-@Composable
-private fun Nudge(symbol: String, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    StoneButton(symbol, onClick = onClick, modifier = modifier.semantics { contentDescription = description })
 }
 
 @Composable
