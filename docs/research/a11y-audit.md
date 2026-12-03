@@ -41,6 +41,8 @@ confusing · **Low** polish.
   move-by-accessibility, and that slots take focus.
 - `design/tools/check_assets.py`: now also checks muted text on the inventory, text on
   danger fills, and the focus ring on frames, menus and tab plates.
+- Design-system goldens re-recorded for the danger-button text colour and the 48 dp
+  tab target (`DesignSystemSample*.png`).
 - The Macrobenchmarks find views by their spoken labels, so a renamed or missing
   description fails the performance run too (ADR 0013).
 
