@@ -6,10 +6,10 @@ OEM pickers differ), so it is a manual step for Mason. Expect about 30 minutes p
 
 ## What's in the build
 
-The `:wallpaper` module has a spike `LoginGateWallpaperService`: a pixel-art stone
-archway, two procedurally animated torches (~15 fps, paused when not visible) and a
-"PLAY NOW" plaque at 78% of screen height. The top-left corner prints which surface the
-engine thinks it is on (`home`, `lock`, `home+lock`, `preview`), read from
+The `:wallpaper` module has the Phase 4 `LoginGateWallpaperService`: the full login-gate
+scene with animated braziers (12 fps, paused when not visible) and the Play Now panel at
+the calibrated position (default 87.5% of screen height). In debug builds the top-left
+corner prints which surface the engine thinks it is on (`home`, `lock`, `home+lock`, `preview`), read from
 `Engine#getWallpaperFlags()` on API 34+. The same value is logged:
 
 ```
@@ -21,8 +21,10 @@ adb logcat -s LoginGate
 1. Download the `satchel-debug-apk` artifact from the latest green CI run on `main`
    (GitHub → Actions → CI → run → Artifacts), unzip, and install:
    `adb install -r app-debug.apk` (or open the APK on the phone).
-2. Open **Project Satchel** → **Set login gate wallpaper**. If the direct picker isn't
-   available the generic live-wallpaper list opens; choose **Login Gate (spike)**.
+2. Open **Project Satchel** → Options → **Set login gate wallpaper** → **Use the animated
+   gate**. If the direct picker isn't available the generic live-wallpaper list opens;
+   choose **Login Gate**. Use the same screen to line the Play Now box up with the
+   fingerprint icon, and **Use a still image instead** to try the fallback.
 
 ## Test matrix
 

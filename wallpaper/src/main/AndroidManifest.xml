@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Still lock-screen image fallback (WallpaperManager.setBitmap with FLAG_LOCK). Normal permission. -->
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
+
     <uses-feature
         android:name="android.software.live_wallpaper"
         android:required="false" />
