@@ -117,6 +117,7 @@ internal fun actionLabel(id: ActionId): Int = when (id) {
     ActionId.WALLPAPER -> R.string.action_wallpaper
     ActionId.TOGGLE_LABELS -> R.string.action_toggle_labels
     ActionId.TOGGLE_LOCK_LAYOUT -> R.string.action_toggle_lock
+    ActionId.GATE_SETUP -> R.string.action_gate_setup
 }
 
 @Preview

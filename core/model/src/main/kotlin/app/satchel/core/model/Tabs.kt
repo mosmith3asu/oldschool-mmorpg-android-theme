@@ -5,7 +5,16 @@ enum class Bar { TOP, BOTTOM }
 enum class PanelId { INVENTORY, SPELLBOOK, STATS, COMPANIONS, MUSIC, QUESTS, SETTINGS }
 
 /** System or launcher actions a tab can run (DESIGN.md §3.2). Stored by name, so only append. */
-enum class ActionId { NOTIFICATIONS, SEARCH, SETTINGS, QUICK_SETTINGS, WALLPAPER, TOGGLE_LABELS, TOGGLE_LOCK_LAYOUT }
+enum class ActionId {
+    NOTIFICATIONS,
+    SEARCH,
+    SETTINGS,
+    QUICK_SETTINGS,
+    WALLPAPER,
+    TOGGLE_LABELS,
+    TOGGLE_LOCK_LAYOUT,
+    GATE_SETUP
+}
 
 /** One of the 7 tabs on the top or bottom bar. */
 data class TabSlot(val bar: Bar, val index: Int, val target: TabTarget) {
@@ -40,22 +49,22 @@ sealed interface TabDefault {
 /** Default tab bars (DESIGN.md §3.2). Inventory sits top centre; Options bottom. */
 object DefaultTabs {
     val top: List<TabDefault> = listOf(
+        TabDefault.Action(ActionId.QUICK_SETTINGS),
         TabDefault.Panel(PanelId.STATS),
         TabDefault.Panel(PanelId.QUESTS),
-        TabDefault.Panel(PanelId.SPELLBOOK),
         TabDefault.Panel(PanelId.INVENTORY),
-        TabDefault.Action(ActionId.SEARCH),
-        TabDefault.App(DefaultAppRole.MAPS),
-        TabDefault.App(DefaultAppRole.CALENDAR)
+        TabDefault.Action(ActionId.WALLPAPER),
+        TabDefault.Action(ActionId.NOTIFICATIONS),
+        TabDefault.Panel(PanelId.SPELLBOOK)
     )
 
     val bottom: List<TabDefault> = listOf(
         TabDefault.Panel(PanelId.COMPANIONS),
-        TabDefault.App(DefaultAppRole.PHONE),
-        TabDefault.App(DefaultAppRole.MESSAGES),
-        TabDefault.App(DefaultAppRole.CAMERA),
-        TabDefault.App(DefaultAppRole.BROWSER),
+        TabDefault.Action(ActionId.SEARCH),
+        TabDefault.Action(ActionId.TOGGLE_LOCK_LAYOUT),
+        TabDefault.Action(ActionId.GATE_SETUP),
         TabDefault.Panel(PanelId.SETTINGS),
+        TabDefault.Action(ActionId.TOGGLE_LABELS),
         TabDefault.Panel(PanelId.MUSIC)
     )
 
